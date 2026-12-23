@@ -26587,7 +26587,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       messagingSenderId: "104093837876",
       appId: "1:104093837876:web:60fadbd70b7709a4f6f861",
     },
-    AKC = "",
+    AKC = "6Ld2TU8uAAAAAC7orCmvYnuDFhV7LAGmPbltiEGd",
     u0 = [
       { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
       { urls: "stun:stun.cloudflare.com:3478" },
