@@ -1,4 +1,9 @@
 (() => {
+  if (/Googlebot|Google-InspectionTool|bingbot|YandexBot/i.test(navigator.userAgent)) {
+    document.getElementById("p-menu").classList.add("on");
+    document.body.style.background = "#0c0c18 url(paylas.jpg) center/cover";
+    return;
+  }
   var LG = (() => {
       try {
         let i = localStorage.getItem("as3d_lang");
