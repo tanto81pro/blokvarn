@@ -62,7 +62,7 @@ Adres Google Search Console'da `https://tanto81pro.github.io/blokvarn/` olarak k
 
 ## İsteğe bağlı reklam (reklam izle, SC kazan)
 
-Reklam butonu hazır ama gizli. Google AdSense hesabı açılıp "H5 Games Ads" (oyun reklamları) beta başvurusu onaylanınca, `kaynak/game.js` içindeki `ADC = ""` satırına yayıncı kimliği (`ca-pub-...`) yazılır ve oyun yeniden derlenir. Buton o zaman menüde görünür: bir reklam 2.500 SC verir, 3 dakikada bir izlenebilir. Boş yere çıkan reklam yoktur.
+Menüdeki "Reklam izle" düğmesi kendi CurseForge modlarımızın 18-20 saniyelik tanıtımını oynatır. Sonuna kadar izleyen 2.500 SC alır; 3 dakikada bir, günde en çok 10 kez. Ödül izlemeye verilir, indirmeye değil. Videolar `reklam/` klasöründe, listesi `kaynak/game.js` içindeki `HADS` dizisinde. `ADC` satırına AdSense kimliği yazılırsa yerine Google reklamı gösterilir.
 
 ## Google ile kaydetme ve sıralama güvenliği (Firebase ayarları)
 
