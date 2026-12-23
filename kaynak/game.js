@@ -31297,7 +31297,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${7}.9`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${8}.0`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -31921,6 +31921,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     HADS = [
       { id: "orbital-arsenal", n: "Orbital Arsenal", d: () => L("Kumandayla uzaydan saldırı çağır. Minecraft için ücretsiz.", "Call down strikes from space with a remote. Free for Minecraft."), b: "https://www.curseforge.com/minecraft-bedrock/addons/orbital-arsenal", j: "https://www.curseforge.com/minecraft/mc-mods/orbital-arsenal" },
       { id: "entity410", n: "Entity 410", d: () => L("Seni izleyen bir şey var. Minecraft için ücretsiz korku modu.", "Something is watching you. A free horror mod for Minecraft."), b: "https://www.curseforge.com/minecraft-bedrock/addons/entity410", j: "https://www.curseforge.com/minecraft/mc-mods/entity410" },
+      { id: "wanted-city", n: "Wanted City", d: () => L("Koca bir şehir, arabalar ve polis kovalamacaları. Minecraft Java için ücretsiz.", "A whole city, cars and police chases. Free for Minecraft Java."), j: "https://www.curseforge.com/minecraft/mc-mods/wanted-city" },
     ],
     HADM = 10,
     adDay = () => (N.adD == dayN() ? N.adN | 0 : 0),
@@ -31959,7 +31960,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           (l > 0 && (H("advt").textContent = L(`Reklam · ${l} sn sonra 2.500 SC`, `Ad · 2,500 SC in ${l} s`)), e.readyState < 3 && !e.paused ? ++s > 60 && a(L("Reklam yüklenemedi, biraz sonra dene", "The ad could not load, try again later")) : (s = 0));
         }, 250);
       ((Adv.busy = 1), (Adv.off = a), adUi());
-      ((H("advn").textContent = i.n), (H("advd").textContent = i.d()), (H("advb").href = i.b), (H("advj").href = i.j));
+      ((H("advn").textContent = i.n), (H("advd").textContent = i.d()), (H("advb").style.display = i.b ? "" : "none"), (H("advb").href = i.b || i.j), (H("advj").href = i.j));
       ((H("advt").textContent = L("Reklam yükleniyor...", "Loading ad...")), (H("advx").textContent = L("Kapat, ödül yok", "Close, no reward")));
       ((e.poster = `reklam/${i.id}.jpg`), (e.src = `reklam/${i.id}-${LG == "en" ? "en" : "tr"}.mp4`), (e.volume = Math.min(1, (N.set.vol / 100) * 0.9)), (e.muted = !N.set.vol));
       ((e.onended = o), (e.onerror = () => e.getAttribute("src") && a(L("Reklam yüklenemedi, biraz sonra dene", "The ad could not load, try again later"))));
