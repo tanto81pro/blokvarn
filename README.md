@@ -1,10 +1,10 @@
-# Krovex
+# Blokvarn
 
 Kare kare karakterlerle oynanan, çok oyunculu tarayıcı FPS oyunu. Bilgisayarda, tablette ve telefonda çalışır, kurulum gerekmez.
 
 Eski adı: Arena Strike 3D.
 
-**Oyna:** https://tanto81pro.github.io/Arena-Strike-3D/
+**Oyna:** https://tanto81pro.github.io/blokvarn/
 
 ## Nasıl oynanır
 
@@ -56,12 +56,9 @@ Telefonda ve tablette tuşlar ekranda çıkar.
 
 Oyunun düzenlenebilir kaynak kodu `kaynak/` klasöründe durur. `kaynak/game.js` değiştirilir, sonra `kaynak/build.sh` çalıştırılınca `index.html` yeniden oluşur (Node.js gerekir).
 
-## Google'da çıkmak (ücretsiz)
+## Google'da çıkmak
 
-1. https://search.google.com/search-console adresine Google hesabınla gir.
-2. "URL ön eki" seçip `https://tanto81pro.github.io/Arena-Strike-3D/` yaz.
-3. Doğrulama için "HTML etiketi" yöntemini seç; verilen kodu Claude'a ver, sayfaya ekleyip yayınlar.
-4. Doğrulandıktan sonra "Site haritaları" bölümüne `sitemap.xml` yaz ve gönder.
+Adres Google Search Console'da `https://tanto81pro.github.io/blokvarn/` olarak kayıtlı, site haritası `sitemap.xml`. `googlea503c34565dca249.html` doğrulama dosyasıdır, silinmemeli. Eski adres (`/Arena-Strike-3D/`) buraya yönlendirir.
 
 ## İsteğe bağlı reklam (reklam izle, SC kazan)
 

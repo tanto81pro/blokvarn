@@ -1,5 +1,5 @@
 #!/bin/bash
-# Krovex derleme: kaynak/game.js -> index.html
+# Blokvarn derleme: kaynak/game.js -> index.html
 # Gerekli: Node.js (npx esbuild indirir)
 set -e
 cd "$(dirname "$0")"
