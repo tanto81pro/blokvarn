@@ -31318,7 +31318,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${9}.1`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${9}.2`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -35930,7 +35930,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     uyL = () => {
       try {
         let i = JSON.parse(localStorage.getItem(uyK) || "[]");
-        return Array.isArray(i) ? i.slice(0, 12).map((t) => ({ id: String(t.id || Math.random()).slice(0, 20), ...uyCl(t) })) : [];
+        return Array.isArray(i) ? i.slice(0, 12).map((t) => ({ id: String(t.id || Math.random()).slice(0, 20), cp: t.cp ? 1 : 0, ...uyCl(t) })) : [];
       } catch {
         return [];
       }
@@ -35977,7 +35977,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     };
   // --- Düzenleyici ---
   function uyOpen(i) {
-    let t = { id: i.id, ...uyCl(i) },
+    let t = { id: i.id, cp: i.cp ? 1 : 0, ...uyCl(i) },
       e = uyBack && uyBack.id == t.id ? uyBack.c : { x: 32, y: 7, z: 54, a: Math.PI, p: -0.42 };
     uyE = { u: t, o: uyUn(t.d), un: [], re: [], k: 4, m: 6, r: 0, g: 1, ...e, dirty: 0, tmp: [], gh: null, gk: "", fast: 0 };
     uyBack = null;
@@ -36223,7 +36223,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         let n = document.createElement("b");
         n.textContent = t.n;
         let s = document.createElement("small");
-        s.textContent = `${ue[t.r.m].n} · ${Math.floor(t.d.length / 7)} ${L("parça", "pieces")}`;
+        s.textContent = `${ue[t.r.m].n} · ${Math.floor(t.d.length / 7)} ${L("parça", "pieces")}${t.cp ? " · " + L("kopya, yayınlanamaz", "copy, can not be published") : ""}`;
         e.append(n, s);
         let r = document.createElement("div");
         r.className = "act";
@@ -36231,7 +36231,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           [L("Düzenle", "Edit"), () => uyOpen(t), ""],
           [L("Botlarla oyna", "Play with bots"), ca(() => uyTry(t)), ""],
           [L("Arkadaşlarla", "With friends"), ca(() => uyHost(t)), " pri"],
-          [L("Yayınla", "Publish"), ca(() => uyPub(t)), ""],
+          ...(t.cp ? [] : [[L("Yayınla", "Publish"), ca(() => uyPub(t)), ""]]),
           [L("Sil", "Delete"), () => confirm(L(`"${t.n}" silinsin mi? Geri alınamaz.`, `Delete "${t.n}"? This cannot be undone.`)) && (uySv(uyL().filter((c) => c.id != t.id)), uyRen()), ""],
         ]) {
           let c = document.createElement("button");
@@ -36262,6 +36262,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     // --- Yayınlama ve Keşfet: haritalar oda kayıtlarının yanında durur ---
     uyDoc = (i) => "um_" + sgH(pid() + "|" + i.id).replace(/[^a-z0-9]/gi, "").slice(0, 16),
     uyPub = async (i) => {
+      if (i.cp) throw Error(L("Kopyalanan haritalar yayınlanamaz.", "Copied maps can not be published."));
       if (Math.floor(i.d.length / 7) < 5) throw Error(L("Yayınlamak için en az 5 parça koy.", "Place at least 5 pieces to publish."));
       if (!confirm(L(`"${i.n}" herkese açık yayınlansın mı? Herkes oynayabilir.`, `Publish "${i.n}"? Everyone will be able to play it.`))) return;
       Pn(L("Yayınlanıyor...", "Publishing..."));
@@ -36325,7 +36326,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           [L("Kopyala", "Copy"), ca(() => {
             let h = uyL();
             if (h.length >= 12) throw Error(L("En fazla 12 harita olabilir. Önce birini sil.", "You can have up to 12 maps. Delete one first."));
-            (uySv([{ ...uyCl(e), id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }, ...h]), bn(L("Haritalarına kopyalandı, düzenleyebilirsin", "Copied to your maps, you can edit it"), "#8fffb6"));
+            (uySv([{ ...uyCl(e), cp: 1, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }, ...h]), bn(L("Haritalarına kopyalandı, düzenleyebilirsin", "Copied to your maps, you can edit it"), "#8fffb6"));
           }), ""],
           ...(AG.k || e.o == pid()
             ? [[L("Kaldır", "Remove"), ca(async () => {
