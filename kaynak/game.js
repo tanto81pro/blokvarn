@@ -22962,6 +22962,13 @@ void main() {
         let c = n < (t.tg || 0),
           h = Math.hypot(r - t.x, o - t.z),
           u = a - t.y;
+        // Tramboline değme anı iki paketin arasına düşebilir: üstünde alçaktaysa ya da inişten çıkışa döndüyse değmiştir
+        for (let p of s.pads || [])
+          if (Math.abs(r - p[0]) < 1.7 && Math.abs(o - p[2]) < 1.7 && a - p[1] > -0.6 && (a - p[1] < 1.3 || (a - p[1] < 5 && u > 0 && (t.pu || 0) < 0))) {
+            ((t.airT = Math.min(0, 1.2 - p[3] / 11)), (t.yq = []), (t.ub = Math.max(t.ub, 14)));
+            break;
+          }
+        t.pu = u;
         if (h > t.db + 0.5 || u > t.ub + 0.5)
           return (c || this.sus(t, 1, h > t.db + 0.5 ? "hız / ışınlanma" : "uçma"), this.back(t, t.x, t.y, t.z), !1);
         ((t.db -= h), u > 0 && (t.ub -= u));
@@ -31297,7 +31304,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${8}.1`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${8}.2`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
