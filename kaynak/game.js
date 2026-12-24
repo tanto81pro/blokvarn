@@ -22341,7 +22341,7 @@ void main() {
   var K_ = [X_, q_, Y_, $_, Z_],
     $a = ["Liman", "Çarşı", "Kale", "Neon Üs", "Vadi"],
     Bc = (i, t) => {
-      let e = K_[i](t);
+      let e = i == 5 ? uyBuild(uyM) : K_[i](t);
       e.idx = i;
       for (let n of e.pads) e.b(n[0] - 1, n[1] - 0.5, n[2] - 1, 2, 0.5, 2, I.pad);
       return e;
@@ -22603,7 +22603,7 @@ void main() {
           }
       }
     }
-    (h || (i.vy -= 20 * e), i.vy < -38 && (i.vy = -38));
+    (h || (i.vy -= (n.gr || 20) * e), i.vy < -38 && (i.vy = -38));
     let f = t.crouch || i.sl > 0 ? Om : Gf;
     if (f > i.h) {
       let p = Math.min(f, i.h + 7 * e);
@@ -22652,6 +22652,11 @@ void main() {
         i.vy <= 0 &&
         ((i.vy = p[3]), (i.gr = 0), (i.coy = 0), (i.padded = 1), (i.air = 0.01));
     i.y < -5 && ((i.y = 12), (i.vy = 0));
+    if (n.um)
+      for (let p of ["x", "z"]) {
+        let g = St(i[p], 1.4, 62.6);
+        g != i[p] && ((i[p] = g), (i["v" + p] = 0));
+      }
   }
   var Bm = ["warm", "play", "end", "fin"],
     ji = (i, t, e) => (i < t ? t : i > e ? e : i),
@@ -22969,6 +22974,7 @@ void main() {
             break;
           }
         t.pu = u;
+        if (s.um && (r < 1.3 || o < 1.3 || r > 62.7 || o > 62.7)) return (this.back(t, t.x, t.y, t.z), !1);
         if (h > t.db + 0.5 || u > t.ub + 0.5)
           return (c || this.sus(t, 1, h > t.db + 0.5 ? "hız / ışınlanma" : "uçma"), this.back(t, t.x, t.y, t.z), !1);
         ((t.db -= h), u > 0 && (t.ub -= u));
@@ -22979,7 +22985,7 @@ void main() {
         for (m.push([n, a]); m.length > 2 && m[1][0] < n - 0.6;) m.shift();
         if (f) ((t.airT = 0), (t.lg = [r, a, o]));
         else if (
-          ((t.airT = (t.airT || 0) + l),
+          ((t.airT = (t.airT || 0) + (l * (s.gr || 20)) / 20),
           n - m[0][0] > 0.4 && ((t.airT > 2.6 && a > m[0][1] - 1.5) || (t.airT > 1.7 && a > m[0][1] + 1.5)))
         )
           return (c || this.sus(t, 2.4, "uçma"), t.lg && this.back(t, ...t.lg), !t.lg);
@@ -23059,6 +23065,7 @@ void main() {
           (this.M = ue[t]),
           this.M.br ? (e = 4) : e == 4 && (e = (ve() * 4) | 0),
           (this.map = e),
+          e == 5 && (this.o.um = uySet(this.o.um)),
           (this.seed = (ve() * 1e9) | 0),
           (this.v = Bc(e, this.seed)),
           (this.nav = new Fc(this.v)),
@@ -23066,7 +23073,7 @@ void main() {
           (this.bar = []),
           (this.phase = "warm"),
           (this.t0 = this.T + (n ? 3 : 4)),
-          (this.end = this.t0 + this.M.time),
+          (this.end = this.t0 + (e == 5 ? this.o.um.r.t : this.M.time)),
           (this.score = [0, 0]),
           (this.win = null),
           (this.ord = 0),
@@ -23076,6 +23083,7 @@ void main() {
             this.ch.forEach((r, a) => {
               (a + this.seed) % 3 == 0 && ((r.open = 1), (r.at = this.T + 18 + ve() * 15));
             }),
+          e == 5 && this.o.um.r.w == 4 && this.ch.forEach((r) => (r.k = 2)),
           this.M.gg &&
             this.ch.forEach((r) => {
               ((r.open = 1), (r.at = 1e9));
@@ -23338,6 +23346,7 @@ void main() {
         ((t.mg = {}), (t.rlT = 0));
         let a = this.M.zm && t.team == 1,
           o = a ? 2 : this.M.gg ? Xm(t) : t.bot ? Fm(St(this.o.diff | 0, 0, 2), ve) : t.sw;
+        a || (o = uyW(this, o));
         (Object.assign(t, Za(n[0], n[1] + 0.01, n[2]), {
           yaw: n[3],
           pt: 0,
@@ -23643,6 +23652,7 @@ void main() {
           else {
             let s = n.give || { w: Nm(Dm[n.k], ve), a: 0 };
             t.bot && !n.give && !(this.o.diff | 0) && Lt[s.w].r == "E" && (s.w = Jo([0, 5, 6]));
+            n.give || (s.w = uyW(this, s.w));
             let r = s.a || Lt[s.w].chest;
             ((t.sp = { w: s.w, a: r }),
               t.bot
@@ -27260,6 +27270,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           .join("");
     },
     is = (i) => {
+      if (uyOn()) return;
       let t = N.q.findIndex((s) => s[0] == i);
       if (t < 0) return;
       let e = N.q[t],
@@ -27297,6 +27308,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       `${i.bot ? "" : `<s class="lv">${i.cos?.[0] | 0 || 1}</s>`}<span class="nc${i.cos?.[1] | 0}">${as(nmF(i.name))}</span>`,
     na = (i, t, e, r) => {
       if (acB) return;
+      if (i && !r && uyOn() && !(i = uySC(i))) return;
       if (i) {
         let a = r ? 1 : 12;
         if (((i = Math.round(i * a)), !r)) {
@@ -28096,7 +28108,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       a = {};
     for (let c of Jt.values()) c.bot || (a[c.name] = [c.k, c.d, c.team]);
     let o = { c: a, T: Mr(), t0: kd, e: xl, s: yl },
-      l = { mode: le, map: yr.map, bots: Ue.bots, diff: Ue.diff, rot: 1, priv: Ue.priv };
+      l = { mode: le, map: yr.map, bots: Ue.bots, diff: Ue.diff, rot: yr.map == 5 ? 0 : 1, priv: Ue.priv, um: Ue.um };
     try {
       let c = 0;
       if (i == "drop") {
@@ -28205,7 +28217,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("end").t = 0),
       Ml());
     for (let i of Jt.values()) i.ch && ie.remove(i.ch.g);
-    (Jt.clear(), document.exitPointerLock && document.exitPointerLock(), ls("menu"), qd());
+    (Jt.clear(), document.exitPointerLock && document.exitPointerLock(), ls("menu"), qd(), uyRet());
   }
   var gh = [];
   function SM(i) {
@@ -28282,7 +28294,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
             1500,
           );
         for (let t of Jt.values()) t.ch && ie.remove(t.ch.g);
-        (Jt.clear(), wh(i.map, i.seed), _t.chests.forEach((t, e) => cl(e, t[0], t[1], t[2], i.ch[e][0], i.ch[e][1])));
+        (Jt.clear(), i.map == 5 && uySet(i.o && i.o.um), wh(i.map, i.seed), _t.chests.forEach((t, e) => cl(e, t[0], t[1], t[2], i.ch[e][0], i.ch[e][1])));
         for (let t of i.bar) vd(t);
         for (let t of [900, 3500])
           setTimeout(() => {
@@ -29439,7 +29451,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     (N.st.g++,
       mOk && na(10, "maç sonu"),
       is("p"),
-      s && (is("w"), N.st.w++, mOk && na(le == "br" ? 60 : 25, "galibiyet")),
+      s && (is("w"), uyOn() || N.st.w++, mOk && na(le == "br" ? 60 : 25, "galibiyet")),
       lbEnd(Jt.get(Ht)?.k | 0, s),
       Si(),
       ct(s ? "win" : "lose"));
@@ -30230,7 +30242,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     }
   };
   document.addEventListener("pointerlockchange", () => {
-    if (((vr = document.pointerLockElement === ia), vr && Yt != "game")) {
+    if (((vr = document.pointerLockElement === ia), vr && Yt != "game" && Yt != "ued")) {
       document.exitPointerLock();
       return;
     }
@@ -30716,7 +30728,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     )
       for (let n of gl) n.cl && (n.position.x = ((We.uT.value * 1.2) % 200) - 100);
     (trRun(i), tuTick(i), yyRun(i), awRun(i));
-    if ((Yt == "menu" ? nb(i) : (eb(i), Ns && UM(hh)), Yt == "game" && wM(), Yt == "game" && ue[le]?.zm))
+    if ((Yt == "menu" ? nb(i) : Yt == "ued" ? uyT(i) : (eb(i), Ns && UM(hh)), Yt == "game" && wM(), Yt == "game" && ue[le]?.zm))
       for (let n of Jt.values())
         n.al &&
           n.team == 1 &&
@@ -31210,7 +31222,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     },
     ls = (i) => {
       ((document.body.dataset.s = i),
-        i != "game" && ((Sn = 0), (Wi = 0), Mh(), setTimeout(() => Yt != "game" && Mh(), 400)));
+        i != "game" && ((Sn = 0), (Wi = 0), i != "ued" && (Mh(), setTimeout(() => Yt != "game" && document.body.dataset.s != "ued" && Mh(), 400))));
       for (let t of document.querySelectorAll(".pnl")) t.classList.toggle("on", t.id == "p-" + i);
       i == "menu" && sb();
     },
@@ -31258,6 +31270,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           ? `Oda kodu <b>${as(on)}</b> <button class="b" id="p-inv" style="display:inline-block;width:auto;padding:7px 13px;font-size:14px;vertical-align:middle">Davet linkini ${be ? "gönder" : "kopyala"}</button><small>${wl == "lan" ? "Aynı Wi-Fi: " + location.host : "İnternet odası"}</small>`
           : "<small>Botlarla tek başına oynuyorsun</small>"),
         H("p-inv") && (H("p-inv").onclick = bM),
+        (H("p-out").textContent = uyBack && uyBack.c ? L("Düzenlemeye dön", "Back to editing") : L("Menüye dön", "Back to menu")),
         (H("pbot").style.display = Je ? "" : "none"),
         K0());
       {
@@ -31305,7 +31318,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${8}.3`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${9}.0`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -34520,6 +34533,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   }
   addEventListener("pagehide", lbPart);
   function lbEnd(i, t) {
+    if (uyOn()) return 0;
     let e = Date.now() - mT0;
     if ((mT0 && e < 4e4) || acB || TU) return 0;
     ((i = Math.max(0, (i | 0) - lbK0)), (lbK0 += i));
@@ -35477,6 +35491,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
             ]],
           ],
     gdTips = () => [
+      L("Oyuncu Yapımı: kendi haritanı kur, kurallarını seç, Dene tuşuyla hemen oyna. Arkadaşlarını kodla ya da linkle çağırabilirsin.", "Player Made: build your own map, pick the rules and press Test to play it. Invite friends with a code or link."),
       L("Kafadan vurmak çok daha fazla can götürür.", "Headshots deal much more damage."),
       L("Durup nişan alırsan mermiler daha az dağılır. Zıplarken ateş etmek isabeti bozar.", "Stand still and aim for tighter shots. Shooting while jumping ruins your accuracy."),
       L("Kayarken zıpla: hızını koruyup daha uzağa gidersin.", "Jump out of a slide to keep your speed and go farther."),
@@ -35728,6 +35743,664 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     s.onclick = () => (ct("ui"), document.body.classList.toggle("qo"));
     addEventListener("click", (e) => e.target != s && document.body.classList.remove("qo"), !0);
     (Fi("s-ez", [[1, L("Sade", "Simple")], [0, L("Hepsi", "All")]], ezOn, (e) => ((N.set.ez = e), Si(), ezSet())), (H("ezr").style.display = ""), ezSet());
+  }
+  // ===== Oyuncu Yapımı: oyuncuların kendi haritası =====
+  // Harita, konan parçaların listesidir. Parça: [tür, malzeme, x, y, z, yön], konumlar yarım blok.
+  var uyMAX = 1200,
+    uyK = "as3d_um",
+    uyM = null,
+    uyE = null,
+    uyBack = null,
+    uyMat = [
+      ["conc", "#a9adb5"], ["asph", "#4a4d57"], ["grass", "#6aa84f"], ["dirt", "#8a6240"], ["sand", "#e0c48a"], ["sbrick", "#c9a26a"], ["brick", "#a5523f"], ["plank", "#b98a55"],
+      ["dwood", "#6b4a30"], ["metal", "#7d8796"], ["stone", "#8d9096"], ["marb", "#e6e4df"], ["snow", "#f4f8ff"], ["cRed", "#c0392b"], ["cBlu", "#2f6fd0"], ["cGrn", "#2e9e5b"],
+      ["cYel", "#e6b422"], ["teal", "#1fa3a0"], ["cream", "#efe0c0"], ["tile", "#c7ccd4"], ["roof", "#8f3b32"], ["crate", "#c08a4a"], ["win", "#8fd0ff"], ["leaf", "#3f8f3f"],
+      ["haz", "#f2c21b"], ["nCy", "#22e0ff"], ["nPk", "#ff3fa8"], ["nOr", "#ff8a2a"], ["lamp", "#ffe2a0"],
+    ],
+    uyI = (i) => I[uyMat[i][0]],
+    uyStair = (w, n) => Array.from({ length: n }, (t, e) => [0, 0, e * 0.5, w, (e + 1) * 0.5, 0.5]),
+    // Parçalar: ad, ölçü, kutular [x,y,z,en,boy,derinlik,sabit malzeme]
+    uyP = {
+      0: { n: ["Küp", "Cube"], s: [1, 1, 1], b: [[0, 0, 0, 1, 1, 1]] },
+      1: { n: ["Büyük küp", "Big cube"], s: [2, 2, 2], b: [[0, 0, 0, 2, 2, 2]] },
+      2: { n: ["Yarım blok", "Slab"], s: [1, 0.5, 1], b: [[0, 0, 0, 1, 0.5, 1]] },
+      3: { n: ["Siper", "Cover"], s: [3, 1, 0.5], b: [[0, 0, 0, 3, 1, 0.5]] },
+      4: { n: ["Duvar", "Wall"], s: [4, 3, 0.5], b: [[0, 0, 0, 4, 3, 0.5]] },
+      5: { n: ["Uzun duvar", "Long wall"], s: [8, 3, 0.5], b: [[0, 0, 0, 8, 3, 0.5]] },
+      6: { n: ["Kapılı duvar", "Doorway"], s: [4, 3, 0.5], b: [[0, 0, 0, 1, 3, 0.5], [3, 0, 0, 1, 3, 0.5], [1, 2.5, 0, 2, 0.5, 0.5]] },
+      7: { n: ["Pencereli duvar", "Window wall"], s: [4, 3, 0.5], b: [[0, 0, 0, 4, 1, 0.5], [0, 2.5, 0, 4, 0.5, 0.5], [0, 1, 0, 1, 1.5, 0.5], [3, 1, 0, 1, 1.5, 0.5]] },
+      8: { n: ["Zemin", "Floor"], s: [4, 0.5, 4], b: [[0, 0, 0, 4, 0.5, 4]] },
+      9: { n: ["Büyük zemin", "Big floor"], s: [8, 0.5, 8], b: [[0, 0, 0, 8, 0.5, 8]] },
+      10: { n: ["Merdiven", "Stairs"], s: [2, 3, 3], b: uyStair(2, 6) },
+      11: { n: ["Sütun", "Pillar"], s: [1, 4, 1], b: [[0, 0, 0, 1, 4, 1]] },
+      12: { n: ["Köprü", "Bridge"], s: [2.5, 1.5, 8], b: [[0, 0, 0, 2.5, 0.5, 8], [0, 0.5, 0, 0.5, 1, 8], [2, 0.5, 0, 0.5, 1, 8]] },
+      13: {
+        n: ["Ev", "House"],
+        s: [7, 4, 7],
+        b: [
+          [0, 0, 0, 2.5, 3, 0.5], [4.5, 0, 0, 2.5, 3, 0.5], [2.5, 2.5, 0, 2, 0.5, 0.5],
+          [0, 0, 6.5, 2.5, 3, 0.5], [4.5, 0, 6.5, 2.5, 3, 0.5], [2.5, 0, 6.5, 2, 1, 0.5], [2.5, 2.5, 6.5, 2, 0.5, 0.5],
+          [0, 0, 0.5, 0.5, 3, 2], [0, 0, 4.5, 0.5, 3, 2], [0, 0, 2.5, 0.5, 1, 2], [0, 2.5, 2.5, 0.5, 0.5, 2],
+          [6.5, 0, 0.5, 0.5, 3, 2], [6.5, 0, 4.5, 0.5, 3, 2], [6.5, 0, 2.5, 0.5, 1, 2], [6.5, 2.5, 2.5, 0.5, 0.5, 2],
+          [0, 3, 0, 7, 0.5, 7, "roof"], [1, 3.5, 1, 5, 0.5, 5, "roof"],
+        ],
+      },
+      14: {
+        n: ["Kule", "Tower"],
+        s: [5, 4.5, 8],
+        b: [
+          [0, 0, 0, 0.5, 3, 0.5], [4.5, 0, 0, 0.5, 3, 0.5], [0, 0, 4.5, 0.5, 3, 0.5], [4.5, 0, 4.5, 0.5, 3, 0.5], [0, 3, 0, 5, 0.5, 5],
+          [0, 3.5, 0, 5, 1, 0.5], [0, 3.5, 0.5, 0.5, 1, 4.5], [4.5, 3.5, 0.5, 0.5, 1, 4.5], [0.5, 3.5, 4.5, 1, 1, 0.5], [3.5, 3.5, 4.5, 1, 1, 0.5],
+          ...Array.from({ length: 6 }, (t, e) => [1.5, 0, 7.5 - e * 0.5, 2, (e + 1) * 0.5, 0.5]),
+        ],
+      },
+      15: { n: ["Konteyner", "Container"], s: [6, 2.5, 2.5], b: [[0, 0, 0, 6, 2.5, 0.5], [0, 0, 2, 6, 2.5, 0.5], [0, 2, 0.5, 6, 0.5, 1.5]] },
+      16: { n: ["Kasa", "Crate"], s: [1.5, 1.5, 1.5], b: [[0, 0, 0, 1.5, 1.5, 1.5, "crate"]] },
+      17: { n: ["Ağaç", "Tree"], s: [3, 5, 3], b: [[1, 0, 1, 1, 3, 1, "bark"], [0, 2.5, 0, 3, 1.5, 3, "leaf"], [0.5, 4, 0.5, 2, 1, 2, "leaf"]] },
+      18: { n: ["Çit", "Fence"], s: [4, 1, 0.5], b: [[0, 0.5, 0, 4, 0.5, 0.5], [0, 0, 0, 0.5, 0.5, 0.5], [1.5, 0, 0, 0.5, 0.5, 0.5], [3.5, 0, 0, 0.5, 0.5, 0.5]] },
+      19: { n: ["Lamba", "Lamp"], s: [1, 4, 1], b: [[0.5, 0, 0.5, 0.5, 3.5, 0.5, "metal"], [0, 3.5, 0, 1, 0.5, 1, "lamp"]] },
+      60: { n: ["Doğma yeri", "Spawn"], s: [1, 2, 1], b: [], c: "#5ac8ff" },
+      61: { n: ["Sandık", "Chest"], s: [1, 1, 1], b: [], c: "#ffcf6b" },
+      62: { n: ["Trambolin", "Jump pad"], s: [2, 0.5, 2], b: [], c: "#6fffa0" },
+    },
+    uyO = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 13, 14, 15, 16, 17, 19, 60, 61, 62],
+    uySz = (i, t) => {
+      let [e, n, s] = uyP[i].s;
+      return t & 1 ? [s, n, e] : [e, n, s];
+    },
+    // Parçanın dünyadaki kutuları
+    uyBx = (i) => {
+      let t = uyP[i[0]],
+        [e, , n] = t.s,
+        r = i[3] / 2,
+        a = i[4] / 2;
+      return t.b.map(([o, l, c, h, u, f, m]) => {
+        let [x, p, g, d] = i[5] == 1 ? [n - c - f, o, f, h] : i[5] == 2 ? [e - o - h, n - c - f, h, f] : i[5] == 3 ? [c, e - o - h, f, h] : [o, c, h, f];
+        return [i[2] / 2 + x, r + l, a + p, g, u, d, m ? I[m] : uyI(i[1]), m];
+      });
+    },
+    uyC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
+    // Her parça 7 karakter
+    uyPk = (i) =>
+      i
+        .map((t) => {
+          let e = t[0] * 128 + t[1] * 4 + t[5],
+            n = t[2] * 16384 + t[3] * 256 + t[4];
+          return uyC[(e >> 12) & 63] + uyC[(e >> 6) & 63] + uyC[e & 63] + uyC[(n >> 18) & 63] + uyC[(n >> 12) & 63] + uyC[(n >> 6) & 63] + uyC[n & 63];
+        })
+        .join(""),
+    uyUn = (i) => {
+      let t = [];
+      if (typeof i != "string") return t;
+      for (let e = 0; e + 7 <= i.length && t.length < uyMAX; e += 7) {
+        let n = [...i.slice(e, e + 7)].map((o) => uyC.indexOf(o));
+        if (n.some((o) => o < 0)) continue;
+        let s = n[0] * 4096 + n[1] * 64 + n[2],
+          r = n[3] * 262144 + n[4] * 4096 + n[5] * 64 + n[6],
+          a = [s >> 7, (s >> 2) & 31, r >> 14, (r >> 8) & 63, r & 255, s & 3];
+        uyIn(a) && t.push(a);
+      }
+      return t;
+    },
+    // Parça kutunun içinde mi
+    uyIn = (i) => {
+      if (!uyP[i[0]] || !uyMat[i[1]]) return !1;
+      let [t, e, n] = uySz(i[0], i[5]);
+      return i[2] >= 2 && i[4] >= 2 && i[3] >= 2 && i[2] / 2 + t <= 63 && i[4] / 2 + n <= 63 && i[3] / 2 + e <= 18.5;
+    },
+    uyRD = { m: "dm", t: 150, b: 5, df: 0, w: 0, g: 20 },
+    uyNm = (i) =>
+      String(i || "")
+        .replace(/[<>&"'`\\\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, "")
+        .trim()
+        .slice(0, 22) || L("Haritam", "My map"),
+    uyNum = (i, t, e, n) => (Number.isFinite(+i) ? St(Math.round(+i), t, e) : n),
+    // Başka oyuncudan gelen harita da buradan geçer: bilinmeyen her şey atılır
+    uyCl = (i) => {
+      i = i && typeof i == "object" ? i : {};
+      let t = i.r && typeof i.r == "object" ? i.r : {};
+      return {
+        n: uyNm(i.n),
+        d: typeof i.d == "string" ? i.d.slice(0, uyMAX * 7) : "",
+        f: uyNum(i.f, 0, uyMat.length - 1, 0),
+        th: uyNum(i.th, 0, 3, 0),
+        r: {
+          m: ["dm", "tdm", "gg", "zm", "duel"].includes(t.m) ? t.m : "dm",
+          t: uyNum(t.t, 60, 900, 150),
+          b: uyNum(t.b, 0, 9, 5),
+          df: uyNum(t.df, 0, 2, 0),
+          w: uyNum(t.w, 0, (1 << Lt.length) - 1, 0),
+          g: [20, 13, 8].includes(t.g) ? t.g : 20,
+        },
+      };
+    },
+    uySet = (i) => {
+      uyM = uyCl(i);
+      $a[5] = uyM.n;
+      Zm[5] = Zm[uyM.th];
+      eM[5] = eM[uyM.th];
+      return uyM;
+    };
+  function uyBuild(i) {
+    let t = i || uySet(null),
+      e = new Gr(64, 20, 64),
+      n = uyUn(t.d);
+    Oc(e, uyI(t.f), I.metal, 3, 0);
+    ((e.um = 1), (e.gr = t.r.g));
+    for (let r of n) for (let a of uyBx(r)) e.b(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
+    for (let r of n) {
+      let a = r[2] / 2,
+        o = r[3] / 2,
+        l = r[4] / 2;
+      if (r[0] == 62) e.pads.push([a + 1, o + 0.5, l + 1, 12]);
+      else if (r[0] == 61) e.chests.length < 24 && e.chests.push([a + 0.5, o, l + 0.5, (r[5] * Math.PI) / 2]);
+      else if (r[0] == 60) e.spawns.length < 24 && uyFree(e, a + 0.5, o, l + 0.5) && e.spawns.push([a + 0.5, o, l + 0.5, (r[5] * Math.PI) / 2]);
+    }
+    // Yeterince doğma yeri konmadıysa boş yerlerden tamamla
+    if (e.spawns.length < 2)
+      for (let r of [7, 57, 20, 44, 32])
+        for (let a of [7, 57, 32, 20, 44]) {
+          if (e.spawns.length >= 10) break;
+          for (let o of [1, e.floor(a + 0.5, 18, r + 0.5)])
+            if (uyFree(e, a + 0.5, o, r + 0.5)) {
+              e.spawns.push([a + 0.5, o, r + 0.5, Math.atan2(32 - a, 32 - r)]);
+              break;
+            }
+        }
+    e.spawns.length || e.spawns.push([32, e.floor(32, 19.9, 32), 32, 0]);
+    return e;
+  }
+  var uyFree = (i, t, e, n) => !i.hit(t - 0.4, e + 0.05, n - 0.4, t + 0.4, e + 1.8, n + 0.4),
+    // Kurallarda kapalı silahın yerine açık olanlardan biri
+    uyW = (i, t) => {
+      let n = i.map == 5 && i.o.um && !i.M.gg ? i.o.um.r.w : 0;
+      if (!n || (n >> t) & 1) return t;
+      // Bıçak zaten herkeste var: yalnız tek başına seçildiyse başlangıç silahı olur
+      let s = Lt.map((r, a) => a).filter((r) => (n >> r) & 1 && r != 2);
+      return s.length ? s[(ve() * s.length) | 0] : 2;
+    },
+    // Bu haritalarda SC günlük sınırlı (oyunun iç birimi 12 SC)
+    uySC = (i) => {
+      let t = dayN();
+      N.uyD !== t && ((N.uyD = t), (N.uyS = 0));
+      let e = Math.max(0, Math.min(i, 250 - (+N.uyS || 0)));
+      N.uyS = (N.uyS || 0) + e;
+      return e;
+    },
+    uyL = () => {
+      try {
+        let i = JSON.parse(localStorage.getItem(uyK) || "[]");
+        return Array.isArray(i) ? i.slice(0, 12).map((t) => ({ id: String(t.id || Math.random()).slice(0, 20), ...uyCl(t) })) : [];
+      } catch {
+        return [];
+      }
+    },
+    uySv = (i) => {
+      try {
+        localStorage.setItem(uyK, JSON.stringify(i));
+      } catch {
+        Gi(L("Harita kaydedilemedi: tarayıcının depolama alanı dolu.", "Could not save the map: browser storage is full."));
+      }
+    },
+    uyKeep = () => {
+      if (!uyE) return;
+      uyE.u.d = uyPk(uyE.o);
+      let i = uyL(),
+        t = i.findIndex((e) => e.id == uyE.u.id);
+      t < 0 ? i.unshift(uyE.u) : (i[t] = uyE.u);
+      uySv(i);
+    },
+    // Küçük resim: parçanın yandan üstten görünüşü
+    uyIc = (i, t, e = 44) => {
+      let n = document.createElement("canvas");
+      n.width = n.height = e * 2;
+      let s = n.getContext("2d"),
+        r = uyP[i],
+        [a, o, l] = r.s,
+        c = (e * 1.72) / Math.max((a + l) * 0.87, (a + l) * 0.5 + o),
+        f = (x, p, g) => [e + (x - g - (a - l) / 2) * 0.87 * c, e + (x + g - (a + l) / 2) * 0.5 * c - (p - o / 2) * c],
+        m = r.b.length ? r.b : [[0, 0, 0, a, o, l]];
+      for (let [x, p, g, d, v, M, y] of [...m].sort((A, _) => A[0] + A[2] + A[1] - (_[0] + _[2] + _[1]))) {
+        let A = new Tt(r.c || (y ? (uyMat.find((T) => T[0] == y) || [0, "#6b4a30"])[1] : uyMat[t][1])),
+          _ = (T, C) => {
+            s.fillStyle = "#" + A.clone().multiplyScalar(C).getHexString();
+            s.beginPath();
+            T.forEach((b, S) => s[S ? "lineTo" : "moveTo"](...f(...b)));
+            s.closePath();
+            s.fill();
+          };
+        (_([[x, p + v, g], [x + d, p + v, g], [x + d, p + v, g + M], [x, p + v, g + M]], 1),
+          _([[x, p, g + M], [x + d, p, g + M], [x + d, p + v, g + M], [x, p + v, g + M]], 0.62),
+          _([[x + d, p, g], [x + d, p, g + M], [x + d, p + v, g + M], [x + d, p + v, g]], 0.42));
+      }
+      return n;
+    };
+  // --- Düzenleyici ---
+  function uyOpen(i) {
+    let t = { id: i.id, ...uyCl(i) },
+      e = uyBack && uyBack.id == t.id ? uyBack.c : { x: 32, y: 7, z: 54, a: Math.PI, p: -0.42 };
+    uyE = { u: t, o: uyUn(t.d), un: [], re: [], k: 4, m: 6, r: 0, g: 1, ...e, dirty: 0, tmp: [], gh: null, gk: "", fast: 0 };
+    uyBack = null;
+    ((Me = uyE.a), (ri = uyE.p), (Sn = 0));
+    Yt = "ued";
+    Le && (ie.remove(Le.g), (Le = null));
+    (pt.visible = !1);
+    uyReb();
+    uyBar();
+    uyMsg();
+    ls("ued");
+    uyPick(uyE.k);
+    be || uyLock();
+  }
+  var uyLock = () => {
+      try {
+        let i = ia.requestPointerLock();
+        i && i.catch && i.catch(() => {});
+      } catch {}
+    },
+    uyReb = () => {
+      uyE.dirty = 0;
+      uyE.u.d = uyPk(uyE.o);
+      uySet(uyE.u);
+      for (let i of uyE.tmp) (ie.remove(i), i.geometry.dispose(), i.material.dispose());
+      uyE.tmp = [];
+      wh(5, 5);
+      _t.chests.forEach((i, t) => cl(t, i[0], i[1], i[2], 0, 0));
+      // Doğma yerleri oyunda görünmez, burada işaretlenir
+      for (let i of uyE.o)
+        if (i[0] == 60) {
+          let t = new kt(new Tn(0.8, 1.8, 0.8), new cn({ color: 5949695, transparent: !0, opacity: 0.45 }));
+          t.position.set(i[2] / 2 + 0.5, i[3] / 2 + 0.9, i[4] / 2 + 0.5);
+          let e = new kt(new Tn(0.2, 0.2, 0.7), new cn({ color: 16777215 })),
+            n = (i[5] * Math.PI) / 2;
+          e.position.set(t.position.x + Math.sin(n) * 0.6, i[3] / 2 + 1.4, t.position.z + Math.cos(n) * 0.6);
+          e.rotation.y = n;
+          (Zr(t), Zr(e));
+        }
+      uyKeep();
+    },
+    uyMsg = () => {
+      if (!uyE) return;
+      let i = uyE.o.filter((t) => t[0] == 60).length;
+      H("ued-n").textContent = `${uyE.o.length}/${uyMAX}`;
+      H("ued-i").textContent = be
+        ? ""
+        : vr
+          ? L("Sol tık koy · Sağ tık sil · Tekerlek parça · R döndür · Boşluk/Shift yukarı-aşağı · Z geri al · E menü", "Left click place · Right click delete · Wheel piece · R rotate · Space/Shift up-down · Z undo · E menu")
+          : L("Parçayı seç, sonra haritaya tıkla", "Pick a piece, then click the map");
+      H("ued-u").disabled = !uyE.un.length;
+      H("ued-y").disabled = !uyE.re.length;
+      H("ued-g").textContent = L("Izgara ", "Grid ") + (uyE.g == 1 ? "1" : "½");
+      H("ued-w").textContent = i == 1 ? L("2 doğma yeri koy ya da hiç koyma, yerler otomatik seçilsin", "Place 2 spawns, or none to pick them automatically") : "";
+    },
+    uyHis = () => {
+      uyE.un.push(uyE.o.slice());
+      uyE.un.length > 80 && uyE.un.shift();
+      uyE.re = [];
+    },
+    // Nişangâhın gösterdiği yer
+    uyAim = () => {
+      let i = [uyE.x, uyE.y, uyE.z],
+        t = Xr(Me, ri),
+        e = _t.ray(...i, ...t, 45),
+        n = e ? e.t : 10,
+        s = [i[0] + t[0] * n, i[1] + t[1] * n, i[2] + t[2] * n],
+        [r, a, o] = uySz(uyE.k, uyE.r),
+        l = uyE.g,
+        c = e ? e.n : [0, 0, 0],
+        h = s[0],
+        u = s[2],
+        f = c[1] < -0.5 ? s[1] - a : c[1] > 0.5 ? s[1] : Math.floor(s[1] / l + 0.02) * l;
+      Math.abs(c[0]) > 0.5 && (h += (c[0] * r) / 2);
+      Math.abs(c[2]) > 0.5 && (u += (c[2] * o) / 2);
+      let m = (x, p, g) => St(Math.round(x / g) * g, 1, p);
+      return { hit: e, p: s, op: [uyE.k, uyP[uyE.k].b.length ? uyE.m : 0, m(h - r / 2, 63 - r, l) * 2, St(Math.round(f * 2), 2, Math.floor((18.5 - a) * 2)), m(u - o / 2, 63 - o, l) * 2, uyE.r] };
+    },
+    uyPut = () => {
+      if (!uyE) return;
+      let i = uyAim().op;
+      if (!uyIn(i)) return;
+      if (uyE.o.length >= uyMAX) return bn(L(`En fazla ${uyMAX} parça konabilir`, `You can place up to ${uyMAX} pieces`), "#ff6a89");
+      if (uyE.o.some((e) => e.every((n, s) => n == i[s]))) return;
+      let t = (e) => uyE.o.filter((n) => n[0] == e).length;
+      if ((i[0] == 60 || i[0] == 61) && t(i[0]) >= 24) return bn(L("Bundan en fazla 24 tane konabilir", "You can place up to 24 of these"), "#ff6a89");
+      if (i[0] == 62 && t(62) >= 16) return bn(L("Bundan en fazla 16 tane konabilir", "You can place up to 16 of these"), "#ff6a89");
+      uyHis();
+      uyE.o.push(i);
+      ct("ui");
+      // Harita yeniden çizilene kadar parça hemen görünsün
+      let n = uyBx(i);
+      n.length || (n = [[i[2] / 2, i[3] / 2, i[4] / 2, ...uySz(i[0], i[5]), 0]]);
+      for (let e of n) {
+        let s = new kt(new Tn(e[3], e[4], e[5]), new cn({ color: uyP[i[0]].c || (e[7] ? (uyMat.find((r) => r[0] == e[7]) || [0, "#6b4a30"])[1] : uyMat[i[1]][1]) }));
+        (s.position.set(e[0] + e[3] / 2, e[1] + e[4] / 2, e[2] + e[5] / 2), ie.add(s), uyE.tmp.push(s));
+        e[6] && _t.b(...e.slice(0, 7));
+      }
+      ((uyE.dirty = 0.7), uyMsg());
+    },
+    uyDel = () => {
+      if (!uyE) return;
+      let i = uyAim(),
+        t = Xr(Me, ri),
+        e = -1,
+        n = i.hit ? i.hit.t + 0.05 : 45;
+      uyE.o.forEach((s, r) => {
+        if (uyP[s[0]].b.length) return;
+        let [a, o, l] = uySz(s[0], s[5]),
+          c = zc(uyE.x, uyE.y, uyE.z, ...t, s[2] / 2, s[3] / 2, s[4] / 2, s[2] / 2 + a, s[3] / 2 + o, s[4] / 2 + l);
+        c && c.t < n && ((n = c.t), (e = r));
+      });
+      if (e < 0 && i.hit) {
+        let s = i.p.map((r, a) => r - i.hit.n[a] * 0.12);
+        for (let r = uyE.o.length - 1; r >= 0 && e < 0; r--)
+          uyBx(uyE.o[r]).some((a) => s[0] > a[0] && s[0] < a[0] + a[3] && s[1] > a[1] && s[1] < a[1] + a[4] && s[2] > a[2] && s[2] < a[2] + a[5]) && (e = r);
+      }
+      if (e < 0) return;
+      uyHis();
+      uyE.o.splice(e, 1);
+      ct("ui");
+      ((uyE.dirty = 0.05), uyMsg());
+    },
+    uyUndo = (i) => {
+      let t = i ? uyE.re : uyE.un,
+        e = i ? uyE.un : uyE.re;
+      if (!t.length) return;
+      e.push(uyE.o.slice());
+      uyE.o = t.pop();
+      ct("ui");
+      ((uyE.dirty = 0.05), uyMsg());
+    },
+    uyPick = (i, t) => {
+      i != null && (uyE.k = i);
+      t != null && (uyE.m = t);
+      for (let e of H("ued-p").children) e.classList.toggle("on", +e.dataset.k == uyE.k);
+      for (let e of H("ued-m").children) e.classList.toggle("on", +e.dataset.m == uyE.m);
+      let n = H("ued-p").querySelector(".on"),
+        s = H("ued-p");
+      n && (s.scrollLeft = n.offsetLeft - s.clientWidth / 2 + n.offsetWidth / 2);
+      if (t != null) uyIcs();
+      H("ued-m").style.visibility = uyP[uyE.k].b.some((e) => !e[6]) ? "" : "hidden";
+    },
+    uyIcs = () => {
+      for (let i of H("ued-p").children) i.replaceChild(uyIc(+i.dataset.k, uyE.m), i.firstChild);
+    },
+    uyBar = () => {
+      H("ued-t").textContent = uyE.u.n;
+      H("ued-p").innerHTML = H("ued-m").innerHTML = "";
+      for (let i of uyO) {
+        let t = document.createElement("button");
+        ((t.dataset.k = i), t.append(uyIc(i, uyE.m)));
+        let e = document.createElement("span");
+        ((e.textContent = L(...uyP[i].n)), t.append(e));
+        t.onclick = () => (ct("ui"), uyPick(i));
+        H("ued-p").append(t);
+      }
+      uyMat.forEach((i, t) => {
+        let e = document.createElement("button");
+        ((e.dataset.m = t), (e.style.background = i[1]), e.setAttribute("aria-label", L("Malzeme ", "Material ") + (t + 1)));
+        e.onclick = () => (ct("ui"), uyPick(null, t));
+        H("ued-m").append(e);
+      });
+      uyPick(uyE.k, uyE.m);
+    },
+    uyEnd = () => {
+      if (!uyE) return;
+      uyE.dirty && uyReb();
+      uyKeep();
+      uyGh(1);
+      uyE = null;
+      document.exitPointerLock && document.exitPointerLock();
+    },
+    uyGh = (i) => {
+      if (uyE.gh && (i || uyE.gk != uyE.k + "," + uyE.r)) {
+        (ie.remove(uyE.gh), uyE.gh.children.forEach((t) => (t.geometry.dispose(), t.material.dispose())), (uyE.gh = null));
+      }
+      if (i || uyE.gh) return;
+      uyE.gk = uyE.k + "," + uyE.r;
+      let t = (uyE.gh = new Ve()),
+        e = uyBx([uyE.k, 0, 0, 0, 0, uyE.r]);
+      e.length || (e = [[0, 0, 0, ...uySz(uyE.k, uyE.r)]]);
+      for (let n of e) {
+        let s = new kt(new Tn(n[3] + 0.04, n[4] + 0.04, n[5] + 0.04), new cn({ color: 7340000, transparent: !0, opacity: 0.38, depthWrite: !1 }));
+        (s.position.set(n[0] + n[3] / 2, n[1] + n[4] / 2, n[2] + n[5] / 2), t.add(s));
+      }
+      ie.add(t);
+    };
+  // Her karede: uçan kamera, hayalet parça
+  function uyT(i) {
+    if (!uyE) return;
+    let t = document.body.dataset.s == "ued",
+      e = (Cn.KeyW || Cn.ArrowUp ? 1 : 0) - (Cn.KeyS || Cn.ArrowDown ? 1 : 0) + Sd,
+      n = (Cn.KeyD || Cn.ArrowRight ? 1 : 0) - (Cn.KeyA || Cn.ArrowLeft ? 1 : 0) + bd,
+      s = (Cn.Space ? 1 : 0) - (Cn.ShiftLeft || Cn.ShiftRight || Cn.KeyC ? 1 : 0) + (uyE.up || 0),
+      r = (Cn.ControlLeft ? 24 : 12) * i,
+      a = Math.sin(Me),
+      o = Math.cos(Me);
+    if (t) {
+      uyE.x = St(uyE.x + (a * e - o * n) * r, 1.4, 62.6);
+      uyE.z = St(uyE.z + (o * e + a * n) * r, 1.4, 62.6);
+      uyE.y = St(uyE.y + s * r * 0.8, 1.4, 26);
+    }
+    (Ct.position.set(uyE.x, uyE.y, uyE.z), Ct.rotation.set(ri, Me + Math.PI, 0));
+    Ct.fov != 80 && ((Ct.fov = 80), Ct.updateProjectionMatrix());
+    uyE.dirty > 0 && (uyE.dirty -= i) <= 0 && (uyReb(), uyMsg());
+    uyGh();
+    let l = uyAim().op;
+    uyE.gh.visible = t;
+    uyE.gh.position.set(l[2] / 2, l[3] / 2, l[4] / 2);
+  }
+  var uyGo = (i, t) => ({ mode: i.r.m, map: 5, bots: i.r.b, diff: i.r.df, rot: 0, priv: 1, aa: 1, af: 1, um: uyCl(i) }),
+    // Oyundan çıkınca nereye dönülecek
+    uyRet = () => {
+      if (Ue.map == 5) Ue = { ...Ue, map: 0, rot: 1, priv: 0, um: null };
+      let i = uyBack;
+      if (!i) return;
+      let t = i.c && uyL().find((e) => e.id == i.id);
+      if (t) return uyOpen(t);
+      ((uyBack = null), uyRen(), ls("um"));
+    },
+    uyOn = () => Yt == "game" && !!yr && yr.map == 5,
+    // Kendi başına dene: çıkınca düzenleyiciye döner
+    uyTry = async (i, t) => {
+      Ui();
+      uyBack = { id: i.id, c: t };
+      on = null;
+      await Fd(uyGo(i));
+    },
+    uyHost = async (i) => {
+      Ui();
+      uyBack = { id: i.id };
+      await El(uyGo(i));
+      setTimeout(() => Yt == "game" && So(1), 900);
+    },
+    uyRen = () => {
+      let i = uyL();
+      H("um-l").innerHTML = i.length ? "" : `<p class="meta">${L("Henüz haritan yok. Yeni harita aç ya da örnekle başla.", "No maps yet. Create one, or start from the sample.")}</p>`;
+      for (let t of i) {
+        let e = document.createElement("div");
+        e.className = "umi";
+        let n = document.createElement("b");
+        n.textContent = t.n;
+        let s = document.createElement("small");
+        s.textContent = `${ue[t.r.m].n} · ${Math.floor(t.d.length / 7)} ${L("parça", "pieces")}`;
+        e.append(n, s);
+        let r = document.createElement("div");
+        r.className = "act";
+        for (let [a, o, l] of [
+          [L("Düzenle", "Edit"), () => uyOpen(t), ""],
+          [L("Botlarla oyna", "Play with bots"), ca(() => uyTry(t)), ""],
+          [L("Arkadaşlarla", "With friends"), ca(() => uyHost(t)), " pri"],
+          [L("Sil", "Delete"), () => confirm(L(`"${t.n}" silinsin mi? Geri alınamaz.`, `Delete "${t.n}"? This cannot be undone.`)) && (uySv(uyL().filter((c) => c.id != t.id)), uyRen()), ""],
+        ]) {
+          let c = document.createElement("button");
+          ((c.className = "b" + l), (c.textContent = a), (c.onclick = () => (ct("ui"), o())), r.append(c));
+        }
+        (e.append(r), H("um-l").append(e));
+      }
+      H("um-new").disabled = H("um-ex").disabled = i.length >= 12;
+    },
+    uyNew = (i) => {
+      let t = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...uyCl({ n: i ? L("Örnek arena", "Sample arena") : L("Harita ", "Map ") + (uyL().length + 1), d: i ? uyPk(uyEx()) : "", f: i ? 4 : 0, th: i ? 2 : 0 }) };
+      uySv([t, ...uyL()]);
+      uyOpen(t);
+    },
+    // Örnek harita: iki ev, ortada kule, siperler
+    uyEx = () => {
+      let i = [
+          [14, 5, 59, 2, 48, 0], [13, 6, 12, 2, 12, 0], [13, 7, 100, 2, 100, 2], [13, 11, 100, 2, 12, 3], [13, 9, 12, 2, 100, 1],
+          [15, 13, 34, 2, 58, 0], [15, 14, 82, 2, 62, 0], [15, 16, 58, 2, 24, 1], [15, 15, 62, 2, 92, 1],
+          [62, 0, 60, 2, 76, 0], [62, 0, 60, 2, 40, 0], [61, 0, 18, 2, 18, 0], [61, 0, 106, 2, 106, 0], [61, 0, 63, 9, 52, 0],
+        ],
+        t = [[36, 36], [86, 36], [36, 86], [86, 86], [62, 14], [62, 110], [12, 62], [108, 62]];
+      t.forEach(([e, n], s) => i.push([s < 4 ? 17 : 3, 10, e, 2, n, s & 1]));
+      for (let [e, n, s] of [[8, 8, 0], [116, 8, 0], [8, 116, 2], [116, 116, 2], [46, 6, 0], [80, 118, 2], [6, 50, 1], [118, 76, 3]]) i.push([60, 0, e, 2, n, s]);
+      for (let [e, n] of [[30, 48], [94, 74], [48, 100], [78, 24]]) (i.push([16, 21, e, 2, n, 0]), i.push([16, 21, e + 4, 2, n + 1, 0]), i.push([16, 21, e + 2, 5, n, 0]));
+      return i.filter(uyIn);
+    },
+    // --- Kurallar ---
+    uyRule = () => {
+      let i = uyE.u,
+        t = i.r,
+        e = (n, s, r, a) => Fi(n, s, () => r[a], (o) => ((r[a] = o), a == "th" || a == "f" || a == "m" ? uyRule2(a) : 0));
+      H("umr-n").value = i.n;
+      e("umr-m", ["dm", "tdm", "gg", "zm", "duel"].map((n) => [n, ue[n].n]), t, "m");
+      e("umr-t", [[90, "1:30"], [150, "2:30"], [300, "5:00"], [600, "10:00"]], t, "t");
+      e("umr-b", [[0, L("Yok", "None")], [3, "3"], [5, "5"], [7, "7"], [9, "9"]], t, "b");
+      e("umr-d", [[0, L("Kolay", "Easy")], [1, L("Orta", "Medium")], [2, L("Zor", "Hard")]], t, "df");
+      e("umr-g", [[20, L("Normal", "Normal")], [13, L("Az", "Low")], [8, L("Ay gibi", "Moon")]], t, "g");
+      e("umr-h", $a.slice(0, 4).map((n, s) => [s, n]), i, "th");
+      let n = () => {
+        H("umr-w").innerHTML = "";
+        let s = document.createElement("button");
+        ((s.textContent = L("Hepsi", "All")), (s.className = t.w ? "" : "on"), (s.onclick = () => (ct("ui"), (t.w = 0), n())), H("umr-w").append(s));
+        Lt.forEach((r, a) => {
+          let o = document.createElement("button");
+          ((o.textContent = r.n), (o.className = (t.w >> a) & 1 ? "on" : ""));
+          o.onclick = () => (ct("ui"), (t.w ^= 1 << a), n());
+          H("umr-w").append(o);
+        });
+      };
+      n();
+      H("umr-f").innerHTML = "";
+      uyMat.forEach((s, r) => {
+        let a = document.createElement("button");
+        ((a.style.background = s[1]), (a.className = i.f == r ? "on" : ""), a.setAttribute("aria-label", L("Zemin ", "Floor ") + (r + 1)));
+        a.onclick = () => {
+          (ct("ui"), (i.f = r), (uyE.dirty = 0.05));
+          [...H("umr-f").children].forEach((o, l) => o.classList.toggle("on", l == r));
+        };
+        H("umr-f").append(a);
+      });
+      uyRule2("m");
+      document.exitPointerLock && document.exitPointerLock();
+      ls("umr");
+    },
+    uyRule2 = (i) => {
+      i == "m" ? (H("umr-ww").style.display = uyE.u.r.m == "gg" ? "none" : "") : (uyE.dirty = 0.05);
+    };
+  {
+    let i = (t, e) => (H(t).onclick = () => (ct("ui"), e()));
+    i("m-um", () => (Ui(), uyRen(), ls("um")));
+    if (be) {
+      let t = document.createElement("div");
+      ((t.className = "two"), H("m-bot").before(t), t.append(H("m-bot"), H("m-um")));
+    }
+    i("um-new", () => uyNew(0));
+    i("um-ex", () => uyNew(1));
+    i("ued-x", () => {
+      (uyEnd(), (Yt = "menu"), qd(), uyRen(), ls("um"));
+    });
+    i("ued-r", uyRule);
+    i("ued-u", () => uyUndo(0));
+    i("ued-y", () => uyUndo(1));
+    i("ued-g", () => ((uyE.g = uyE.g == 1 ? 0.5 : 1), uyMsg()));
+    let t = ca(() => {
+      let e = uyE.u,
+        n = { x: uyE.x, y: uyE.y, z: uyE.z, a: Me, p: ri };
+      uyEnd();
+      return uyTry(e, n);
+    });
+    i("ued-go", t);
+    i("umr-ok", () => {
+      uyE.u.n = uyNm(H("umr-n").value);
+      H("ued-t").textContent = uyE.u.n;
+      (uyKeep(), ls("ued"), be || uyLock());
+    });
+    for (let e of ["keydown", "keyup"]) H("umr-n").addEventListener(e, (n) => n.stopPropagation());
+    let e = (n, s, r) => {
+      let a = H(n);
+      a.addEventListener("pointerdown", (o) => (o.preventDefault(), o.stopPropagation(), Ui(), a.setPointerCapture(o.pointerId), a.classList.add("p"), s()));
+      for (let o of ["pointerup", "pointercancel"]) a.addEventListener(o, () => (a.classList.remove("p"), r && r()));
+    };
+    e("ued-a", uyPut);
+    e("ued-d", uyDel);
+    e("ued-o", () => (uyE.r = (uyE.r + 1) & 3));
+    e("ued-1", () => (uyE.up = 1), () => uyE && (uyE.up = 0));
+    e("ued-2", () => (uyE.up = -1), () => uyE && (uyE.up = 0));
+    {
+      let n = H("ued-z"),
+        s = {},
+        r = H("ued-s"),
+        a = (o) => {
+          (o.pointerId === s.m && ((s.m = null), (bd = Sd = 0), (r.style.display = "none")), o.pointerId === s.l && (s.l = null));
+        };
+      n.addEventListener("pointerdown", (o) => {
+        (Ui(), o.preventDefault(), n.setPointerCapture(o.pointerId));
+        if (o.clientX < innerWidth * 0.42 && s.m == null) {
+          ((s.m = o.pointerId), (s.x = o.clientX), (s.y = o.clientY));
+          ((r.style.cssText = `display:block;left:${s.x}px;top:${s.y}px`), (r.firstChild.style.transform = ""));
+        } else s.l == null && ((s.l = o.pointerId), (s.lx = o.clientX), (s.ly = o.clientY));
+      });
+      n.addEventListener("pointermove", (o) => {
+        if (o.pointerId === s.m) {
+          let l = o.clientX - s.x,
+            c = o.clientY - s.y,
+            h = Math.hypot(l, c) || 1,
+            u = Math.min(1, 52 / h);
+          ((l *= u), (c *= u), (r.firstChild.style.transform = `translate(${l}px,${c}px)`));
+          ((bd = h < 8 ? 0 : l / 52), (Sd = h < 8 ? 0 : -c / 52));
+        } else if (o.pointerId === s.l) (Td(o.clientX - s.lx, o.clientY - s.ly, 2.5), (s.lx = o.clientX), (s.ly = o.clientY));
+      });
+      for (let o of ["pointerup", "pointercancel"]) n.addEventListener(o, a);
+    }
+    ia.addEventListener("mousedown", (n) => {
+      if (Yt != "ued" || be || document.body.dataset.s != "ued") return;
+      Ui();
+      if (!vr) return uyLock();
+      n.button == 0 ? uyPut() : n.button == 2 ? uyDel() : 0;
+    });
+    ia.addEventListener("contextmenu", (n) => Yt == "ued" && n.preventDefault());
+    addEventListener("wheel", (n) => {
+      if (Yt != "ued" || !vr) return;
+      let s = uyO.indexOf(uyE.k);
+      uyPick(uyO[(s + (n.deltaY > 0 ? 1 : uyO.length - 1)) % uyO.length]);
+    });
+    document.addEventListener("pointerlockchange", () => Yt == "ued" && uyMsg());
+    addEventListener("keydown", (n) => {
+      if (Yt != "ued" || document.body.dataset.s != "ued" || n.target.tagName == "INPUT") return;
+      Cn[n.code] = 1;
+      ["Space", "Tab"].includes(n.code) && n.preventDefault();
+      if (n.repeat) return;
+      let s = n.code;
+      if (n.ctrlKey && s != "KeyZ" && s != "KeyY") return;
+      s == "KeyR"
+        ? (uyE.r = (uyE.r + 1) & 3)
+        : s == "KeyZ"
+          ? uyUndo(0)
+          : s == "KeyY"
+            ? uyUndo(1)
+            : s == "KeyG"
+              ? H("ued-g").click()
+              : s == "KeyX"
+                ? uyDel()
+                : s == "KeyT"
+                  ? (n.preventDefault(), t())
+                  : s == "KeyE" || s == "Tab"
+                    ? vr
+                      ? document.exitPointerLock()
+                      : uyLock()
+                    : /^Digit[1-9]$/.test(s) && uyPick(uyO[+s[5] - 1]);
+    });
   }
   // ===== Yönetim: kodla açılır, verilen her şey imzalıdır; imzasız ya da değiştirilmiş kayıt uygulanmaz =====
   var AG = { h: "", ad: new Map(), adL: [], adT: 0, own: "", rH: null, rS: null, k: null, v: null, to: null, un: [], hide: new Set(), sw: new Set(), log: [] },
