@@ -30935,7 +30935,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     let l = e && Wi && t.k != "melee" && fe <= 0;
     ((sn = St(sn + (l ? i / (t.scope ? 0.2 : 0.14) : -i / 0.12), 0, 1)), (ra = Math.max(0, ra - i * (Sn ? 1.1 : 3.2))));
     let c = Math.exp(-(Sn && t.auto ? 3.2 : 8) * i);
-    if (((fh *= c), (dh *= c), N.set.aim && rAA() && e && !Rn && qe == "play")) {
+    if (((fh *= c), (dh *= c), be && N.set.aim && rAA() && e && !Rn && qe == "play")) {
       let p = N.set.aim,
         g = go(),
         d = (p == 2 ? 0.2 : 0.13) * (t.scope && sn > 0.5 ? 0.45 : 1),
@@ -30947,20 +30947,20 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           _ = y.y + y.h * 0.7 - g[1],
           T = y.z - g[2],
           C = Math.hypot(A, T);
-        if (C > (t.k == "melee" ? 6 : 65) || C < 0.6) continue;
+        if (C > (t.k == "melee" ? 6 : 45) || C < 0.6) continue;
         let b = Ji(Me, Math.atan2(A, T)),
           S = Math.atan2(_, C) - ri,
           P = Math.hypot(b, S);
         P < M && ((M = P), (v = { ay: b, ap: S, a: P, d: C }));
       }
       if (v && v.a * v.d > 0.16) {
-        let y = Math.min(1, ((p == 2 ? 0.95 : 0.42) * (0.55 + 0.45 * (1 - v.a / d)) * i) / v.a);
+        let y = Math.min(1, ((p == 2 ? 0.5 : 0.22) * (0.55 + 0.45 * (1 - v.a / d)) * i) / v.a);
         ((Me += v.ay * y), (ri = St(ri + v.ap * y, -1.54, 1.54)));
       }
     }
     let h = Sn,
       u = null;
-    if (e && (be || N.set.auto) && t.k != "melee") {
+    if (e && be && t.k != "melee") {
       let p = go(),
         g = Xr(Me, ri),
         d = t.fall ? 20 : 90;
@@ -30971,8 +30971,11 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       }
       (u && _t.ray(...p, ...g, d) && (u = null),
         (Xe.slow = u && rAA() ? 0.55 : 1),
-        N.set.auto && rAF() && u && !(t.scope && sn < 0.6) && !(t.spl && d < 5) && ((h = 1), (Ds = 1)));
+        (Xe.afT = u && d < (t.scope ? 90 : 35) ? (Xe.afT || 0) + i : 0),
+        // Otomatik ateş hedefi gördükten kısa süre sonra başlar, uzakta çalışmaz
+        N.set.auto && rAF() && u && Xe.afT >= 0.2 && !(t.scope && sn < 0.6) && !(t.spl && d < 5) && ((h = 1), (Ds = 1)));
     }
+    e && be && t.k != "melee" || (Xe.slow = 1, Xe.afT = 0);
     if (fe < 0) ((fe += i), fe >= 0 && ((fe = 0), Al()));
     else if (fe > 0 && ((fe -= i), fe <= 0)) {
       fe = 0;
@@ -31330,7 +31333,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${9}.5`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${9}.6`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -31806,6 +31809,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       ((N.set.aim = i), Si());
     },
   );
+  be || ((H("s-auto").parentElement.style.display = "none"), (H("s-aim").parentElement.style.display = "none"));
   for (let [i, t] of [
     ["s-auto", "auto"],
     ["s-inv", "inv"],
