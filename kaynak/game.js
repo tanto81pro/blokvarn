@@ -23218,6 +23218,7 @@ void main() {
           skin: St(e.skin | 0, 0, qa.length - 1),
           cos: Wm(e.cos),
           did: String(e.did || "").slice(0, 24),
+          pi: String(e.pi || "").slice(0, 24),
           kn: St(e.kn | 0, 0, en.length - 1),
           hb: {},
           sw: Lt[e.sw]?.mag ? e.sw : 1,
@@ -27874,7 +27875,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       at: vl,
     }),
     vl = 0,
-    U0 = () => ({ n: pName(), skin: N.skin, sw: N.eqp, eq: N.gearOn, kn: N.kn, cos: Dd(), did: so, pt: PT.c, v: 6 });
+    U0 = () => ({ n: pName(), skin: N.skin, sw: N.eqp, eq: N.gearOn, kn: N.kn, cos: Dd(), did: so, pi: pid(), pt: PT.c, v: 6 });
   function Fd(i, t) {
     ((Ue = { ...Ue, ...i }),
       (Je = 1),
@@ -31318,7 +31319,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${9}.3`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${9}.4`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -32845,7 +32846,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   Object.assign(Gc.prototype, {
     spK(t) {
       let e = t && en[t.kn | 0];
-      return !e || e.ch == null || t.w != 2 || !t.al || this.M.gg || (this.M.zm && t.team == 1) || this.phase != "play" || !(t.id === Ht || chOk(t.kn | 0, t.name)) ? 0 : rtK(e.ch);
+      return !e || e.ch == null || t.w != 2 || !t.al || this.M.gg || (this.M.zm && t.team == 1) || this.phase != "play" || !(t.id === Ht || chOk(t.kn | 0, t.name, t.did + "," + t.pi)) ? 0 : rtK(e.ch);
     },
     rit(t) {
       let e = this.spK(t),
@@ -34646,9 +34647,18 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         return {};
       }
     })(),
-    chOk = (i, t) => {
+    chOk = (i, t, d) => {
       let e = en[i];
       if (!e || e.ch == null || agSwOk(e.ch, t) || cwOk(e.ch, t)) return !0;
+      // Ad değişse de kılıç hesabın numarasına bağlıdır
+      for (let r of String(d || "").split(",").filter(Boolean)) {
+        if (agSwOk(e.ch, "#" + r) || (chMap[e.ch] && chMap[e.ch][0] && chMap[e.ch][0].id == r)) return !0;
+        if (e.ch >= 97 && e.ch <= 99) {
+          let c = cwRun((h) => h.id == r);
+          if (c > 0 && cwOrd(r).slice(0, c).includes(e.ch)) return !0;
+        }
+        if (e.ch == 100 && SZT.every((c, h) => agSwOk(h + 1, "#" + r) || Object.entries(chMap).some(([u, f]) => (u - 1) % SZT.length == h && f && f[0] && f[0].id == r))) return !0;
+      }
       let n = chMap[e.ch];
       return !!n && n[0] && String(t || "").trim().toLowerCase() == String(n[0].n).trim().toLowerCase();
     },
@@ -36669,7 +36679,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       let t = new Set();
       for (let e of i && Array.isArray(i.l) ? i.l.slice(-300) : []) {
         let n = await agVer(e);
-        if (n && n.to == "sw" && Array.isArray(n.ch)) for (let s of n.ch) n.v ? t.add(agSwK(s, n.n)) : t.delete(agSwK(s, n.n));
+        if (n && n.to == "sw" && Array.isArray(n.ch)) for (let s of n.ch) for (let r of [n.n, n.id && "#" + n.id]) r && (n.v ? t.add(agSwK(s, r)) : t.delete(agSwK(s, r)));
       }
       AG.sw = t;
     },
