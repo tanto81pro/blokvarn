@@ -31297,7 +31297,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${8}.0`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${8}.1`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -35352,6 +35352,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
               [L("Sol çubuk", "Left stick"), L("Yürü ve koş", "Walk and run")],
               [L("Sağ taraf", "Right side"), L("Parmağını sürükle, etrafa bak", "Drag to look around")],
               [L("ZIPLA", "JUMP"), L("Zıpla", "Jump")],
+              [L("KAY", "SLIDE"), L("Koşarken bas: kayar. Dururken: eğilir", "While running: slide. Standing: crouch")],
               [L("ATIL", "DASH"), L("Baktığın yöne hızla atıl (3 sn bekler)", "Quick burst of speed (3 s cooldown)")],
             ]],
             [L("Savaş", "Combat"), [
@@ -35474,7 +35475,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       { t: L("Bir sandık bul ve aç", "Find and open a chest"), k: tuK(L("Yanına git, E", "Walk up to it, E"), L("Yanına git, SANDIĞI AÇ", "Walk up to it, OPEN CHEST")), f: () => (TU.op ? 1 : 0) },
       { t: L("Ekipmanını kullan", "Use your equipment"), k: tuK("4", "🩹"), in: () => (mr || tuGive()), f: () => (Us > 0 ? 1 : 0) },
       { t: L("3 botu indir", "Take down 3 bots"), k: L("Kafaya nişan al", "Aim for the head"), in: tuBots, f: (i) => (i.s == null && (i.s = N.st.k), (N.st.k - i.s) / 3), n: 3 },
-    ].filter((i, t) => t != 3 || !ezOn());
+    ];
   function tuGive() {
     let i = yt && yt.P.get(Ht);
     i && ((i.eq = "medkit"), yt.send(Ht, { t: "give", eq: "medkit" }));
@@ -35555,6 +35556,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   var AGK = { s: "IajIV9UbJ3OiCh7USP9dwA==", i: "rOFMf7BUEq0lc97n", c: "RgaQFTW+UispM5he/HUs0EulkPDI7Rm8mrKKnpKnqKXFFRqdZ1u0hECzuJaZHYqqwPD4ns7SIw5CGKNBQwcXPQXzw6aDd/gUbqkDnMkjvO+4NRYbGKF9C1DDaejMQEDMJLvoKYc8+J9Lor+wtSZI/1fKOSLa6wiPS19F3Btw0ay52GD1Rhd9qc4C/IaX0lyarKQdwoiyQifaEw==", p: "BBcUKCNCG6dZtrY6xCzp5ZT6uQPmfUkNWQaCTPxajUEBQgiYbq3JORLG3PDOfsLNG9vu+C14cf0fecpQiosHi2c=" };
   // ===== Kendi çizdiğimiz sade tuş simgeleri (emoji yerine) =====
   var ICP = {
+      slide: "M14 4a2 2 0 1 0 .01 0ZM12 9l-5 4 6 2 7 4M7 13l-4 1M3 20h10",
       fire: "M12 3c3 3 4 5 4 9v3H8v-3c0-4 1-6 4-9ZM8 15v6h8v-6M8 18h8",
       knife: "M20 3 9.500 13.500l2 2C17 12 20 8 20 3ZM11 11l-1.500 2.500M8 12l5 5M9 15l-5 5",
       gun: "M3 7h17v5h-8l-1.500 3H8l-1 5H3l1.500-8H3ZM16 7V5M12 12v2",
@@ -35635,7 +35637,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     let h = s >= 0 ? `conic-gradient(${c}99 ${(s * 360) | 0}deg,rgba(12,12,24,.6) 0)` : "";
     l.bg != h && ((l.bg = h), (l.style.background = h));
     let u = i ? L("VUR", "HIT") : L("ATEŞ", "FIRE");
-    (tbSet("bF", i ? "knife" : "fire", u), tbSet("bF2", "", u), tbSet("bJ", "up", L("ZIPLA", "JUMP")), tbSet("bD", "dash", L("ATIL", "DASH")), tbSet("bS", "", L("KAY", "SLIDE")));
+    (tbSet("bF", i ? "knife" : "fire", u), tbSet("bF2", "", u), tbSet("bJ", "up", L("ZIPLA", "JUMP")), tbSet("bD", "dash", L("ATIL", "DASH")), tbSet("bS", "slide", L("KAY", "SLIDE")));
     // Silah tuşu, basınca neye geçeceğini yazar
     let f = Ye == 1 ? (an ? 3 : 2) : Ye == 3 ? 2 : 1;
     tbSet("bW", f == 2 ? "knife" : f == 3 ? "box" : "gun", f == 2 ? L("BIÇAK", "KNIFE") : f == 3 ? L("SANDIK", "CHEST") : L("SİLAH", "GUN"), ue[le].zm && D.zb ? 1 : 0);
