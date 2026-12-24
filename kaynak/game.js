@@ -27064,7 +27064,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           .filter(([, _]) => _.status == "a3d" && this.fresh(_, 6e4));
         if (!s.length) throw ki("Oda bulunamadı. Kodu kontrol et, oda kapanmış da olabilir.", "none");
         let [r, a] = s[0];
-        if (a.info.v != 6) throw ki("Bu oda oyunun başka bir sürümünde. Herkes sayfayı yenilesin.", "ver");
+        if (a.info.v != 7) throw ki("Bu oda oyunun başka bir sürümünde. Herkes sayfayı yenilesin.", "ver");
         let o = a.gen,
           l = a.hostUid,
           c = r.ref.collection("signal").doc(Ni),
@@ -31385,7 +31385,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${9}.7`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${9}.8`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
