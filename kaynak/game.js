@@ -31427,7 +31427,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${11}.5`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${11}.6`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -36577,7 +36577,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         let n = document.createElement("b");
         n.textContent = t.n;
         let s = document.createElement("small");
-        s.textContent = `${ue[t.r.m].n} · ${Math.floor(t.d.length / 7)} ${L("parça", "pieces")}${t.cp ? " · " + L("kopya, yayınlanamaz", "copy, can not be published") : ""}`;
+        s.textContent = `${ue[t.r.m].n} · ${uyCnt(t)} ${L("parça", "pieces")}${t.cp ? " · " + L("kopya, yayınlanamaz", "copy, can not be published") : ""}`;
         e.append(n, s);
         let r = document.createElement("div");
         r.className = "act";
@@ -36649,15 +36649,16 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     },
     // --- Yayınlama ve Keşfet: haritalar oda kayıtlarının yanında durur ---
     uyDoc = (i) => "um_" + sgH(pid() + "|" + i.id).replace(/[^a-z0-9]/gi, "").slice(0, 16),
+    uyCnt = (i) => Math.floor(i.d.length / 7) + (i.o || []).length,
     uyPub = async (i) => {
       if (i.cp) throw Error(L("Kopyalanan haritalar yayınlanamaz.", "Copied maps can not be published."));
-      if (Math.floor(i.d.length / 7) < 5) throw Error(L("Yayınlamak için en az 5 parça koy.", "Place at least 5 pieces to publish."));
+      if (uyCnt(i) < 5) throw Error(L("Yayınlamak için en az 5 parça koy.", "Place at least 5 pieces to publish."));
       if (!confirm(L(`"${i.n}" herkese açık yayınlansın mı? Herkes oynayabilir.`, `Publish "${i.n}"? Everyone will be able to play it.`))) return;
       Pn(L("Yayınlanıyor...", "Publishing..."));
       try {
         let t = (await fbL()).collection("ffaRooms").doc(uyDoc(i)),
           e = await t.get().catch(() => null);
-        await t.set({ status: "um", n: i.n, by: pName().slice(0, 14), o: pid(), d: i.d, f: i.f, th: i.th, r: i.r, pl: e && e.exists ? e.data().pl | 0 : 0, t: Date.now(), lastActivity: Date.now() });
+        await t.set({ status: "um", n: i.n, by: pName().slice(0, 14), o: pid(), d: i.d, f: i.f, th: i.th, r: i.r, x: JSON.stringify({ o: i.o, k: i.k }), pl: e && e.exists ? e.data().pl | 0 : 0, lk: e && e.exists ? e.data().lk | 0 : 0, t: Date.now(), lastActivity: Date.now() });
         ((uyKL = null), bn(L("Haritan yayınlandı! Keşfet'te görünüyor.", "Your map is published! It's in Explore."), "#8fffb6"));
       } finally {
         Pn();
@@ -36682,8 +36683,12 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           let e = await (await fbL()).collection("ffaRooms").where("status", "==", "um").get();
           uyKL = [];
           e.forEach((n) => {
-            let s = n.data();
-            uyKL.push({ ...uyCl(s), id: "k" + n.id, ref: n.ref, by: uyNm(s.by), o: String(s.o || ""), pl: Math.max(0, s.pl | 0), lk: Math.max(0, s.lk | 0), t: +s.t || 0 });
+            let s = n.data(),
+              r = {};
+            try {
+              r = JSON.parse(s.x || "{}") || {};
+            } catch {}
+            uyKL.push({ ...uyCl({ ...s, o: r.o, k: r.k }), id: "k" + n.id, ref: n.ref, by: uyNm(s.by), ow: String(s.o || ""), pl: Math.max(0, s.pl | 0), lk: Math.max(0, s.lk | 0), t: +s.t || 0 });
           });
         } catch {
           t.innerHTML = `<p class="meta">${L("Haritalar yüklenemedi. İnternet bağlantını kontrol et.", "Could not load maps. Check your internet connection.")}</p>`;
@@ -36705,7 +36710,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       let i = H("umk-l");
       for (let e of H("umk-s").children) e.classList.toggle("on", e.dataset.s == uyKs);
       let q = uyLc(H("umk-q").value.trim()),
-        t = uyKL.filter((e) => !AG.hide.has(e.o) && Math.floor(e.d.length / 7) >= 5 && (!q || uyLc(e.n).includes(q) || uyLc(e.by).includes(q))).sort((e, n) => (uyKs == "y" ? n.t - e.t : uyKs == "b" ? n.lk - e.lk || n.pl - e.pl : n.pl - e.pl || n.t - e.t)).slice(0, 60);
+        t = uyKL.filter((e) => !AG.hide.has(e.ow) && uyCnt(e) >= 5 && (!q || uyLc(e.n).includes(q) || uyLc(e.by).includes(q))).sort((e, n) => (uyKs == "y" ? n.t - e.t : uyKs == "b" ? n.lk - e.lk || n.pl - e.pl : n.pl - e.pl || n.t - e.t)).slice(0, 60);
       i.innerHTML = t.length ? "" : `<p class="meta">${q ? L("Bu aramaya uyan harita yok.", "No maps match this search.") : L("Henüz yayınlanmış harita yok. İlk sen yayınla!", "No published maps yet. Be the first!")}</p>`;
       for (let e of t) {
         let n = document.createElement("div");
@@ -36734,7 +36739,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
             if (h.length >= 12) throw Error(L("En fazla 12 harita olabilir. Önce birini sil.", "You can have up to 12 maps. Delete one first."));
             (uySv([{ ...uyCl(e), cp: 1, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }, ...h]), bn(L("Haritalarına kopyalandı, düzenleyebilirsin", "Copied to your maps, you can edit it"), "#8fffb6"));
           }), ""],
-          ...(AG.k || e.o == pid()
+          ...(AG.k || e.ow == pid()
             ? [[L("Kaldır", "Remove"), ca(async () => {
                 if (!confirm(L(`"${e.n}" Keşfet'ten kaldırılsın mı?`, `Remove "${e.n}" from Explore?`))) return;
                 (await e.ref.delete(), (uyKL = uyKL.filter((h) => h !== e)), uyKDraw());
