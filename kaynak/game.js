@@ -31427,7 +31427,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${11}.2`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${11}.3`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -37132,6 +37132,12 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       let t = this.m.get(i);
       t && ((t.hid = 1), this.place(t), t.g && (ie.remove(t.g), (t.g = null)), this.m.delete(i));
     }
+    ext(i) {
+      let t = 0,
+        e = 0;
+      for (let n of i.bx) ((t = Math.max(t, n[0] + n[3])), (e = Math.max(e, n[2] + n[5])));
+      return [t / 2, e / 2];
+    }
     box(i) {
       let t = 1e9,
         e = 1e9,
@@ -37332,13 +37338,18 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           let r = this.obs(i[1], n)[0];
           if (!r) return;
           let a = e.uo.add(++e.uo.n, r.nm, r.ops, s(2), s(3), s(4), 0, 0);
+          if (a) {
+            let [o, l] = e.uo.ext(a);
+            (e.uo.move(a, a.x - o, a.y, a.z - l), (a.mv = null));
+          }
           a && ((n.last = a.id), e.uq.push(["a", a.id, a.nm, r.pk, a.x, a.y, a.z, 0]));
           return;
         }
         case "o_go":
         case "o_by":
           for (let r of this.obs(i[1], n)) {
-            let [a, o, l] = i[0] == "o_go" ? [s(2), s(3), s(4)] : [r.x + s(2), r.y + s(3), r.z + s(4)];
+            let [c, h] = e.uo.ext(r),
+              [a, o, l] = i[0] == "o_go" ? [s(2) - c, s(3), s(4) - h] : [r.x + s(2), r.y + s(3), r.z + s(4)];
             ((a = St(a, -40, 104)), (o = St(o, -40, 60)), (l = St(l, -40, 104)));
             ((r.mv = { fx: r.x, fy: r.y, fz: r.z, tx: a, ty: o, tz: l, t0: e.T, t1: e.T }), e.uq.push(["m", r.id, r.x, r.y, r.z, a, o, l, e.T, e.T]));
           }
@@ -37350,7 +37361,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         case "o_glide": {
           let r = Math.max(0, Math.min(600, s(2)));
           for (let a of this.obs(i[1], n)) {
-            let [o, l, c] = [St(s(3), -40, 104), St(s(4), -40, 60), St(s(5), -40, 104)];
+            let [h, u] = e.uo.ext(a),
+              [o, l, c] = [St(s(3) - h, -40, 104), St(s(4), -40, 60), St(s(5) - u, -40, 104)];
             ((a.mv = { fx: a.x, fy: a.y, fz: a.z, tx: o, ty: l, tz: c, t0: e.T, t1: e.T + r }), e.uq.push(["m", a.id, oe(a.x), oe(a.y), oe(a.z), o, l, c, e.T, e.T + r]));
           }
           if (i[0] == "o_slide") return;
