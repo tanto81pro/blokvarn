@@ -31427,7 +31427,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${10}.4`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${10}.5`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -36883,8 +36883,12 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         a = (Array.isArray(i.s) ? i.s : [])
           .slice(0, 40)
           .map((o) => {
-            let l = o && s(o.e, 0);
-            return l && l[0][0] == "e" ? { e: l, b: Array.isArray(o.b) ? o.b.map((c) => s(c, 1)).filter((c) => c && !uoRep(c[0]) && c[0][0] != "e") : [] } : null;
+            if (!o || typeof o != "object") return null;
+            let l = o.e ? s(o.e, 0) : null,
+              c = Array.isArray(o.b) ? o.b.map((h) => s(h, 1)).filter((h) => h && !uoRep(h[0]) && h[0][0] != "e") : [],
+              h = { e: l && l[0][0] == "e" ? l : null, b: c };
+            Number.isFinite(+o.x) && Number.isFinite(+o.y) && ((h.x = Math.max(0, Math.min(4e3, Math.round(+o.x)))), (h.y = Math.max(0, Math.min(4e3, Math.round(+o.y)))));
+            return h.e || h.b.length ? h : null;
           })
           .filter(Boolean);
       return { v: r, s: a };
@@ -37034,7 +37038,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     constructor(i, t) {
       ((this.g = i), (this.k = uoKl(t)), (this.th = []), (this.vars = {}), (this.ev = {}), (this.zn = new Map()), (this.bt = new Map()), (this.mq = 0));
       for (let e of this.k.v) this.vars[e] = 0;
-      for (let e of this.k.s) (this.ev[e.e[0]] || (this.ev[e.e[0]] = [])).push(e);
+      for (let e of this.k.s) e.e && (this.ev[e.e[0]] || (this.ev[e.e[0]] = [])).push(e);
       for (let e of this.ev.e_every || []) e.acc = 0;
     }
     run(i, t) {
@@ -37362,7 +37366,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         if (s != ucCat && !(ucCat == "r" && s == "b") && !(ucCat == "v" && n == "r_var")) continue;
         if (ucCat == "v" && !uyE.kd.v.length) continue;
         let r = ucBlk(ucNew(n), null, -1, 1);
-        ((r.onclick = () => (ct("ui"), ucAdd(n))), t.append(r), e++);
+        ((r.onclick = () => (ct("ui"), ucAdd(n))), (r.onpointerdown = (s) => ucPD(s, { k: "pal", op: n })), t.append(r), e++);
       }
       if (ucCat == "o" && !uyE.ob.length) {
         let n = document.createElement("p");
@@ -37452,6 +37456,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         if (m != "C") return;
         let p = i[x + 1],
           g = document.createElement("div");
+        n || (g._m = { l: p.b, i: -1 });
         if (((g.className = "ubc"), !n)) {
           p.b.forEach((v, M) => g.append(ucBlk(v, p.b, M, 0)));
           let d = document.createElement("div");
@@ -37464,6 +37469,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         }
         o.append(g);
       });
+      if (!n && t) o._m = { l: t, i: e };
+      n || (o.onpointerdown = (m) => ucPD(m, { k: "blk" }));
       if (!n && t)
         ((o.onclick = (m) => {
           (m.stopPropagation(), (ucS = { l: t, i: e }), ucDraw());
@@ -37476,6 +37483,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       let s = i[t];
       if (Array.isArray(s)) {
         let a = ucBlk(s, null, -1, n);
+        n || (a._rs = { a: i, j: t });
         return (
           n ||
             ((a.onclick = (o) => (o.stopPropagation(), (ucS = { slot: { a: s, j: 1, ty: UK[s[0]][3][0] || "n" }, rep: { a: i, j: t } }), ucDraw())),
@@ -37506,6 +37514,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           (r.style.width = Math.max(2.2, String(s).length * 0.62 + 1.2) + "em"),
           (r.onchange = () => ((i[t] = e == "n" ? (Number.isFinite(+r.value.replace(",", ".")) ? +r.value.replace(",", ".") : 0) : uoNm(r.value)), ucSave())),
           (r.oninput = () => (r.style.width = Math.max(2.2, r.value.length * 0.62 + 1.2) + "em")));
+      n || (r._s = { a: i, j: t, ty: e });
       if (!n) {
         let a = () => {
           ((ucS = { ...(ucS && ucS.l ? { l: ucS.l, i: ucS.i } : {}), slot: { a: i, j: t, ty: e } }), H("ucd-sc").querySelectorAll(".ubh.on,input.on").forEach((o) => o.classList.remove("on")), r.classList.add("on"));
@@ -37518,20 +37527,151 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     },
     ucDraw = () => {
       let i = H("ucd-sc"),
-        t = i.scrollTop;
+        t = i.scrollTop,
+        e = i.scrollLeft;
       i.innerHTML = "";
-      for (let e of uyE.kd.s) {
-        let n = document.createElement("div");
-        n.className = "uscr";
-        let s = ucBlk(e.e, null, -1, 0);
-        ((s.onclick = (r) => (r.stopPropagation(), (ucS = { l: e.b, i: -1, hat: e }), ucDraw())), ucS && ucS.hat === e && s.classList.add("sel"), n.append(s));
-        e.b.forEach((r, a) => n.append(ucBlk(r, e.b, a, 0)));
-        i.append(n);
+      let n = document.createElement("div");
+      ((n.id = "ucd-cv"), i.append(n));
+      let s = 16,
+        r = 0,
+        a = 0;
+      for (let o of uyE.kd.s) {
+        let l = document.createElement("div");
+        ((l.className = "uscr"), (l._sc = o));
+        if (o.e) {
+          let c = ucBlk(o.e, null, -1, 0);
+          ((c._m = { hat: o }), (c.onclick = (h) => (h.stopPropagation(), (ucS = { l: o.b, i: -1, hat: o }), ucDraw())), ucS && ucS.hat === o && c.classList.add("sel"), l.append(c));
+        }
+        (o.b.forEach((c, h) => l.append(ucBlk(c, o.b, h, 0))), n.append(l));
+        o.x >= 0 && o.y >= 0 ? 0 : ((o.x = 16), (o.y = s));
+        ((l.style.left = o.x + "px"), (l.style.top = o.y + "px"), (s = Math.max(s, o.y + l.offsetHeight + 24)), (r = Math.max(r, o.x + l.offsetWidth)), (a = Math.max(a, o.y + l.offsetHeight)));
       }
-      uyE.kd.s.length ||
-        (i.innerHTML = `<p class="meta">${L("Henüz kod yok. Soldan bir Olay bloğuna dokun, sonra altına bloklar ekle.", "No code yet. Tap an Event block on the left, then add blocks under it.")}</p>`);
-      ((i.scrollTop = t), (H("ucd-del").disabled = !ucS || (!ucS.rep && !ucS.hat && !(ucS.l && ucS.i >= 0))));
+      ((n.style.width = r + 300 + "px"), (n.style.height = a + 300 + "px"));
+      uyE.kd.s.length || (n.innerHTML = `<p class="meta" style="padding:14px">${L("Henüz kod yok. Soldan bir Olay bloğunu buraya sürükle ya da dokun, sonra altına bloklar ekle.", "No code yet. Drag or tap an Event block from the left, then add blocks under it.")}</p>`);
+      ((i.scrollTop = t), (i.scrollLeft = e), (H("ucd-del").disabled = !ucS || (!ucS.rep && !ucS.hat && !(ucS.l && ucS.i >= 0))));
     },
+    // --- Sürükle bırak: yalnız uyan yere takılır ---
+    ucDr = null,
+    ucNoC = 0,
+    ucPD = (i, t) => {
+      if (i.button > 0 || ucDr || i.target.closest("input,select")) return;
+      (i.stopPropagation(), (ucDr = { s: t, el: i.currentTarget, x0: i.clientX, y0: i.clientY, id: i.pointerId, on: 0 }));
+    },
+    ucBlocks = () => (function i(t) { let e = 0; for (let n of t) Array.isArray(n) ? (e += 1 + i(n)) : n && n.b && (e += i(n.b)); return e; })(uyE.kd.s.map((i) => [i.e, ...i.b].filter(Boolean))),
+    ucStart = (i, t) => {
+      let e = uyE.kd,
+        n = i.el,
+        s = n.getBoundingClientRect();
+      ((i.ox = i.x0 - s.left), (i.oy = i.y0 - s.top));
+      if (i.s.k == "pal") {
+        if (ucBlocks() > 380) return ((ucDr = null), bn(L("Blok sınırına ulaştın (400)", "Block limit reached (400)"), "#ff6a89"));
+        let r = ucNew(i.s.op);
+        ((i.kind = i.s.op[0] == "e" ? "hat" : uoRep(i.s.op) || i.s.op == "r_var" ? "rep" : "st"), (i.st = i.kind == "hat" ? { e: r, b: [] } : [r]));
+      } else if (n._m && n._m.hat) ((i.kind = "hat"), (i.st = n._m.hat), (e.s = e.s.filter((r) => r !== n._m.hat)));
+      else if (n._rs) {
+        let { a: r, j: a } = n._rs,
+          o = UK[r[0]][3][a - 1];
+        ((i.kind = "rep"), (i.st = [r[a]]), (r[a] = o == "B" ? null : o == "s" ? "" : 0));
+      } else if (n._m && n._m.l) {
+        ((i.kind = "st"), (i.st = n._m.l.splice(n._m.i)));
+        e.s = e.s.filter((r) => r.e || r.b.length);
+      } else return void (ucDr = null);
+      ((i.on = 1), (ucS = null), ucDraw());
+      let r = document.createElement("div");
+      ((r.id = "ucd-drag"), (r.className = "uscr"));
+      i.kind == "hat" ? (r.append(ucBlk(i.st.e, null, -1, 0)), i.st.b.forEach((c) => r.append(ucBlk(c, null, -1, 0)))) : i.st.forEach((c) => r.append(ucBlk(c, null, -1, 0)));
+      (r.querySelectorAll("*").forEach((c) => (c.onclick = c.onpointerdown = null)), document.body.append(r), (i.fl = r), (i.h = r.offsetHeight));
+      let a = document.createElement("i");
+      ((a.id = "ucd-ind"), document.body.append(a), (i.ind = a));
+      // Takılabilecek yerler
+      let o = [],
+        l = H("ucd-cv");
+      if (i.kind == "st") {
+        for (let c of l.querySelectorAll(".ub")) {
+          let h = c.getBoundingClientRect();
+          c._m && c._m.l ? o.push({ x: h.left, y: h.bottom, l: c._m.l, i: c._m.i + 1 }) : c._m && c._m.hat && o.push({ x: h.left, y: h.bottom, l: c._m.hat.b, i: 0 });
+        }
+        for (let c of l.querySelectorAll(".ubc")) {
+          let h = c.getBoundingClientRect();
+          c._m && o.push({ x: h.left, y: h.top, l: c._m.l, i: 0 });
+        }
+        for (let c of l.querySelectorAll(".uscr")) {
+          let h = c.getBoundingClientRect();
+          c._sc && !c._sc.e && o.push({ x: h.left, y: h.top - i.h, l: c._sc.b, i: 0, up: c._sc });
+        }
+      } else if (i.kind == "hat")
+        for (let c of l.querySelectorAll(".uscr")) {
+          let h = c.getBoundingClientRect();
+          c._sc && !c._sc.e && o.push({ x: h.left, y: h.top - (i.fl.firstChild.offsetHeight || 30), sc: c._sc });
+        }
+      else {
+        let c = /^b_/.test(i.st[0][0]);
+        for (let h of l.querySelectorAll("input,select,.ubh")) {
+          if (!h._s || (c ? h._s.ty != "B" : !"ns".includes(h._s.ty))) continue;
+          let u = h.getBoundingClientRect();
+          o.push({ x: u.left, y: u.top + u.height / 2, s: h._s, el: h });
+        }
+      }
+      ((i.tg = o), globalThis.__test && (globalThis.__ucd = i));
+    },
+    ucMv = (i, t) => {
+      let e = t.clientX - i.ox,
+        n = t.clientY - i.oy;
+      ((i.fl.style.left = e + "px"), (i.fl.style.top = n + "px"));
+      let s = null,
+        r = i.kind == "rep" ? 42 : 46;
+      for (let a of i.tg) {
+        let o = i.kind == "rep" ? Math.min(Math.hypot(a.x - e, a.y - n - i.h / 2), Math.hypot(a.x + 14 - t.clientX, a.y - t.clientY)) : Math.hypot(a.x - e, a.y - n);
+        o < r && ((r = o), (s = a));
+      }
+      i.best && i.best.el && i.best.el.classList.remove("drop");
+      i.best = s;
+      s && s.el ? (s.el.classList.add("drop"), (i.ind.style.display = "none")) : s ? ((i.ind.style.display = "block"), (i.ind.style.left = s.x + "px"), (i.ind.style.top = (s.up ? s.y + i.h : s.y) - 2 + "px")) : (i.ind.style.display = "none");
+    },
+    ucEnd = (i) => {
+      let t = ucDr,
+        e = uyE.kd;
+      if (((ucDr = null), !t.on)) return;
+      ucNoC = Date.now();
+      let n = t.best,
+        s = H("ucd-sc").getBoundingClientRect(),
+        r = parseFloat(t.fl.style.left),
+        a = parseFloat(t.fl.style.top);
+      (t.fl.remove(), t.ind.remove(), n && n.el && n.el.classList.remove("drop"));
+      let o = i.clientX >= s.left && i.clientY >= s.top;
+      if (n && t.kind == "st") (n.l.splice(n.i, 0, ...t.st), n.up && ((n.up.x = Math.max(0, n.up.x)), (n.up.y = Math.max(0, n.up.y - t.h))));
+      else if (n && t.kind == "rep") n.s.a[n.s.j] = t.st[0];
+      else if (n && t.kind == "hat") ((n.sc.e = t.st.e), (n.sc.b = [...t.st.b, ...n.sc.b]));
+      else if (o && t.kind != "rep") {
+        if (e.s.length >= 40) bn(L("En fazla 40 kod grubu olabilir", "Up to 40 scripts"), "#ff6a89");
+        else {
+          let l = H("ucd-sc"),
+            c = { x: Math.max(0, Math.round(r - s.left + l.scrollLeft)), y: Math.max(0, Math.round(a - s.top + l.scrollTop)) };
+          e.s.push(t.kind == "hat" ? Object.assign(t.st, c) : { e: null, b: t.st, ...c });
+        }
+      } else o && t.kind == "rep" && bn(L("Bu bloğu bir sayı ya da koşul kutusuna bırak", "Drop this block into a number or condition box"), "#ffcf6b");
+      (ucSave(), ucDraw());
+    };
+  // Sürükleme olayları sayfa genelinde dinlenir: parmak bloğun dışına çıksa da sürer
+  addEventListener("pointermove", (i) => {
+    let t = ucDr;
+    if (!t || i.pointerId !== t.id) return;
+    if (!t.on) {
+      let e = i.clientX - t.x0,
+        n = i.clientY - t.y0;
+      if (Math.hypot(e, n) < 8) return;
+      if ((ucStart(t, i), !ucDr)) return;
+    }
+    (i.preventDefault(), ucMv(t, i));
+  }, { passive: !1 });
+  addEventListener("pointerup", (i) => ucDr && i.pointerId === ucDr.id && ucEnd(i));
+  addEventListener("pointercancel", (i) => {
+    let t = ucDr;
+    t && i.pointerId === t.id && (t.on ? ucEnd(i) : (ucDr = null));
+  });
+  // Sürüklemenin sonundaki tıklama bloğu seçmesin
+  addEventListener("click", (i) => Date.now() - ucNoC < 350 && i.target.closest && i.target.closest("#p-ucd") && (i.stopPropagation(), i.preventDefault()), !0);
+  var ucObs0 = 0,
     // Nesne listesi: ad değiştir, başta gizle, sil
     ucObs = () => {
       let i = H("ucd-obl");
