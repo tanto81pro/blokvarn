@@ -22549,7 +22549,7 @@ void main() {
     let c = 7.4 * (t.slow || 1) * (i.ks ?? 1) * (n.ws || 1);
     if (((i.slCd -= e), (i.daCd -= e), (i.jb = t.jump ? 0.13 : i.da > 0 ? i.jb : i.jb - e), t.dash && i.daCd <= 0)) {
       let p = l > 0.1 ? Math.hypot(a, o) : 0;
-      ((i.dx = p ? a / p : s), (i.dz = p ? o / p : r), (i.da = i.dd || 0.16), (i.d0 = 0), (i.du = t.pit > 0.12 ? Math.min(5, 7 * Math.sin(t.pit)) : 0), (i.daCd = Nc + i.da - 0.16), (i.sl = 0), (i.dashed = 1));
+      ((i.dx = p ? a / p : s), (i.dz = p ? o / p : r), (i.da = i.dd || 0.16), (i.d0 = 0), (i.du = t.pit > 0.12 ? Math.min(4, 6 * Math.sin(t.pit)) : 0), (i.dl = i.da), (i.dcm = i.daCd = Nc + Math.max(i.da - 0.16, Math.min(1, (i.da - 0.16) * 2.3))), (i.sl = 0), (i.dashed = 1));
     }
     // İlk 0,16 sn düz fırlama; seviyeyle uzayan kısım koşu gibidir: yön verilir, zıplama, kayma, Q ya da geri tuşu bitirir
     let h = i.da > 0,
@@ -22569,7 +22569,9 @@ void main() {
         }
         (t.jump || t.crouch || t.dash) && (i.da = 0);
       }
-      let p = i.da > 0 ? (hf ? 22 : 16) : 11.5;
+      // Fırlama bitince hız 16'dan 10'a yavaşça iner, koşma hızının altına düşmez
+      let g = Math.max(c * 1.1, 16 - 6 * St((i.d0 - 0.16) / Math.max(0.01, i.dl - 0.16), 0, 1)),
+        p = i.da > 0 ? (hf ? 22 : g) : Math.min(g, Math.max(i.du ? 7.6 : 11.5, c));
       ((i.vx = i.dx * p), (i.vz = i.dz * p), hf && (i.vy = i.du), i.gr && (i.coy = i.du ? 0 : 0.1));
     }
     let u = Math.hypot(i.vx, i.vz);
@@ -22707,7 +22709,7 @@ void main() {
   // Seviyeye göre atılma süresi; parkurda rekorlar adil olsun diye herkes eşit
   function dashT(i) {
     let t = PK.on ? 1 : umR("ds");
-    return t == 1 ? 0.16 : t == 3 ? 2 : 0.16 + 1.84 * St((i - 1) / 99, 0, 1);
+    return t == 1 ? 0.16 : t == 3 ? 2 : 0.2 + 0.4 * St((i - 1) / 99, 0, 1);
   }
   var Bm = ["warm", "play", "end", "fin"],
     ji = (i, t, e) => (i < t ? t : i > e ? e : i),
@@ -27656,7 +27658,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           (_r.seviye = (_r.seviye || 0) + Ko),
           document.querySelectorAll(".coins").forEach((n) => (n.textContent = N.coins.toLocaleString(LGL))),
           setTimeout(() => {
-            (ns("SEVİYE " + N.lv, `+${Ko} SC` + (N.lv <= 100 ? " · " + L("Atılma ", "Dash ") + (0.16 + (1.84 / 99) * (N.lv - 1)).toFixed(2).replace(".", LG == "tr" ? "," : ".") + L(" sn", " s") : ""), "#ffcf6b", 2), ct("lvl"));
+            (ns("SEVİYE " + N.lv, `+${Ko} SC` + (N.lv <= 100 ? " · " + L("Atılma ", "Dash ") + (0.2 + (0.4 / 99) * (N.lv - 1)).toFixed(2).replace(".", LG == "tr" ? "," : ".") + L(" sn", " s") : ""), "#ffcf6b", 2), ct("lvl"));
           }, 500),
           pi({ t: "cfg", sw: N.eqp, eq: N.gearOn, skin: N.skin, kn: N.kn, cos: Dd() }));
     },
@@ -31571,7 +31573,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("hpf").style.width = St((Vi / (umR("hp") || 100)) * 100, 0, 100) + "%"),
       (H("hpf").className = Vi < 0.35 * (umR("hp") || 100) ? "l" : ""));
     {
-      let p = 1 - St(D.daCd / Nc, 0, 1);
+      let p = 1 - St(D.daCd / (D.dcm || Nc), 0, 1);
       be
         ? (H("bD").style.background =
             p < 1 ? `conic-gradient(rgba(167,107,255,.75) ${p * 360}deg,rgba(12,12,24,.55) 0)` : "rgba(167,107,255,.6)")
@@ -31779,7 +31781,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${12}.8`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${12}.9`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
