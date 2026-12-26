@@ -31427,7 +31427,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${10}.8`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${10}.9`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -36560,7 +36560,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         }
         (e.append(r), H("um-l").append(e));
       }
-      H("um-new").disabled = H("um-ex").disabled = H("um-bd").disabled = i.length >= 12;
+      H("um-new").disabled = H("um-ex").disabled = i.length >= 12;
     },
     uyNew = (i) => {
       let t = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...uyCl(i == 2 ? uyBD() : { n: i ? L("Örnek arena", "Sample arena") : L("Harita ", "Map ") + (uyL().length + 1), d: i ? uyPk(uyEx()) : "", f: i ? 4 : 0, th: i ? 2 : 0 }) };
@@ -36774,7 +36774,6 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     for (let t of ["keydown", "keyup"]) H("umk-q").addEventListener(t, (e) => e.stopPropagation());
     for (let t of H("umk-s").children) t.onclick = () => (ct("ui"), (uyKs = t.dataset.s), uyKDraw());
     i("um-ex", () => uyNew(1));
-    i("um-bd", () => uyNew(2));
     i("ued-x", () => {
       (uyEnd(), (Yt = "menu"), qd(), uyRen(), ls("um"));
     });
