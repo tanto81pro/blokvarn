@@ -22587,10 +22587,11 @@ void main() {
           ((i.vx = i.vx * p + a * 3 * e), (i.vz = i.vz * p + o * 3 * e), !t.crouch && i.sl < 0.45 && (i.sl = 0));
         } else {
           let p = c * (t.crouch ? 0.48 : 1),
-            g = Math.exp(-(u > p + 0.5 ? 5.5 : 10.5) * e);
+            b0 = !!n.ice && inPad(n.ice, i, 0.3),
+            g = Math.exp(-(b0 ? 0.7 : u > p + 0.5 ? 5.5 : 10.5) * e);
           (i.jb <= 0 || u <= p + 0.5) && ((i.vx *= g), (i.vz *= g));
           let d = l ? (i.vx * a + i.vz * o) / Math.max(0.01, Math.min(1, l)) : 0,
-            v = St(p * Math.min(1, l) - d, 0, 110 * e),
+            v = St(p * (b0 ? 1.25 : 1) * Math.min(1, l) - d, 0, (b0 ? 13 : 110) * e),
             M = l ? 1 / Math.min(1, l) : 0;
           ((i.vx += a * M * v), (i.vz += o * M * v));
         }
@@ -22676,12 +22677,20 @@ void main() {
         i.y - p[1] > -0.2 &&
         i.vy <= 0 &&
         ((i.vy = p[3]), (i.gr = 0), (i.coy = 0), (i.padded = 1), (i.air = 0.01));
+    if (n.bst && i.vy <= 0.1) {
+      let p = inPad(n.bst, i, 0.4);
+      p && ((i.vx = p[5] ? p[5] * 16 : i.vx * 0.8), (i.vz = p[6] ? p[6] * 16 : i.vz * 0.8), (i.bsT = 1));
+    }
     n.vd ? i.y < -60 && ((i.y = -60), (i.vy = 0)) : i.y < -5 && ((i.y = 12), (i.vy = 0));
     if (n.um && !n.nw)
       for (let p of ["x", "z"]) {
         let g = St(i[p], 1.4, 62.6);
         g != i[p] && ((i[p] = g), (i["v" + p] = 0));
       }
+  }
+  // Ayağın altındaki özel zemin
+  function inPad(i, t, e) {
+    return i.find((n) => t.x >= n[0] && t.x <= n[3] && t.z >= n[2] && t.z <= n[4] && t.y - n[1] < e && t.y - n[1] > -0.3);
   }
   function umR(i) {
     return yr && yr.map == 5 && yr.o && yr.o.um ? yr.o.um.r[i] : void 0;
@@ -23386,6 +23395,7 @@ void main() {
           this.uo && this.send(t, { t: "uo", a: this.uo.dump(this.T) }),
           this.uk && (this.uk.shS = ""),
           this.wst && this.send(t, { t: "uw", ...this.wst }),
+          (this.kitT || []).forEach((q, w) => q && this.send(t, { t: "ukt", i: w, v: 0 })),
           this.uk && this.phase == "play" && this.uk.fire("e_join", n),
           (this.M.br && this.phase == "play" && this.T - this.t0 > 12) || (this.uel() && this.phase == "play" && (r ? r[1] > 0 : this.T - this.t0 > 12) && [...this.P.values()].filter((a) => a.al && a !== n).length > 1)
             ? ((n.al = 0), (n.out = 1), (n.at = 1e9), this.send(t, { t: "spec" }))
@@ -24094,7 +24104,18 @@ void main() {
           let k = null,
             q = t.hp < 38 && t.hp > 0,
             L = this.zone;
-          if (this.M.br && Math.hypot(t.x - L.x, t.z - L.z) > Math.min(L.r, L.to) * 0.85)
+          if (t.go && !(u && p < 14 && !this.ng(t))) {
+            let Z = t.go.p,
+              at = 1e9;
+            if (t.go.n && this.uk)
+              for (let rt of this.uo.m.values()) {
+                if (rt.hid || rt.nm != t.go.n) continue;
+                let Nt = this.uk.mid(rt),
+                  ce = Math.hypot(Nt[0] - t.x, Nt[2] - t.z);
+                ce < at && ((at = ce), (Z = Nt));
+              }
+            Z && (k = t.go.n ? Z : [Z[0] + (ve() - 0.5) * 5, Z[1], Z[2] + (ve() - 0.5) * 5]);
+          } else if (this.M.br && Math.hypot(t.x - L.x, t.z - L.z) > Math.min(L.r, L.to) * 0.85)
             k = [L.x + (ve() - 0.5) * L.to * 0.6, t.y, L.z + (ve() - 0.5) * L.to * 0.6];
           else if ((!u || p > 26) && !(this.M.zm && t.team == 1)) {
             let Z = null,
@@ -24137,6 +24158,7 @@ void main() {
                 ? [Z.x, Z.y, Z.z]
                 : Jo(this.v.spawns);
           }
+          n.gx = k;
           let tt = this.nav.near(t.x, t.y, t.z),
             V = this.nav.near(...k);
           ((n.path = this.nav.path(tt, V, this.M.br ? 2600 : 4e3)), (n.pi = 1));
@@ -24158,6 +24180,12 @@ void main() {
           (L < (n.stc ? 0.85 : 0.45) && Math.abs(M[1] - t.y) < 1.3) || (L < 1.3 && t.y - M[1] > 1.3)
             ? n.pi++
             : ((y = k / L), (A = q / L), M[1] - t.y > 0.55 && L < 1.7 && t.gr && (g.jump = 1));
+        }
+        if (!M && r.vd && r.um && !u) (s > (n.wt || 0) && ((n.wt = s + 0.5 + ve()), (n.wa = ve() * 6.28)), (y = Math.sin(n.wa)), (A = Math.cos(n.wa)));
+        // Hedefin son adımı: yol bitince noktaya kadar düz yürür
+        if (!M && t.go && t.go.n && n.gx) {
+          let k = Math.hypot(n.gx[0] - t.x, n.gx[2] - t.z);
+          k > 0.3 && k < 4 && ((y = (n.gx[0] - t.x) / k), (A = (n.gx[2] - t.z) / k));
         }
         if (u && h.k == "melee" && p < 6 && Math.abs(u.y - t.y) < 1.5) {
           let k = Math.hypot(u.x - t.x, u.z - t.z) || 1;
@@ -24371,6 +24399,33 @@ void main() {
         let u = Math.sign(c);
         return a == "x" ? [u, 0, 0] : [0, u, 0];
       }
+      // Işınlayıcı aynı renkteki sıradakine götürür; can paketi 50 can verir, 12 saniyede geri gelir
+      telT(t) {
+        if ((this.tlA = (this.tlA || 0) + t) < 0.08) return;
+        this.tlA = 0;
+        let e = this.v.tel || [],
+          n = this.v.kit || [];
+        for (let s of this.P.values()) {
+          if (!s.al) continue;
+          let r = e.findIndex((a) => Math.abs(s.x - a[0]) < 0.8 && Math.abs(s.z - a[2]) < 0.8 && s.y - a[1] > -0.3 && s.y - a[1] < 0.5);
+          // Yeniden ışınlanmak için pedin çevresinden iyice çıkmak gerekir
+          if (r < 0) e.some((a) => Math.abs(s.x - a[0]) < 1.7 && Math.abs(s.z - a[2]) < 1.7 && Math.abs(s.y - a[1]) < 2.5) || (s.tlI = 0);
+          else if (!s.tlI) {
+            let a = r;
+            do a = (a + 1) % e.length;
+            while (e[a][3] != e[r][3]);
+            if (a != r) {
+              let [o, l, c] = e[a];
+              (this.all({ t: "utl", a: [s.x, s.y, s.z], b: [o, l, c], i: s.id }), Object.assign(s, { x: o, y: l + 0.02, z: c, vx: 0, vy: 0, vz: 0, lg: [o, l + 0.02, c], airT: 0, yq: [] }), (s.tlI = 1), (s.tg = 0), s.bot || this.back(s, o, l + 0.02, c));
+            }
+          }
+          if (s.hp < this.mh()) {
+            let a = n.findIndex((o, l) => !(this.kitT[l] > this.T) && Math.abs(s.x - o[0]) < 0.9 && Math.abs(s.z - o[2]) < 0.9 && Math.abs(s.y - o[1]) < 1.2);
+            a >= 0 && ((s.hp = Math.min(this.mh(), s.hp + 50)), (this.kitT[a] = this.T + 12), this.all({ t: "ukt", i: a, v: 0, p: s.id }));
+          }
+        }
+        this.kitT.forEach((s, r) => s && s <= this.T && ((this.kitT[r] = 0), this.all({ t: "ukt", i: r, v: 1 })));
+      }
       lavT(t) {
         if ((this.lvA = (this.lvA || 0) + t) < 0.4) return;
         this.lvA = 0;
@@ -24392,7 +24447,7 @@ void main() {
           }
           t *= 0.28;
         }
-        (this.abTick(t), this.v.lava && this.phase == "play" && this.lavT(t));
+        (this.abTick(t), this.kitT || (this.kitT = []), (this.v.tel || this.v.kit) && this.phase == "play" && this.telT(t), this.v.lava && this.phase == "play" && this.lavT(t));
         if (this.uo) {
           ((this.mvs = [...this.uo.m.values()].filter((n) => n.mv && !n.hid && n.solid && n.mv.t1 > this.T)), this.uo.step(this.T, [...this.P.values()].filter((n) => n.bot)), this.uk && this.uk.tick(t));
           !this.uk && this.dq.length && (this.dq = []);
@@ -28692,7 +28747,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           Yt != "game" && $0(),
           Pn(),
           (Pd = 9),
-          ns(ue[le].n, $a[i.map] + " · " + ue[le].d, "#fff", 2.6));
+          ns(ue[le].n, $a[i.map] + " · " + (umR("el") ? L("Son kalan kazanır", "Last one standing wins") : umR("sk") || umR("sc") || (i.map == 5 && i.o && i.o.um && i.o.um.k.s.length) ? L("En çok puanı toplayan kazanır", "Most points wins") : ue[le].d), "#fff", 2.6));
         break;
       }
       case "S":
@@ -29017,6 +29072,13 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         break;
       case "uw":
         uwSet(i);
+        break;
+      case "ukt":
+        (kitL[i.i] && (kitL[i.i].visible = !!i.v), i.p === Ht && ct("eq"));
+        break;
+      case "utl":
+        for (let t of [i.a, i.b]) os(+t[0], +t[1] + 1, +t[2], 16, ["#ff3fa8", "#8fe6ff", "#ffffff"], 3, 0.1, 0.6, 2);
+        i.i === Ht && ct("pad");
         break;
       case "ufz":
         ((D.fz = Zt() + St(+i.n || 0, 0, 60)), (D.vx = D.vz = 0), (D.da = 0));
@@ -30986,7 +31048,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     } else {
       let o = Jt.get(Ht),
         l = o ? t.filter((c) => c.k > o.k).length + 1 : 0;
-      s = `<b>${o ? o.k : 0}${md ? `<small>/${md}</small>` : "<small>öldürme</small>"}</b><span>${n}</span><b>${l || "-"}.<small>sıra</small></b>`;
+      s = `<b>${o ? o.k : 0}${md ? `<small>/${md}</small>` : umR("sk") ? `<small>${L("puan", "points")}</small>` : "<small>öldürme</small>"}</b><span>${n}</span><b>${l || "-"}.<small>sıra</small></b>`;
     }
     H("top").innerHTML = upTop(n) || s;
     let r = H("zn");
@@ -31781,7 +31843,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${12}.9`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${13}.0`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -36294,6 +36356,11 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         b: [...Array.from({ length: 10 }, (t, e) => [e % 5, 0, (e / 5) | 0, 1, 0.5, 1, ((e % 5) + ((e / 5) | 0)) % 2 ? "asph" : "marb"]), [0, 0.5, 0.5, 0.5, 3, 0.5, "metal"], [4.5, 0.5, 0.5, 0.5, 3, 0.5, "metal"], [0, 3.5, 0.5, 5, 0.5, 0.5, "haz"]],
       },
       67: { n: ["Kayıt noktası", "Checkpoint"], s: [2, 0.5, 2], b: [[0, 0, 0, 2, 0.5, 2, "nCy"]] },
+      // Kod istemeyen parçalar: ışınlayıcılar aynı renktekine götürür, şerit okun yönüne iter
+      69: { n: ["Işınlayıcı", "Teleporter"], s: [2, 0.5, 2], b: [[0, 0, 0, 2, 0.5, 2, "asph"], [0.5, 0, 0.5, 1, 0.5, 1]] },
+      70: { n: ["Hız şeridi", "Speed strip"], s: [2, 0.5, 4], b: [[0, 0, 0, 2, 0.5, 4, "asph"], ...[0, 1].flatMap((t) => [[0, 0, t * 2 + 0.5, 0.5, 0.5, 0.5, "haz"], [1.5, 0, t * 2 + 0.5, 0.5, 0.5, 0.5, "haz"], [0.5, 0, t * 2 + 1, 1, 0.5, 0.5, "haz"]])] },
+      71: { n: ["Can paketi", "Health pack"], s: [1, 1, 1], b: [], c: "#ff5a6e" },
+      72: { n: ["Buz", "Ice"], s: [4, 0.5, 4], b: [[0, 0, 0, 4, 0.5, 4, "win"]] },
       64: { n: ["Düğme", "Button"], s: [1, 0.25, 1], b: [], c: "#ff3b3b" },
       65: { n: ["Bölge", "Zone"], s: [4, 3, 4], b: [], c: "#3bd5ff" },
       68: { n: ["Karakter", "Character"], s: [1, 2, 1], b: [], c: "#ffb37a" },
@@ -36301,7 +36368,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     uyFz = (() => {
       for (let i = 1; i <= 16; i++) for (let t = 1; t <= 16; t++) uyP[100 + (i - 1) * 16 + t - 1] = { n: [`Zemin ${i}×${t}`, `Floor ${i}×${t}`], s: [i, 0.5, t], b: [[0, 0, 0, i, 0.5, t]], fz: 1 };
     })(),
-    uyO = [0, 1, 2, 3, 4, 5, 6, 7, 100, 10, 11, 12, 18, 13, 14, 15, 16, 17, 19, 60, 66, 67, 61, 62, 63, 64, 65, 68],
+    uyO = [0, 1, 2, 3, 4, 5, 6, 7, 100, 10, 11, 12, 18, 13, 14, 15, 16, 17, 19, 60, 66, 67, 61, 71, 62, 70, 69, 63, 72, 64, 65, 68],
     uySz = (i, t) => {
       let [e, n, s] = uyP[i].s;
       return t & 1 ? [s, n, e] : [e, n, s];
@@ -36436,6 +36503,13 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         (e.fin || (e.fin = [])).push([a, o, l, a + c, o + 3.4, l + h]);
       } else if (r[0] == 67) (e.cpl || (e.cpl = [])).push([a, o + 0.3, l, a + 2, o + 1.6, l + 2]);
       else if (r[0] == 62) e.pads.push([a + 1, o + 0.5, l + 1, 12]);
+      else if (r[0] == 69) (e.tel || (e.tel = [])).push([a + 1, o + 0.5, l + 1, r[1]]);
+      else if (r[0] == 71) (e.kit || (e.kit = [])).push([a + 0.5, o, l + 0.5]);
+      else if (r[0] == 70 || r[0] == 72) {
+        let [c, , h] = uySz(r[0], r[5]),
+          u = (r[5] * Math.PI) / 2;
+        r[0] == 70 ? (e.bst || (e.bst = [])).push([a, o + 0.5, l, a + c, l + h, Math.round(Math.sin(u)), Math.round(Math.cos(u))]) : (e.ice || (e.ice = [])).push([a, o + 0.5, l, a + c, l + h]);
+      }
       else if (r[0] == 61) e.chests.length < 24 && e.chests.push([a + 0.5, o, l + 0.5, (r[5] * Math.PI) / 2]);
       else if (r[0] == 60) e.spawns.length < 24 && uyFree(e, a + 0.5, o, l + 0.5) && e.spawns.push([a + 0.5, o, l + 0.5, (r[5] * Math.PI) / 2]);
     }
@@ -36606,7 +36680,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       (_t.chests.forEach((i, t) => cl(t, i[0], i[1], i[2], 0, 0)), uyObR());
       // Doğma yerleri oyunda görünmez, burada işaretlenir
       for (let i of uyE.o)
-        if (i[0] == 60) {
+        if (i[0] == 71) kitM(i[2] / 2 + 0.5, i[3] / 2, i[4] / 2 + 0.5);
+        else if (i[0] == 60) {
           let t = new kt(new Tn(0.8, 1.8, 0.8), new cn({ color: 5949695, transparent: !0, opacity: 0.45 }));
           t.position.set(i[2] / 2 + 0.5, i[3] / 2 + 0.9, i[4] / 2 + 0.5);
           let e = new kt(new Tn(0.2, 0.2, 0.7), new cn({ color: 16777215 })),
@@ -36778,6 +36853,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       let t = (e) => uyE.o.filter((n) => n[0] == e).length;
       if ((i[0] == 60 || i[0] == 61) && t(i[0]) >= 24) return bn(L("Bundan en fazla 24 tane konabilir", "You can place up to 24 of these"), "#ff6a89");
       if (i[0] == 63 && t(63) >= 60) return bn(L("Bundan en fazla 60 tane konabilir", "You can place up to 60 of these"), "#ff6a89");
+      let s0 = { 69: 16, 70: 40, 71: 24, 72: 80 }[i[0]];
+      if (s0 && t(i[0]) >= s0) return bn(L(`Bundan en fazla ${s0} tane konabilir`, `You can place up to ${s0} of these`), "#ff6a89");
       if (i[0] == 62 && t(62) >= 16) return bn(L("Bundan en fazla 16 tane konabilir", "You can place up to 16 of these"), "#ff6a89");
       uyHis();
       uyE.o.push(i);
@@ -36997,6 +37074,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       let i = uyBack;
       if (!i) return;
       if (i.k) return ((uyBack = null), uyKes(0));
+      if (i.hz) return ((uyBack = null), uhDraw(), ls("umh"));
       let t = i.c && (CO && CO.u.id == i.id ? CO.u : uyL().find((e) => e.id == i.id));
       if (t) return (uyOpen(t), coUi());
       ((uyBack = null), uyRen(), ls("um"));
@@ -37075,7 +37153,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         }
         (e.append(r), H("um-l").append(e));
       }
-      H("um-new").disabled = H("um-ex").disabled = i.length >= 12;
+      H("um-new").disabled = i.length >= 12;
     },
     uyNew = (i) => {
       let t = { mt: Date.now(), id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...uyCl(i == 2 ? uyBD() : { n: i ? L("Örnek arena", "Sample arena") : L("Harita ", "Map ") + (uyL().length + 1), d: i ? uyPk(uyEx()) : "", f: i ? 4 : 0, th: i ? 2 : 0 }) };
@@ -37345,7 +37423,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     H("umk-q").addEventListener("input", () => uyKL && uyKDraw());
     for (let t of ["keydown", "keyup"]) H("umk-q").addEventListener(t, (e) => e.stopPropagation());
     for (let t of H("umk-s").children) t.onclick = () => (ct("ui"), (uyKs = t.dataset.s), uyKDraw());
-    i("um-ex", () => uyNew(1));
+    i("um-ex", () => (uhDraw(), ls("umh")));
+    i("umh-x", () => (uyRen(), ls("um")));
     i("ued-co", ca(coHost));
     i("um-co", () => coJoin(H("um-ci").value).catch((e) => Gi(e.message)));
     for (let t of ["keydown", "keyup"]) H("um-ci").addEventListener(t, (e) => (e.stopPropagation(), t == "keydown" && e.key == "Enter" && H("um-co").click()));
@@ -37373,6 +37452,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     i("ucd-ck", () => ucChL());
     i("ucd-del", () => ucDel());
     i("ucd-cp", () => ucCopy());
+    i("ucd-u", () => ucUndo(0));
+    i("ucd-y", () => ucUndo(1));
     i("ucd-ps", () => ucPaste());
     i("ucd-mu", () => ((ucMul = !ucMul), ucMul || ucM.clear(), ucMul && bn(L("Kopyalamak istediğin bloklara ve kodlara dokun, sonra Kopyala'ya bas", "Tap the blocks and scripts to copy, then press Copy"), "#8fe6ff"), ucDraw()));
     i("ucd-up", () => ucMove(-1));
@@ -37569,6 +37650,9 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       p_shk: ["%P ekranını salla", "shake the screen of %P", "p", "P"],
       p_c3: ["%P arkadan görünsün", "%P uses third person view", "p", "P"],
       p_c1: ["%P kendi gözünden baksın", "%P uses first person view", "p", "P"],
+      p_bxy: ["%P içindeki botlar x: %n y: %n z: %n noktasına gitsin", "bots in %P go to x: %n y: %n z: %n", "p", "Pnnn"],
+      p_bgo: ["%P içindeki botlar en yakın %o nesnesine gitsin", "bots in %P go to the nearest %o", "p", "Po"],
+      p_bfr: ["%P içindeki botlar serbest kalsın", "bots in %P are free again", "p", "P"],
       p_team: ["%P karşı takıma geçsin", "%P switches team", "p", "P"],
       g_snd: ["%S sesini çal", "play sound %S", "g", "S"],
       p_snd: ["%P için %S sesini çal", "play sound %S for %P", "g", "PS"],
@@ -37897,7 +37981,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       ((this.pv = {}), (this.psh = []), (this.cs = 0), (this.fq = 0), (this.rm = 1e9));
       for (let e of this.k.v) this.pv[e] = {};
       // Yeni oyun ya da tur: kodla değişen her şey kuraldaki haline döner
-      for (let e of i.P.values()) ((e.gd = e.iv = e.fz = 0), (e.uvS = ""));
+      for (let e of i.P.values()) ((e.gd = e.iv = e.fz = 0), (e.go = null), (e.uvS = ""));
       ((i.wst = null), (this.gr0 = (i.o && i.o.um && i.o.um.r.g) || i.v.gr || 20), i.v && (i.v.gr = this.gr0));
     }
     run(i, t, e, s) {
@@ -38309,6 +38393,15 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         case "p_c1":
         case "p_c3":
           for (let r of this.who(i[1], n)) r.bot || e.send(r.id, { t: "ucam", v: i[0] == "p_c3" ? 1 : 0 });
+          return;
+        case "p_bxy":
+        case "p_bgo":
+        case "p_bfr":
+          for (let r of this.who(i[1], n)) {
+            if (!r.bot) continue;
+            r.go = i[0] == "p_bxy" ? { p: [St(s(2), 0, 64), St(s(3), 0, 40), St(s(4), 0, 64)] } : i[0] == "p_bgo" ? { n: i[2] } : null;
+            r.ai && (r.ai.np = 0);
+          }
           return;
         case "p_team":
           if (!e.M.team) return;
@@ -38744,6 +38837,9 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       p_big: ["@all", L("Hazır ol!", "Get ready!")],
       p_tnt: ["@me", 0, 40],
       p_snd: ["@me", 0],
+      p_bxy: ["@bots", 32, 1, 32],
+      p_bgo: ["@bots"],
+      p_bfr: ["@bots"],
       g_tms: [60],
       g_grv: [50],
       g_fog: [50],
@@ -38828,13 +38924,30 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       }
       return s;
     },
+    // Kodda geri alma: her değişiklikten önceki hali saklanır
+    ucH = { id: null, un: [], re: [], s: "" },
+    ucHR = () => ((ucH = { id: uyE.u.id, un: [], re: [], s: JSON.stringify(uyE.kd) }), ucHB()),
+    ucHB = () => ((H("ucd-u").disabled = !ucH.un.length), (H("ucd-y").disabled = !ucH.re.length)),
+    ucHP = () => {
+      let i = JSON.stringify(uyE.kd);
+      if (ucH.id != uyE.u.id || i == ucH.s) return;
+      (ucH.un.push(ucH.s), ucH.un.length > 60 && ucH.un.shift(), (ucH.re = []), (ucH.s = i), ucHB());
+    },
+    ucUndo = (i) => {
+      ucHP();
+      let t = i ? ucH.re : ucH.un;
+      if (!t.length) return;
+      ((i ? ucH.un : ucH.re).push(ucH.s), (ucH.s = t.pop()), (uyE.kd = JSON.parse(ucH.s)), (ucS = null), ucM.clear(), ct("ui"), ucSave(), ucHB(), ucPal(), ucDraw());
+    },
     ucSave = () => {
+      ucHP();
       ((uyE.u.k = uoKl(uyE.kd)), uyKeep());
       let i = document.body.dataset.s == "ucd" ? ucCheck().length : 0;
       H("ucd-ck") && ((H("ucd-ck").textContent = i ? `⚠ ${i}` : "✓"), H("ucd-ck").classList.toggle("bad", !!i));
     },
     ucOpen = () => {
       (uyE.dirty && uyReb(), document.exitPointerLock && document.exitPointerLock(), (ucS = null), ls("ucd"), ucPal(), ucDraw());
+      ucH.id == uyE.u.id && ucH.s == JSON.stringify(uyE.kd) ? ucHB() : ucHR();
     },
     ucPal = () => {
       let i = H("ucd-cat"),
@@ -39172,7 +39285,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       ((n.id = "ucd-cv"), i.append(n));
       let s = 16,
         r = 0,
-        a = 0;
+        a = 0,
+        d0 = 0;
       for (let o of uyE.kd.s) {
         let l = document.createElement("div");
         ((l.className = "uscr"), (l._sc = o));
@@ -39181,11 +39295,12 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           ((c._m = { hat: o }), (c.onclick = (h) => (h.stopPropagation(), ucMul || h.shiftKey ? (ucM.has(o) ? ucM.delete(o) : ucM.add(o)) : (ucS = { l: o.b, i: -1, hat: o }), ucDraw())), ucS && ucS.hat === o && c.classList.add("sel"), ucM.has(o) && c.classList.add("msel"), l.append(c));
         }
         (o.b.forEach((c, h) => l.append(ucBlk(c, o.b, h, 0))), n.append(l));
-        o.x >= 0 && o.y >= 0 ? 0 : ((o.x = 16), (o.y = s));
+        o.x >= 0 && o.y >= 0 ? 0 : ((o.x = 16), (o.y = s), (d0 = 1));
         ((l.style.left = o.x + "px"), (l.style.top = o.y + "px"), (s = Math.max(s, o.y + l.offsetHeight + 24)), (r = Math.max(r, o.x + l.offsetWidth)), (a = Math.max(a, o.y + l.offsetHeight)));
       }
       ((n.style.width = r + 300 + "px"), (n.style.height = a + 300 + "px"));
       uyE.kd.s.length || (n.innerHTML = `<p class="meta" style="padding:14px">${L("Henüz kod yok. Soldan bir Olay bloğunu buraya sürükle ya da dokun, sonra altına bloklar ekle.", "No code yet. Drag or tap an Event block from the left, then add blocks under it.")}</p>`);
+      d0 && ucH.id == uyE.u.id && (ucH.s = JSON.stringify(uyE.kd));
       (ucHd(), (i.scrollTop = t), (i.scrollLeft = e), (H("ucd-del").disabled = !ucS || (!ucS.rep && !ucS.hat && !(ucS.l && ucS.i >= 0))));
     },
     // --- Sürükle bırak: yalnız uyan yere takılır ---
@@ -39307,6 +39422,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   // Bilgisayarda Ctrl+C ve Ctrl+V
   addEventListener("keydown", (i) => {
     if (document.body.dataset.s != "ucd" || /INPUT|SELECT|TEXTAREA/.test(i.target.tagName) || !(i.ctrlKey || i.metaKey)) return;
+    if (i.code == "KeyZ" || i.code == "KeyY") return (i.preventDefault(), ucUndo(i.code == "KeyY" || i.shiftKey ? 1 : 0));
     i.code == "KeyC" ? (i.preventDefault(), ucCopy()) : i.code == "KeyV" && (i.preventDefault(), ucPaste());
   });
   addEventListener("pointercancel", (i) => {
@@ -39372,6 +39488,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   // Oyun açılınca: tur bilgisi ve parkur göstergesi
   function upStart(i) {
     uwReset();
+    kitUp();
     let t = i.rd;
     RD = Array.isArray(t) && t[1] > 1 ? { n: t[0], of: t[1], s: new Map(t[2] || []), rs: t[3] || [0, 0] } : null;
     pkGhost(null);
@@ -39905,7 +40022,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     }
     t && !(uyE.dirty > 0) && (uyE.dirty = 0.25);
     e && (uyE.sel.clear(), uyObR());
-    n && ((ucS = null), ucM.clear(), (uyE.u.k = uoKl(uyE.kd)), document.body.dataset.s == "ucd" && ucDraw());
+    n && ((ucS = null), ucM.clear(), (uyE.u.k = uoKl(uyE.kd)), document.body.dataset.s == "ucd" && ucDraw(), ucH.id == uyE.u.id && ucHR());
     (uyMsg(), uyKeep());
   }
   // Sıradaki değişiklikleri işler; blok sürüklerken ya da yazı yazarken bekler
@@ -40173,6 +40290,231 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       setTimeout(() => o().then((l) => n && t.querySelector("small") && ((t.firstChild.textContent = l.n + " "), (t.querySelector("small").textContent = uyMn(l) + " · " + nmF(l.by)))).catch((l) => bn(l.message, "#ffcf6b")), 600);
     }
   }
+  // ===== Hazır oyunlar: açıp oynanan, istenirse kopyalanıp değiştirilen haritalar =====
+  function kitM(i, t, e) {
+    let n = new Ve();
+    for (let [s, r, a, o, l] of [[0.8, 0.6, 0.6, 16777215, 0.3], [0.5, 0.16, 0.64, 14825784, 0.3], [0.16, 0.44, 0.64, 14825784, 0.3], [0.5, 0.62, 0.16, 14825784, 0.31], [0.16, 0.62, 0.44, 14825784, 0.31]]) {
+      let c = new kt(new Tn(s, r, a), new cn({ color: o }));
+      (c.position.set(0, l, 0), n.add(c));
+    }
+    return (n.position.set(i, t, e), Zr(n), n);
+  }
+  var kitL = [];
+  function kitUp() {
+    kitL = yr && yr.map == 5 && _t && _t.kit ? _t.kit.map((i) => kitM(...i)) : [];
+  }
+  var uhG = [
+      {
+        n: ["Canavar Kaçışı", "Monster Chase"],
+        x: ["Silah yok. Canavarlar en yakındakinin peşine düşer, 15 saniyede bir yenisi gelir. Son kalan kazanır.", "No weapons. Monsters chase the nearest player and a new one joins every 15 seconds. Last one standing wins."],
+        m: () => {
+          let d = [];
+          for (let [x, z, r] of [[20, 20, 0], [100, 20, 1], [20, 100, 1], [100, 100, 0], [60, 24, 0], [60, 100, 0], [24, 60, 1], [100, 60, 1]]) d.push([4, 10, x, 2, z, r]);
+          for (let [x, z] of [[40, 40], [86, 40], [40, 86], [86, 86], [34, 70], [92, 56]]) d.push([11, 0, x, 2, z, 0]);
+          for (let [x, z] of [[14, 40], [112, 80], [44, 14], [80, 112], [70, 42], [52, 84]]) d.push([16, 21, x, 2, z, 0]);
+          for (let [x, z] of [[8, 8], [118, 118], [118, 8], [8, 118], [62, 8], [62, 118]]) d.push([19, 9, x, 2, z, 0]);
+          for (let [x, z, r] of [[12, 12, 0], [112, 12, 0], [12, 112, 2], [112, 112, 2], [64, 12, 0], [64, 112, 2], [12, 64, 1], [112, 64, 3]]) d.push([60, 0, x, 2, z, r]);
+          return {
+            d,
+            f: 3, th: 3,
+            r: { m: "dm", t: 180, b: 5, df: 1, sk: 1, pv: 1, el: 1, fg: 1, nt: 1, dj: 0 },
+            o: [["Canavar", uyPk([[0, 1, 60, 2, 61, 0], [0, 1, 62, 2, 61, 0], [1, 1, 60, 4, 60, 0], [2, 27, 60, 8, 60, 0], [2, 27, 62, 8, 60, 0], [2, 1, 60, 8, 62, 0], [2, 1, 62, 8, 62, 0], [2, 1, 60, 9, 61, 0], [2, 1, 62, 9, 61, 0]]), 0]],
+            v: [L("Kalan", "Left")],
+            s: (v) => [
+              { e: ["e_start"], b: [["o_pas", "Canavar"], ["p_big", "@all", L("CANAVAR UYANIYOR!", "THE MONSTER WAKES!")], ["c_wait", 4], ["p_big", "@all", L("KAÇ!", "RUN!")], ["g_snd", 0], ["o_chs", "Canavar", "@alive", 3.5]] },
+              { e: ["e_every", 15], b: [["o_spawn", "Canavar", 32, 1, 32], ["o_pas", "@"], ["o_chs", "@", "@alive", ["r_rnd", 4, 7]], ["p_msg", "@all", L("Bir canavar daha geldi", "One more monster is here")]] },
+              { e: ["e_touch", "Canavar"], b: [["p_kill", "@me"]] },
+              { e: ["e_start"], b: [["v_show", v[0]], ["c_ever", { b: [["v_set", v[0], ["r_alive"]], ["c_wait", 0.5]] }]] },
+            ],
+          };
+        },
+      },
+      {
+        n: ["Kırılan Zemin", "Falling Floor"],
+        x: ["Bastığın kare birazdan yok olur. Aşağı düşmeden en son sen kal.", "The tile you step on soon disappears. Be the last one to fall."],
+        m: () => {
+          let d = [];
+          for (let [x, z] of [[56, 56], [68, 56], [56, 68], [68, 68], [62, 52], [62, 72], [52, 62], [72, 62]]) d.push([60, 0, x, 25, z, 0]);
+          return {
+            d,
+            f: 0, th: 1,
+            r: { m: "dm", t: 180, b: 5, sk: 1, pv: 1, el: 1, e: 2, fl: 0, ds: 1, g: 20 },
+            o: [["Kare", uyPk([[100 + 3 * 16 + 3, 16, 60, 24, 60, 0]]), 1], ["Baslangic", uyPk([[26, 5, 48, 24, 48, 0]]), 0]],
+            v: ["x", "y"],
+            s: () => [
+              {
+                e: ["e_start"],
+                b: [
+                  ["p_big", "@all", L("Durma, zemin kırılıyor!", "Keep moving, the floor is breaking!")],
+                  ["v_set", "y", 0],
+                  ["c_rep", 2, { b: [
+                    ["v_set", "x", 0],
+                    ["c_rep", 64, { b: [
+                      ["o_spawn", "Kare", ["r_add", 18, ["r_mul", 4, ["r_mod", ["r_var", "x"], 8]]], ["r_sub", 11.5, ["r_mul", 7, ["r_var", "y"]]], ["r_add", 18, ["r_mul", 4, ["r_flo", ["r_div", ["r_var", "x"], 8]]]]],
+                      ["c_if", ["b_eq", ["r_var", "y"], 1], { b: [["o_col", "@", 4]] }],
+                      ["v_add", "x", 1],
+                    ] }],
+                    ["v_add", "y", 1],
+                  ] }],
+                  ["c_wait", 3],
+                  ["o_del", "Baslangic"],
+                ],
+              },
+              { e: ["e_touch", "Kare"], b: [["o_col", "@t", 0], ["c_wait", 0.7], ["o_del", "@t"]] },
+            ],
+          };
+        },
+      },
+      {
+        n: ["Kırmızı Yeşil Işık", "Red Light Green Light"],
+        x: ["Yeşilde koş, kırmızıda dur. Kırmızıda kıpırdayan başa döner, bitişe ilk varan kazanır.", "Run on green, freeze on red. Move on red and you go back. First to the finish wins."],
+        m: () => {
+          let d = [];
+          for (let z = 14; z < 110; z += 16) (d.push([5, 24, 38, 2, z, 1]), d.push([5, 24, 85, 2, z, 1]));
+          for (let i = 0; i < 8; i++) d.push([60, 0, 44 + i * 5, 2, 12, 0]);
+          for (let [x, z] of [[46, 34], [70, 34], [56, 52], [78, 52], [44, 70], [66, 70], [54, 88], [76, 88]]) d.push([16, 21, x, 2, z, 0]);
+          for (let i = 0; i < 6; i++) d.push([2, i % 2 ? 11 : 1, 40 + i * 8, 2, 104, 0]);
+          return {
+            d,
+            f: 2, th: 0,
+            r: { m: "dm", t: 180, b: 5, df: 1, sk: 1, pv: 1, ds: 2 },
+            o: [["Isik", uyPk([[1, 15, 60, 14, 112, 0], [1, 15, 64, 14, 112, 0]]), 0]],
+            v: [],
+            s: () => [
+              {
+                e: ["e_start"],
+                b: [["c_ever", { b: [
+                  ["o_col", "Isik", 3], ["p_big", "@all", L("YEŞİL", "GREEN")], ["p_tnt", "@all", 3, 10], ["g_snd", 1], ["p_bxy", "@bots", 32, 1, 56], ["c_wait", ["r_rnd", 2, 5]],
+                  ["o_col", "Isik", 0], ["p_big", "@all", L("KIRMIZI: DUR!", "RED: STOP!")], ["p_tnt", "@all", 0, 22], ["g_snd", 0], ["c_wait", 0.5], ["c_all", { b: [["c_if", ["b_and", ["b_bot"], ["b_chn", 90]], { b: [["p_frz", "@me", 3]] }]] }], ["c_wait", 0.3],
+                  ["c_rep", 10, { b: [["c_all", { b: [["c_if", ["b_and", ["b_gt", ["r_spd"], 1.5], ["b_gt", ["r_pz"], 9]], { b: [["p_tp", "@me", ["r_rnd", 23, 41], 1.1, 6.5], ["p_msg", "@me", L("Kıpırdadın, başa döndün", "You moved, back to the start")]] }]] }], ["c_wait", 0.2]] }],
+                ] }]],
+              },
+              { e: ["e_every", 0.2], b: [["c_all", { b: [["c_if", ["b_gt", ["r_pz"], 53], { b: [["p_big", "@all", ["r_join", ["r_nm"], L(" kazandı!", " wins!")]], ["g_end", "@me"]] }]] }]] },
+            ],
+          };
+        },
+      },
+      {
+        n: ["Meteor Yağmuru", "Meteor Shower"],
+        x: ["Gökten patlama yağar. Yerdeki parıltıdan kaç, son kalan kazanır.", "Explosions rain down. Run from the sparks on the ground, last one standing wins."],
+        m: () => {
+          let d = [];
+          for (let [x, z, r] of [[36, 36, 0], [84, 36, 0], [36, 84, 0], [84, 84, 0], [60, 40, 1], [60, 80, 1]]) d.push([3, 10, x, 2, z, r]);
+          for (let [x, z] of [[62, 32], [62, 92], [32, 62], [92, 62]]) d.push([71, 0, x, 2, z, 0]);
+          for (let [x, z, r] of [[30, 30, 0], [94, 30, 0], [30, 94, 2], [94, 94, 2], [62, 28, 0], [62, 96, 2], [28, 62, 1], [96, 62, 3]]) d.push([60, 0, x, 2, z, r]);
+          let s = (a, b, w) => ({ e: ["e_start"], b: [["c_wait", w], ["c_ever", { b: [["v_set", a, ["r_rnd", 13, 51]], ["v_set", b, ["r_rnd", 13, 51]], ["c_rep", 3, { b: [["g_fx", 1, ["r_var", a], 1.2, ["r_var", b]], ["c_wait", 0.35]] }], ["g_bum", ["r_var", a], 1, ["r_var", b], 80]] }]] });
+          return {
+            d,
+            f: 4, th: 1,
+            r: { m: "dm", t: 150, b: 5, df: 1, sk: 1, pv: 1, el: 1, rg: 0, sw: 40, sl: 40, e: 2 },
+            o: [], v: ["x1", "z1", "x2", "z2", "x3", "z3"],
+            s: () => [{ e: ["e_start"], b: [["p_big", "@all", L("Parıltıdan kaç!", "Run from the sparks!")]] }, s("x1", "z1", 3), s("x2", "z2", 3.5), s("x3", "z3", 30)],
+          };
+        },
+      },
+      {
+        n: ["Altın Avı", "Gold Rush"],
+        x: ["Silah yok, hız şeritleri ve ışınlayıcılar var. 30 altını ilk toplayan kazanır.", "No weapons, just speed strips and teleporters. First to 30 gold wins."],
+        m: () => {
+          let d = [];
+          for (let [x, z, r] of [[36, 40, 0], [88, 80, 2], [40, 88, 1], [80, 36, 3]]) d.push([70, 0, x, 2, z, r]);
+          for (let [x, z, m] of [[8, 8, 27], [114, 114, 27], [114, 8, 26], [8, 114, 26]]) d.push([69, m, x, 2, z, 0]);
+          for (let [x, z] of [[60, 14], [60, 108]]) d.push([62, 0, x, 2, z, 0]);
+          for (let [x, z, r] of [[56, 24, 0], [56, 96, 0], [22, 56, 1], [100, 56, 1]]) d.push([12, 7, x, 2, z, r]);
+          d.push([14, 5, 59, 2, 56, 0]);
+          for (let [x, z] of [[24, 24], [98, 24], [24, 98], [98, 98]]) d.push([17, 0, x, 2, z, 0]);
+          for (let [x, z, r] of [[14, 30, 0], [110, 90, 2], [30, 110, 2], [90, 14, 0], [48, 48, 0], [78, 78, 2], [48, 78, 0], [78, 48, 0]]) d.push([60, 0, x, 2, z, r]);
+          let w = ["r_rnd", 4, 60];
+          return {
+            d,
+            f: 2, th: 0,
+            r: { m: "dm", t: 180, b: 5, df: 1, sk: 1, pv: 1, sc: 30, sp: 130, dj: 1, ds: 1 },
+            o: [["Altin", uyPk([[0, 16, 60, 2, 60, 0]]), 1]],
+            v: [],
+            s: () => [
+              { e: ["e_start"], b: [["p_big", "@all", L("30 altını ilk toplayan kazanır!", "First to 30 gold wins!")], ["c_rep", 24, { b: [["o_spawn", "Altin", w, 1, w], ["o_pas", "@"]] }]] },
+              { e: ["e_every", 3], b: [["c_all", { b: [["c_if", ["b_bot"], { b: [["c_ife", ["b_chn", 40], { b: [["p_bgo", "@me", "Altin"]] }, { b: [["p_bfr", "@me"]] }]] }]] }]] },
+              { e: ["e_touch", "Altin"], b: [["p_pts", "@me", 1], ["p_snd", "@me", 1], ["o_go", "@t", w, 1, w]] },
+            ],
+          };
+        },
+      },
+      {
+        n: ["Tepenin Kralı", "King of the Hill"],
+        x: ["Ortadaki tepede duran her saniye 1 puan alır. 50 puana ulaşan kazanır.", "Stand on the hill to score 1 point a second. First to 50 wins."],
+        m: () => {
+          let d = [];
+          for (let [x, z] of [[48, 48], [64, 48], [48, 64], [64, 64]]) d.push([9, 16, x, 4, z, 0], [9, 10, x, 2, z, 0]);
+          for (let [x, z, r] of [[62, 42, 0], [62, 80, 2], [42, 62, 1], [80, 62, 3]]) d.push([10, 10, x, 2, z, r]);
+          for (let [x, z, r] of [[52, 52, 0], [70, 74, 0], [74, 52, 1], [52, 70, 1]]) d.push([3, 19, x, 6, z, r]);
+          for (let [x, z, r] of [[20, 26, 0], [94, 26, 1], [20, 94, 1], [94, 94, 0]]) d.push([13, 12, x, 2, z, r]);
+          for (let [x, z] of [[62, 24], [62, 100], [24, 62], [100, 62]]) d.push([71, 0, x, 2, z, 0], [16, 21, x + 4, 2, z + 4, 0]);
+          for (let [x, z, r] of [[10, 10, 0], [116, 10, 0], [10, 116, 2], [116, 116, 2], [62, 10, 0], [62, 116, 2], [10, 62, 1], [116, 62, 3]]) d.push([60, 0, x, 2, z, r]);
+          return {
+            d,
+            f: 4, th: 2,
+            r: { m: "dm", t: 300, b: 5, df: 1, sc: 50 },
+            o: [], v: [],
+            s: () => [
+              { e: ["e_start"], b: [["p_big", "@all", L("Tepeyi ele geçir!", "Take the hill!")]] },
+              { e: ["e_every", 5], b: [["c_all", { b: [["c_if", ["b_bot"], { b: [["c_ife", ["b_chn", 65], { b: [["p_bxy", "@me", 32, 3, 32]] }, { b: [["p_bfr", "@me"]] }]] }]] }]] },
+              { e: ["e_every", 1], b: [["c_all", { b: [["c_if", ["b_and", ["b_and", ["b_gt", ["r_px"], 24], ["b_lt", ["r_px"], 40]], ["b_and", ["b_and", ["b_gt", ["r_pz"], 24], ["b_lt", ["r_pz"], 40]], ["b_gt", ["r_py"], 2.8]]], { b: [["p_pts", "@me", 1], ["p_snd", "@me", 1]] }]] }]] },
+            ],
+          };
+        },
+      },
+      {
+        n: ["Buz Parkuru", "Ice Parkour"],
+        x: ["Buzda kay, hız şeridinden uç, bitişe en kısa sürede var.", "Slide on ice, fly off the speed strip and finish as fast as you can."],
+        m: () => {
+          let d = [[8, 12, 8, 12, 8, 0], [60, 0, 11, 13, 11, 0]];
+          // Atlamalı küpler
+          for (let i = 0; i < 4; i++) d.push([20, 12 + i, 8, 11 + i, 20 + i * 12, 0]);
+          d.push([8, 12, 8, 15, 68, 0], [67, 0, 10, 16, 70, 0]);
+          // Buz yolu
+          for (let i = 0; i < 4; i++) d.push([72, 0, 20 + i * 10, 15, 68 + (i % 2 ? 4 : 0), 0]);
+          d.push([8, 12, 62, 15, 70, 0], [67, 0, 64, 16, 72, 0]);
+          // Hız şeridi ve uzun atlayış
+          d.push([70, 0, 64, 15, 62, 2], [70, 0, 64, 15, 54, 2], [8, 7, 62, 13, 28, 0], [8, 7, 62, 13, 20, 0]);
+          // Işınlayıcı
+          d.push([69, 27, 64, 14, 21, 0], [9, 18, 88, 20, 20, 0], [69, 27, 90, 21, 22, 0], [67, 0, 98, 21, 22, 0]);
+          // İnen basamaklar ve bitiş
+          for (let i = 0; i < 5; i++) d.push([20, 27 - i, 96, 18 - i * 2, 40 + i * 12, 0]);
+          d.push([9, 12, 92, 10, 100, 0], [66, 0, 95, 11, 106, 0]);
+          return { d, f: 18, th: 0, r: { m: "dm", pk: 1, t: 600, b: 0, fl: 0, e: 2, sk: 1 }, o: [], v: [], s: () => [] };
+        },
+      },
+      { n: ["Örnek arena", "Sample arena"], x: ["Evler, kule, trambolin ve sandıklarla bildiğin çatışma.", "Classic combat with houses, a tower, jump pads and chests."], m: () => ({ d: uyEx(), f: 4, th: 2, r: { m: "dm" }, o: [], v: [], s: () => [] }) },
+    ],
+    uhMk = (i) => {
+      let t = i.m();
+      return uyCl({ n: L(...i.n), d: uyPk(t.d), f: t.f, th: t.th, r: t.r, o: t.o, k: { v: t.v, g: [], s: t.s(t.v) } });
+    },
+    uhDraw = () => {
+      let i = H("umh-l");
+      i.innerHTML = "";
+      let t = uyL().length >= 12;
+      for (let e of uhG) {
+        let n = uhMk(e),
+          s = document.createElement("div"),
+          r = document.createElement("b"),
+          a = document.createElement("small"),
+          o = document.createElement("div");
+        ((s.className = "umi"), (r.textContent = n.n), (a.textContent = L(...e.x)), (o.className = "act"));
+        for (let [l, c, h, u] of [
+          [L("Oyna", "Play"), ca(async () => { let f = uyTry({ id: "hz", ...n }); ((uyBack = { id: "hz", hz: 1 }), await f); }), " pri"],
+          [L("Arkadaşlarla", "With friends"), ca(async () => { let f = uyHost({ id: "hz", ...n }); ((uyBack = { id: "hz", hz: 1 }), await f); }), ""],
+          [L("Kopyala ve değiştir", "Copy and edit"), () => {
+            let f = { mt: Date.now(), id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...n };
+            (uySv([f, ...uyL()]), uyOpen(f));
+          }, "", t],
+        ]) {
+          let f = document.createElement("button");
+          ((f.className = "b" + h), (f.textContent = l), (f.disabled = !!u), (f.onclick = () => (ct("ui"), c())), o.append(f));
+        }
+        (s.append(uyTh(n), r, a, o), i.append(s));
+      }
+    };
   // ===== Yönetim: kodla açılır, verilen her şey imzalıdır; imzasız ya da değiştirilmiş kayıt uygulanmaz =====
   var AG = { h: "", ad: new Map(), adL: [], adT: 0, own: "", rH: null, rS: null, k: null, v: null, to: null, un: [], hide: new Set(), sw: new Set(), log: [] },
     agE = new TextEncoder(),
@@ -40880,8 +41222,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   }
   ptUi();
   if (LG == "en") {
-    let D = {"ayrıldı": "left", "katıldı": "joined", "odadan atıldı": "was kicked from the room", "zombi oldu!": "turned into a zombie!", "· EL: sonraki": "· EL: next", "· Z kapatır": "· Z closes", "· Z: 2. sayfa": "· Z: page 2", "· oda sahibi sensin": "· you are the host", "+50 can": "+50 HP", "1 maç kazan": "Win 1 match", "10 sn boyunca 50 hasar emer.": "Absorbs 50 damage for 10 s.", "10 öldürme yap": "Get 10 kills", "1v1. İlk 5 öldürmeyi yapan kazanır.": "1v1. First to 5 kills wins.", "2 kez üçlü seri yap": "Get 2 triple kills", "2 maç bitir": "Finish 2 matches", "3 asist yap": "Get 3 assists", "4 ekipman kullan": "Use 4 gear items", "5 kişiyi kafadan indir": "Get 5 headshot kills", "5 sn boyunca hasarın 1,5 katı.": "1.5x damage for 5 s.", "5 sn boyunca saniyede 12 can. Hasar alsan da durmaz.": "12 HP per second for 5 s. Keeps going even when hit.", "50 kalkan": "50 shield", "8 sandık aç": "Open 8 chests", "8 sn boyunca 1,5 kat hasar": "1.5x damage for 8 s", "ELENDİN": "ELIMINATED", "Görevler": "Quests", "Odalar aranıyor...": "Searching for rooms...", "Şu an açık oda yok. Bir oda kur, arkadaşların kodla girsin.": "No open rooms right now. Create a room and let your friends join with the code.", "Botlarla tek başına oynuyorsun": "You are playing alone with bots", "öldürme": "kills", "Akıcılık için grafik düşürüldü": "Graphics lowered for smoothness", "Altın": "Gold", "Altın Hançer": "Golden Dagger", "Altın Yağmuru": "Gold Rain", "Arkadaşın seni davet etti": "Your friend invited you", "Ateş": "Fire", "Atılarak 3 öldürme yap": "Get 3 kills while dashing", "Atılma izi": "Dash trail", "Avcı": "Hunter", "Aynı Wi-Fi:": "Same Wi-Fi:", "Açık": "On", "Ağla Ağla": "Cry Cry", "Aşçı": "Chef", "BAŞLA!": "GO!", "BIÇAK, son silah!": "KNIFE, last weapon!", "Bağlandı, harita geliyor...": "Connected, loading map...", "Bağlantı hatası": "Connection error", "Bağlantı koptu": "Connection lost", "Bağlantı koptu, odaya geri dönülüyor...": "Connection lost, rejoining the room...", "Bağlantı kurulamadı": "Could not connect", "Bağlantı tekrar deneniyor...": "Retrying connection...", "Başla": "Start", "Başlangıç": "Starter", "Beğendim": "Like", "Beğenmedim": "Dislike", "Biri zombi başlar. Zombiler bıçakla avlar, ölen insan zombi olur. 2:30 dayanan insanlar kazanır!": "One player starts as a zombie. Zombies hunt with knives, and every human who dies turns. Humans who survive 2:30 win!", "Bomba Fırlatıcı": "Grenade Launcher", "Botlarla oyna": "Play with bots", "Bu bir oyun kaydı değil. Önce diğer yerde Ayarlar’dan “Kaydı kopyala”ya bas.": "This is not a game save. First press “Copy save” in Settings on the other device.", "Bu kod geçersiz.": "This code is invalid.", "Bu kodu kopyala:": "Copy this code:", "Bu kodu zaten kullandın.": "You already used this code.", "Bu maçta": "This match:", "Bu oda oyunun başka bir sürümünde. Herkes sayfayı yenilesin.": "This room is on another game version. Everyone should refresh the page.", "Bu odadan atıldın.": "You were kicked from this room.", "Burada yer yok": "No room here", "Buradaki kaydın yerine bu gelsin mi?": "Replace the save on this device with this one?", "Buz Kristali": "Ice Crystal", "BÖLGE DARALIYOR": "ZONE SHRINKING", "Bölge": "Zone", "Bıçak": "Knife", "Bıçakla 3 öldürme yap": "Get 3 knife kills", "Bıçaklandın! Bir silah geri düştün": "Knifed! You dropped back one weapon", "Bıçakların hasarı aynı, görünümü ve savurması farklı.": "All knives deal the same damage; only the look and swing differ.", "Cep Bariyeri": "Pocket Barrier", "Cep Kalkanı": "Pocket Shield", "Dalgalandır": "Wave", "Dalgalanır, burnuyla saplar. Guluk guluk!": "Wobbles and stabs with its nose. Glug glug!", "Dalgıç": "Diver", "Destek Sinyali": "Support Flare", "Değerli sandığı aç": "Open the valuable chest", "Değirmen": "Windmill", "Döner, saplar": "Spins, stabs", "Döner, yukarıdan indirir": "Spins, strikes from above", "Düello": "Duel", "Düşük": "Low", "Ekipman sandığını aç": "Open the gear chest", "El Baltası": "Hatchet", "El Salla": "Wave Hello", "El sallar": "Waves", "Elde döner, sağ-sol savurur": "Spins in hand, swings left-right", "Emin misin?": "Are you sure?", "Eşleşme sunucusu izin vermedi": "Matchmaking server refused", "Fırtına": "Storm", "Gece Kuşu": "Night Owl", "Gel Gel": "Come Here", "Geniş savurma": "Wide swing", "Gökkuşağı": "Rainbow", "Gölge": "Shadow", "Görev tamam:": "Quest complete:", "Güç": "Power", "Güç Kiti": "Power Kit", "Hasarın 1,5 kat, 100 kalkanın var. Dayan!": "1.5x damage and 100 shield. Hold on!", "Havai Fişek": "Fireworks", "Açık bir odaya gir, yoksa botlu oda kur": "Join an open room, or start one with bots", "Her öldürmede silahın değişir. 13 silahı bitiren kazanır, sonuncusu bıçak! Bıçaklanan bir silah geri düşer.": "Every kill changes your weapon. First through all 13 wins, the last is the knife! Getting knifed drops you back one.", "Herkes tek. 2:30 sürer, en çok öldüren kazanır.": "Every player for themselves. Lasts 2:30, most kills wins.", "Herkese açık": "Public", "Hile tespit edildi:": "Cheat detected:", "Işıldar, saplar": "Glows, stabs", "Kaktüs": "Cactus", "Kapalı": "Off", "Kara Kurt": "Black Wolf", "Kaydı kopyala": "Copy save", "Kayıt kopyalandı": "Save copied", "Kendi etrafında döner": "Spins around", "Kesik kesik hareket": "Robot moves", "Keskin Nişancı": "Sniper", "Klasik savurma": "Classic swing", "Kollar bacaklar açılır kapanır": "Jumping jacks", "Kollar fır fır döner": "Arms spin round and round", "Kopyaladığın kaydı buraya yapıştır:": "Paste the save you copied here:", "Kopyalandı": "Copied", "Kurbağa": "Frog", "Kuşan": "Equip", "Kuşandığın ekipman her doğuşta yanında olur.": "Your equipped gear comes with you every spawn.", "Kuşandığın silahla doğarsın. Diğerleri haritadaki sandıklardan çıkar.": "You spawn with your equipped weapon. Others drop from chests on the map.", "Kuşanıldı": "Equipped", "Küpler": "Cubes", "Küçücük": "Tiny", "Kılıç Balığı": "Swordfish", "Kış Kış": "Shoo Shoo", "Lazer Tüfeği": "Laser Rifle", "MAÇ BİTTİ": "MATCH OVER", "Mavi turuncuya karşı. 40 öldürme.": "Blue vs orange. 40 kills.", "Maç sürüyor, sıradaki maçta katılacaksın": "Match in progress, you will join the next one", "Maçta B tuşuna bas, hareket edince dans biter.": "Press B in a match; moving stops the dance.", "Maçta DANS tuşuna bas.": "Press the DANCE button in a match.", "Menüye dön": "Back to menu", "Neon Kılıç": "Neon Sword", "Neon Üs": "Neon Base", "Oda aranıyor...": "Looking for a room...", "Oda bağlantısı koptu, tek başına devam ediyorsun": "Room connection lost, you continue alone", "Oda başka cihaza geçmiş, geri bağlanılıyor...": "Room moved to another device, reconnecting...", "Oda bulunamadı. Kodu kontrol et, oda kapanmış da olabilir.": "Room not found. Check the code; the room may have closed.", "Oda bulunamadı": "Room not found", "Oda bulundu ama iki cihaz birbirine bağlanamadı. Başka bir Wi-Fi ya da mobil internetle tekrar dene.": "Room found, but the two devices could not connect. Try again on another Wi-Fi network or on mobile data.", "Oda devralınmış": "Room was taken over", "Oda dolu": "Room is full", "Oda kapandı": "Room closed", "Oda kodu 4 karakter olmalı": "Room code must be 4 characters", "Oda kuruluyor...": "Creating room...", "Oda sahibi seni odadan çıkardı.": "The host removed you from the room.", "Oda sahibi yanıt vermiyor, oda kapanmış olabilir.": "The host is not responding; the room may have closed.", "Oda sahibi yanıt vermiyor.": "The host is not responding.", "Oda sahibi çıktı, oda devrediliyor...": "The host left, handing over the room...", "Odadan atıldın": "You were kicked from the room", "Odama gel:": "Join my room:", "Odaya bağlanılıyor...": "Connecting to the room...", "Odaya geri dönülüyor...": "Rejoining the room...", "Odayı kur": "Create room", "Onu yakala!": "Catch them!", "Oynamak için ekrana tıkla": "Click the screen to play", "Paraları Say": "Count the Money", "Parlar, sağ-sol savurur": "Shines, swings left-right", "Parmak Şıklat": "Finger Snap", "Parmakta döner, sağ-sol savurur": "Spins on a finger, swings left-right", "Pençe": "Claw", "Pompalı Tüfek": "Shotgun", "RAKİP TAKIM KAZANDI": "ENEMY TEAM WINS", "Renk değiştiren isim": "Color-changing name", "SALGIN BAŞLADI!": "OUTBREAK STARTED!", "SC hesabına eklendi.": "added to your SC.", "SEN ZOMBİSİN!": "YOU ARE A ZOMBIE!", "SENİ İNDİREN": "KILLED BY", "SEVİYE": "LEVEL", "SON İNSAN SENSİN!": "YOU ARE THE LAST HUMAN!", "SON İNSAN:": "LAST HUMAN:", "Sadece kodla": "Code only", "Sandığı aç": "Open the chest", "Satır": "Cleaver", "Savaşçı": "Warrior", "Sekmeli Tüfek": "Burst Rifle", "Serbest Savaş": "Free for All", "Seviye": "Level", "Silah Yarışı": "Gun Game", "Son Kalan": "Last One Standing", "Sunucu kapandı": "Server closed", "Sunucu yanıt vermedi": "Server did not respond", "Sıradaki harita:": "Next map:", "TAKIMIN KAZANDI": "YOUR TEAM WINS", "Takım Savaşı": "Team Deathmatch", "Taramalı": "SMG", "Tatar Yayı": "Crossbow", "Tek can, bol sandık, daralan bölge.": "One life, lots of chests, shrinking zone.", "Tepeden indirir. Bonk!": "Strikes from above. Bonk!", "Topaç": "Spinning Top", "Tozunu Silk": "Dust Off", "Uykum Geldi": "Sleepy", "Uzun, sağ-sol savurur": "Long, swings left-right", "Vahşi": "Savage", "Vır Vır": "Yap Yap", "Yaygın": "Common", "Yerel sunucu: aynı evdeki cihazlar": "Local server: devices in the same house", "Yerel sunucuya bağlanılamadı": "Could not connect to the local server", "Yeşil": "Green", "Yok Öyle": "No Way", "Yukarıdan indirir": "Strikes from above", "Yumruk At": "Punch", "Yüksek": "High", "Yılan": "Snake", "ZOMBİ OLDUN!": "YOU BECAME A ZOMBIE!", "ZOMBİLER KAZANDI": "ZOMBIES WIN", "Zombi Salgını": "Zombie Outbreak", "Zombilerden kaç, süre bitene kadar dayan": "Run from zombies, survive until time runs out", "Zıpzıp": "Bouncy", "adlı oyuncunun odası bulundu ama cihazlarınız birbirine bağlanamadı. Başka bir Wi-Fi ya da mobil internetle tekrar dene.": "'s room was found, but your devices could not connect. Try again on another Wi-Fi network or on mobile data.", "adlı oyuncunun odasına geçtin": "— you moved to their room", "adlı oyuncunun odasına giriliyor...": "— joining their room...", "atılarak": "while dashing", "canı kaldı": "HP left", "duvar arkasından vurma": "shooting through walls", "duvardan geçme": "walking through walls", "galibiyet · sürüm": "wins · version", "gönder": "send", "hız / ışınlanma": "speed / teleport", "hızlı ateş": "rapid fire", "ilk kan": "first blood", "kazandın": "earned", "maç sonu": "match end", "mesaj yağmuru": "message spam", "nişan almadan vurma": "hitting without aiming", "oda sahibi": "host", "odasına gir": "join room", "olmayan silahla ateş": "firing a weapon you don't have", "sn sonra daralıyor": "s until it shrinks", "sn sonra doğacaksın": "s until you respawn", "sınırsız mermi": "infinite ammo", "uzaktan ateş": "shooting from too far", "uçma": "flying", "· Şarjör": "· Magazine", "Çakal": "Jackal", "Çarşı": "Bazaar", "Çift Tabanca": "Dual Pistols", "Çok": "Many", "Çömelip zıplar": "Squats and hops", "Çırak": "Apprentice", "Öldürme": "Kills", "Öldürme efekti": "Kill effect", "Öldürme efekti, atılma izi ve isim rengi. Odadaki herkes görür.": "Kill effect, dash trail and name color. Everyone in the room sees them.", "Ölüm": "Deaths", "Önüne 300 canlı bir duvar diker.": "Builds a wall with 300 HP in front of you.", "Önüne bir sarı sandık çağırır.": "Calls in a yellow chest in front of you.", "ÜÇLÜ!": "TRIPLE!", "İKİLİ!": "DOUBLE!", "İNSANLAR KAZANDI": "HUMANS WIN", "İlk Yardım Kiti": "First Aid Kit", "İnsanlar": "Humans", "İnsanları bıçakla, onlar da zombi olsun": "Knife the humans so they turn too", "İnternet bağlantısı yok": "No internet connection", "İnternet odaları": "Online rooms", "İnternet odası": "Online room", "İsim rengi": "Name color", "İsmin": "Your name", "İzliyorsun": "Spectating", "değiştirmek için dokun/tıkla": "tap/click to switch", "Şimşek": "Lightning", "+2.500 SC kazan": "Earn +2,500 SC", "ATEŞ": "FIRE", "ATIL": "DASH", "Ayarlar": "Settings", "Az": "Few", "Baloncuk": "Bubbles", "Bağlantı zayıf, bekleniyor…": "Weak connection, waiting…", "Beyaz": "White", "Bot sayısı": "Bots", "Bot seviyesi": "Bot skill", "Bu ayarlarla yeni maç": "New match with these settings", "Buz": "Ice", "BÖLGE DIŞINDASIN": "YOU ARE OUTSIDE THE ZONE", "Büyük": "Large", "Bıçaklar": "Knives", "Can": "HP", "DANS": "DANCE", "DOLDUR": "RELOAD", "Danslar": "Dances", "Devam et": "Resume", "Dur": "Stop", "Duraklatıldı": "Paused", "Efsanevi": "Legendary", "Ekipman": "Gear", "Ezik": "Dented", "FPS göster": "Show FPS", "Geri": "Back", "Grafik": "Graphics", "Görüş açısı": "Field of view", "Harita": "Map", "Hassasiyet": "Sensitivity", "Hemen oyna": "Play now", "KAY": "SLIDE", "KOD": "CODE", "Kale": "Castle", "Kalkan": "Shield", "Karabina": "Carbine", "Karakter": "Character", "Karakterler": "Characters", "Kardan": "Snowy", "Kaydı yapıştır": "Paste save", "Kayıt": "Save", "Kelebek": "Butterfly", "Kimse": "Nobody", "Klasik": "Classic", "Kod": "Code", "Kod adın": "Your code name", "Kodla gir": "Join with code", "Kodu yaz": "Enter code", "Kolay": "Easy", "Konfeti": "Confetti", "Kullan": "Use", "Küçük": "Small", "Liman": "Harbor", "Mavi": "Blue", "Mağaza": "Shop", "Mesaj yaz, Enter ile gönder": "Type a message, Enter to send", "Nadir": "Rare", "Nişan desteği": "Aim assist", "NİŞAN": "AIM", "Oda": "Room", "Oda kodu": "Room code", "Odaya katıl": "Join room", "Orta": "Medium", "Otomatik ateş": "Auto fire", "Pala": "Scimitar", "Pembe": "Pink", "Reis": "Chief", "Roketatar": "Rocket Launcher", "SANDIĞI AÇ": "OPEN CHEST", "SKOR": "SCORE", "Samuray": "Samurai", "Selam": "Salute", "Ses": "Volume", "Silahlar": "Weapons", "SİLAH": "WEAPON", "Sıfırla": "Reset", "Tabanca": "Pistol", "Tamam": "OK", "Tava": "Pan", "Teneke": "Tin", "Ters dikey bakış": "Invert vertical look", "Turkuaz": "Turquoise", "Turuncu": "Orange", "Tuşlar": "Buttons", "Tuşları parmağınla sürükle": "Drag the buttons with your finger", "Uygulama olarak ekle": "Add as app", "Vadi": "Valley", "Vazgeç": "Cancel", "Yenile": "Refresh", "Yerini ve boyutunu ayarla": "Adjust position and size", "Yok": "None", "ZIPLA": "JUMP", "Zafer": "Victory", "Zehir": "Poison", "Zombiler": "Zombies", "Zor": "Hard", "Stil": "Style", "Mod": "Mode", "Kırmızı": "Red", "Mor": "Purple", "Elmas": "Diamond", "Galaksi": "Galaxy", "Kalpler": "Hearts", "Lav": "Lava", "Elmas Tozu": "Diamond Dust", "Lav Katana": "Lava Katana", "Gece Hançeri": "Night Dagger", "Elmas Kılıç": "Diamond Sword", "Galaksi Bıçağı": "Galaxy Knife", "Reklam izle": "Watch an ad", "KAZANDIN!": "YOU WIN!", "KAZANDI": "WINS", "BERABERE": "DRAW", "isabet": "accuracy", "hasar": "damage", "en iyi seri": "best streak", "kafadan": "headshots", "Sıradaki:": "Next:", "galibiyet": "win", "sandık": "chest", "görev": "quest", "ekipman": "gear", "asist": "assist", "seviye": "level", "reklam": "ad", "sıra": "place", "kaldı": "left", "düştü": "fell", "GÖR": "VIEW", "sürüm": "version", "WASD hareket · Boşluk zıpla · Shift kay · Q atıl · B dans · Z el ifadesi · H görünüm · Sağ tık nişan · 1/2/3 silah · R doldur / bıçağı oynat · X önceki silah · F silahı incele · 4 ekipman · E sandık · Tab skor · Enter sohbet · K klip": "WASD move · Space jump · Shift slide · Q dash · B dance · Z emote · H view · Right click aim · 1/2/3 weapons · R reload / play with knife · X previous weapon · F inspect weapon · 4 gear · E chest · Tab score · Enter chat · K save clip", "Oda kur": "Create room", "Safari’de Paylaş simgesine bas (kareden çıkan ok).": "In Safari tap the Share icon (arrow out of a square).", "“Ana Ekrana Ekle”yi seç, sonra “Ekle”ye bas.": "Choose “Add to Home Screen”, then tap “Add”.", "Bundan sonra oyunu ana ekrandaki ikonundan aç.": "From now on open the game from its home screen icon.", "SC ve seviyen kendiliğinden taşınmaz: önce Ayarlar’dan kaydını kopyala, uygulamada yine Ayarlar’dan yapıştır.": "Your SC and level don't move over by themselves: copy your save in Settings first, then paste it in Settings inside the app.", "Tarayıcının menüsünü aç (⋮).": "Open the browser menu (⋮).", "“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.": "Choose “Add to Home screen” or “Install app”.", "Güç Küresi": "Power Orb", "Kalkan Küresi": "Shield Orb", "Can Küresi": "Health Orb", "DURDURULAMAZ!": "UNSTOPPABLE!", "KASIRGA!": "HURRICANE!", "EFSANE!": "LEGENDARY!", "indirildi": "eliminated", "arkadan": "backstab", "seri": "streak", "sonraki seviye": "next level", "Kod kabul edildi!": "Code accepted!", "Hasar": "Damage", "Sıralama": "Leaderboard", "Dönem": "Season", "Dünya": "World", "Arkadaşını davet et": "Invite a friend", "Davet et": "Invite", "Davet linki": "Invite link", "Kopyala": "Copy", "Paylaş": "Share", "Günlük ödül": "Daily reward", "Harika!": "Awesome!", "İndir": "Download", "Klip kaydı": "Clip recording", "KLİP": "CLIP", "Klibi paylaş": "Share clip", "Klibi paylaş": "Share clip", "Google hesabı": "Google account", "Google ile kaydet": "Save with Google", "Akıcılık için klip kaydı kapatıldı": "Clip recording turned off for smoothness", "Uzun, kızgın lav rengi": "Long, glowing lava color", "Elmas gibi parlar": "Shines like a diamond", "Klasik savurma, uzay renkleri": "Classic swing, space colors", "Alev gibi yanan isim": "Name that burns like fire", "Parlayan isim": "Glowing name", "Uzay renklerinde akan isim": "Name flowing in space colors", "Önden görünüm": "Front view", "Arkadan görünüm": "Behind view", "Birinci şahıs": "First person", "Takip": "Follow", "1. şahıs görünüm": "First-person view", "İzin ver": "Allow", "Sohbet": "Chat", "Biraz yavaş yaz": "Slow down a little", "Parti": "Party", "Parti": "Party", "Parti kur": "Create party", "Partiye katıl": "Join party", "Partiden ayrıl": "Leave party", "Parti kodu": "Party code", "Parti kodu:": "Party code:", "Davet linkini paylaş": "Share invite link", "Parti kur, linki arkadaşına gönder. Lobide yanında görünür; başkan hangi oyuna girerse herkes oraya gider. En fazla 4 kişi.": "Create a party and send the link to a friend. They stand next to you in the lobby, and everyone follows the leader into any game. 4 players max.", "Nasıl oynanır?": "How to play", "İpuçları": "Tips", "Modlar": "Modes", "Eğitimi başlat": "Start tutorial", "Hoş geldin!": "Welcome!", "Eğitime başla": "Start tutorial", "Tuşlara bak": "See the controls", "Geç, hemen oynayacağım": "Skip, let me play", "Blokvarn'da ilk seferin mi? 2 dakikalık eğitimde bütün tuşları öğrenirsin, bitirince": "First time in Blokvarn? Learn all the controls in a 2-minute tutorial and get", "kazanırsın.": "when you finish.", "EL": "HAND", "2.000 SC": "2,000 SC", "Oyuncu no": "Player ID", "Gizlilik ve kurallar": "Privacy and rules", "Buluttaki kayıt": "Cloud save", "Kalıcı olarak sil": "Delete permanently", "İnternet yok, botlarla oynuyorsun": "No internet, you're playing with bots", "Davet linki kopyalandı": "Invite link copied", "Bu odada nişan desteği ve otomatik ateş kapalı": "Aim assist and auto fire are off in this room", "Bu odada nişan desteği kapalı": "Aim assist is off in this room", "Bu odada otomatik ateş kapalı": "Auto fire is off in this room", "değiştirmek için dokun": "tap to change", "değiştirmek için tıkla": "click to change", "Reklam bitmeden kapatıldı": "The ad was closed before it ended", "Şu an reklam yok, biraz sonra dene": "No ads right now, try again later", "Tuş düzeni": "Button layout", "Ödüllere bak": "View rewards", "Hile tespit edildi": "Cheating detected", "oyun hızlandırma": "speed hack", "şarjörsüz ateş": "firing without reloading", "otomatik nişan": "aimbot", "namlu hedefte değil": "not aiming at the target", "Yönetim": "Admin", "CurseForge · Mojang/Microsoft ile bağlantısı yoktur": "CurseForge · Not affiliated with Mojang or Microsoft", "Oyuncu Yapımı": "Player Made", "Kendi haritanı yap, arkadaşlarınla oyna": "Build your own map, play with friends", "Kendi haritanı yap, kurallarını seç, botlarla ya da arkadaşlarınla oyna. Haritalar bu cihazda saklanır.": "Build your own map, choose the rules, and play with bots or friends. Maps are saved on this device.", "Yeni harita": "New map", "Örnekle başla": "Start from sample", "Çık": "Exit", "Geri al": "Undo", "Yinele": "Redo", "Kurallar": "Rules", "Dene": "Test", "Yukarı": "Up", "Aşağı": "Down", "DÖNDÜR": "ROTATE", "SİL": "DELETE", "KOY": "PLACE", "Harita adı": "Map name", "Süre": "Time", "İzin verilen silahlar": "Allowed weapons", "Yer çekimi": "Gravity", "Hava": "Sky", "Zemin": "Ground", "Keşfet": "Explore", "En yeni": "Newest", "En çok oynanan": "Most played", "Başka oyuncuların yaptığı haritalar.": "Maps made by other players.", "Harita ya da oyuncu ara": "Search maps or players", "En beğenilen": "Most liked", "SEÇ": "PICK", "Hafif Makineli": "Micro SMG", "Avcı Tüfeği": "Marksman Rifle", "Altıpatlar": "Revolver", "Seri Pompalı": "Auto Shotgun", "Oyun güncellendi. Sayfayı yenileyip tekrar gir.": "The game was updated. Refresh the page and join again.", "Nesne": "Object", "Kenar duvarı": "Edge walls", "Taban": "Base floor", "Elenme": "Elimination", "Blok Kaçışı örneği": "Block Dash sample", "Haritaya dön": "Back to map", "Nesneler": "Objects", "Yukarı taşı": "Move up", "Aşağı taşı": "Move down", "Oyuncular birbirine vurabilir": "Players can hurt each other", "Genişlik": "Width", "Uzunluk": "Length", "Daralt": "Narrower", "Genişlet": "Wider", "Kısalt": "Shorter", "Uzat": "Longer", "Taban boyutu": "Base floor size", "Birleştir": "Merge", "TAŞI": "MOVE", "1. nokta": "Point 1", "2. nokta": "Point 2", "Çoklu seç": "Multi select", "Yapıştır": "Paste", "Kodu denetle": "Check code", "Kendi haritanı yap, kurallarını seç, botlarla ya da arkadaşlarınla oyna. Haritalar bu cihazda saklanır, Google ile kaydettiysen hesabına da kaydedilir.": "Build your own map, choose the rules, and play with bots or friends. Maps are saved on this device, and to your Google account if you linked it.", "↺ Baştan": "↺ Restart", "Tur sayısı": "Rounds", "Her turda hızlan": "Speed up each round", "Parkurda herkes Doğma yerinden başlar, Bitiş parçasına en kısa sürede ulaşan kazanır. Düşen son Kayıt noktasından devam eder, botlar oynamaz.": "In parkour everyone starts at the Spawn, and the fastest to reach the Finish wins. If you fall you continue from your last Checkpoint. Bots do not play.", "Geç": "Skip", "Arkadaşının harita kodu": "Friend's map code", "Birlikte yap": "Build together", "Birlikte": "Together", "Harita yapma": "Map maker", "Herkes silahsız başlar, bıçak da yok. Silah yalnız koddaki \"eline silah ver\" bloğuyla ya da haritaya koyduğun sandıktan gelir.": "Everyone starts unarmed, with no knife. Weapons only come from the \"give\" block in your code or from chests you place.", "Kazanma puanı": "Score to win", "Can ve savaş": "Health and combat", "Başlangıç canı": "Starting health", "Can kendiliğinden dolar": "Health refills by itself", "Yeniden doğma süresi": "Respawn time", "Yalnız kafadan vuruş sayılır": "Headshots only", "Öldürünce gelen can": "Health per kill", "Mermi hiç bitmez": "Endless ammo", "Hareket": "Movement", "Koşma hızı": "Run speed", "Zıplama gücü": "Jump power", "Havada tekrar zıplama": "Jump again in the air", "Atılma": "Dash", "Düşme hasarı": "Fall damage", "Görünüm": "Look", "Kamera": "Camera", "Sis": "Fog", "Karanlık": "Darkness", "İsimler ve küçük harita gizli": "Hide names and minimap", "ÖZEL": "SPECIAL"},
-      PH = ["ayrıldı", "katıldı", "odadan atıldı", "zombi oldu!", "· EL: sonraki", "· Z kapatır", "· Z: 2. sayfa", "· oda sahibi sensin", "+50 can", "1 maç kazan", "10 sn boyunca 50 hasar emer.", "10 öldürme yap", "1v1. İlk 5 öldürmeyi yapan kazanır.", "2 kez üçlü seri yap", "2 maç bitir", "3 asist yap", "4 ekipman kullan", "5 kişiyi kafadan indir", "5 sn boyunca hasarın 1,5 katı.", "5 sn boyunca saniyede 12 can. Hasar alsan da durmaz.", "50 kalkan", "8 sandık aç", "8 sn boyunca 1,5 kat hasar", "ELENDİN", "Görevler", "Odalar aranıyor...", "Şu an açık oda yok. Bir oda kur, arkadaşların kodla girsin.", "Botlarla tek başına oynuyorsun", "öldürme", "Akıcılık için grafik düşürüldü", "Altın Hançer", "Altın Yağmuru", "Arkadaşın seni davet etti", "Atılarak 3 öldürme yap", "Atılma izi", "Aynı Wi-Fi:", "Açık", "Ağla Ağla", "BAŞLA!", "BIÇAK, son silah!", "Bağlandı, harita geliyor...", "Bağlantı hatası", "Bağlantı koptu", "Bağlantı koptu, odaya geri dönülüyor...", "Bağlantı kurulamadı", "Bağlantı tekrar deneniyor...", "Başlangıç", "Beğendim", "Beğenmedim", "Biri zombi başlar. Zombiler bıçakla avlar, ölen insan zombi olur. 2:30 dayanan insanlar kazanır!", "Bomba Fırlatıcı", "Botlarla oyna", "Bu bir oyun kaydı değil. Önce diğer yerde Ayarlar’dan “Kaydı kopyala”ya bas.", "Bu kod geçersiz.", "Bu kodu kopyala:", "Bu kodu zaten kullandın.", "Bu maçta", "Bu oda oyunun başka bir sürümünde. Herkes sayfayı yenilesin.", "Bu odadan atıldın.", "Burada yer yok", "Buradaki kaydın yerine bu gelsin mi?", "Buz Kristali", "BÖLGE DARALIYOR", "Bölge", "Bıçak", "Bıçakla 3 öldürme yap", "Bıçaklandın! Bir silah geri düştün", "Bıçakların hasarı aynı, görünümü ve savurması farklı.", "Cep Bariyeri", "Cep Kalkanı", "Dalgalandır", "Dalgalanır, burnuyla saplar. Guluk guluk!", "Destek Sinyali", "Değerli sandığı aç", "Döner, saplar", "Döner, yukarıdan indirir", "Düello", "Düşük", "Ekipman sandığını aç", "El Baltası", "El Salla", "El sallar", "Elde döner, sağ-sol savurur", "Emin misin?", "Eşleşme sunucusu izin vermedi", "Gel Gel", "Geniş savurma", "Gökkuşağı", "Görev tamam:", "Güç Kiti", "Hasarın 1,5 kat, 100 kalkanın var. Dayan!", "Havai Fişek", "Açık bir odaya gir, yoksa botlu oda kur", "Her öldürmede silahın değişir. 13 silahı bitiren kazanır, sonuncusu bıçak! Bıçaklanan bir silah geri düşer.", "Herkes tek. 2:30 sürer, en çok öldüren kazanır.", "Herkese açık", "Hile tespit edildi:", "Işıldar, saplar", "Kapalı", "Kaydı kopyala", "Kayıt kopyalandı", "Kendi etrafında döner", "Kesik kesik hareket", "Keskin Nişancı", "Klasik savurma", "Kollar bacaklar açılır kapanır", "Kollar fır fır döner", "Kopyaladığın kaydı buraya yapıştır:", "Kopyalandı", "Kuşan", "Kuşandığın ekipman her doğuşta yanında olur.", "Kuşandığın silahla doğarsın. Diğerleri haritadaki sandıklardan çıkar.", "Kuşanıldı", "Küpler", "Küçücük", "Kılıç Balığı", "Kış Kış", "Lazer Tüfeği", "MAÇ BİTTİ", "Mavi turuncuya karşı. 40 öldürme.", "Maç sürüyor, sıradaki maçta katılacaksın", "Maçta B tuşuna bas, hareket edince dans biter.", "Maçta DANS tuşuna bas.", "Menüye dön", "Neon Kılıç", "Neon Üs", "Oda aranıyor...", "Oda bağlantısı koptu, tek başına devam ediyorsun", "Oda başka cihaza geçmiş, geri bağlanılıyor...", "Oda bulunamadı. Kodu kontrol et, oda kapanmış da olabilir.", "Oda bulunamadı", "Oda bulundu ama iki cihaz birbirine bağlanamadı. Başka bir Wi-Fi ya da mobil internetle tekrar dene.", "Oda devralınmış", "Oda dolu", "Oda kapandı", "Oda kodu 4 karakter olmalı", "Oda kuruluyor...", "Oda sahibi seni odadan çıkardı.", "Oda sahibi yanıt vermiyor, oda kapanmış olabilir.", "Oda sahibi yanıt vermiyor.", "Oda sahibi çıktı, oda devrediliyor...", "Odadan atıldın", "Odama gel:", "Odaya bağlanılıyor...", "Odaya geri dönülüyor...", "Odayı kur", "Onu yakala!", "Oynamak için ekrana tıkla", "Paraları Say", "Parlar, sağ-sol savurur", "Parmak Şıklat", "Parmakta döner, sağ-sol savurur", "Pençe", "Pompalı Tüfek", "RAKİP TAKIM KAZANDI", "Renk değiştiren isim", "SALGIN BAŞLADI!", "SC hesabına eklendi.", "SEN ZOMBİSİN!", "SENİ İNDİREN", "SEVİYE", "SON İNSAN SENSİN!", "SON İNSAN:", "Sadece kodla", "Sandığı aç", "Satır", "Savaşçı", "Sekmeli Tüfek", "Serbest Savaş", "Seviye", "Silah Yarışı", "Son Kalan", "Sunucu kapandı", "Sunucu yanıt vermedi", "Sıradaki harita:", "TAKIMIN KAZANDI", "Takım Savaşı", "Taramalı", "Tatar Yayı", "Tek can, bol sandık, daralan bölge.", "Tepeden indirir. Bonk!", "Tozunu Silk", "Uykum Geldi", "Uzun, sağ-sol savurur", "Vır Vır", "Yaygın", "Yerel sunucu: aynı evdeki cihazlar", "Yerel sunucuya bağlanılamadı", "Yok Öyle", "Yukarıdan indirir", "Yumruk At", "Yüksek", "ZOMBİ OLDUN!", "ZOMBİLER KAZANDI", "Zombi Salgını", "Zombilerden kaç, süre bitene kadar dayan", "Zıpzıp", "adlı oyuncunun odası bulundu ama cihazlarınız birbirine bağlanamadı. Başka bir Wi-Fi ya da mobil internetle tekrar dene.", "adlı oyuncunun odasına geçtin", "adlı oyuncunun odasına giriliyor...", "atılarak", "canı kaldı", "duvar arkasından vurma", "duvardan geçme", "galibiyet · sürüm", "gönder", "hız / ışınlanma", "hızlı ateş", "ilk kan", "kazandın", "maç sonu", "mesaj yağmuru", "nişan almadan vurma", "oda sahibi", "odasına gir", "olmayan silahla ateş", "sn sonra daralıyor", "sn sonra doğacaksın", "sınırsız mermi", "uzaktan ateş", "uçma", "· Şarjör", "Çift Tabanca", "Çömelip zıplar", "Çırak", "Öldürme", "Öldürme efekti", "Öldürme efekti, atılma izi ve isim rengi. Odadaki herkes görür.", "Ölüm", "Önüne 300 canlı bir duvar diker.", "Önüne bir sarı sandık çağırır.", "ÜÇLÜ!", "İKİLİ!", "İNSANLAR KAZANDI", "İlk Yardım Kiti", "İnsanlar", "İnsanları bıçakla, onlar da zombi olsun", "İnternet bağlantısı yok", "İnternet odaları", "İnternet odası", "İsim rengi", "İsmin", "İzliyorsun", "değiştirmek için dokun/tıkla", "+2.500 SC kazan", "ATEŞ", "ATIL", "Ayarlar", "Baloncuk", "Bağlantı zayıf, bekleniyor…", "Bot sayısı", "Bot seviyesi", "Bu ayarlarla yeni maç", "BÖLGE DIŞINDASIN", "Büyük", "Bıçaklar", "DANS", "DOLDUR", "Danslar", "Devam et", "Duraklatıldı", "Efsanevi", "Ekipman", "FPS göster", "Grafik", "Görüş açısı", "Harita", "Hassasiyet", "Hemen oyna", "Kalkan", "Karabina", "Karakter", "Karakterler", "Kaydı yapıştır", "Kayıt", "Kimse", "Klasik", "Kod adın", "Kodu yaz", "Kolay", "Konfeti", "Kullan", "Küçük", "Mağaza", "Mesaj yaz, Enter ile gönder", "Nadir", "Nişan desteği", "NİŞAN", "Oda kodu", "Odaya katıl", "Orta", "Otomatik ateş", "Roketatar", "SANDIĞI AÇ", "SKOR", "Silahlar", "SİLAH", "Sıfırla", "Tabanca", "Ters dikey bakış", "Tuşlar", "Tuşları parmağınla sürükle", "Uygulama olarak ekle", "Vazgeç", "Yenile", "Yerini ve boyutunu ayarla", "ZIPLA", "Zombiler", "Stil", "Kalpler", "Elmas Tozu", "Lav Katana", "Gece Hançeri", "Elmas Kılıç", "Galaksi Bıçağı", "Reklam izle", "KAZANDIN!", "KAZANDI", "BERABERE", "isabet", "hasar", "en iyi seri", "kafadan", "Sıradaki:", "galibiyet", "sandık", "görev", "ekipman", "asist", "seviye", "reklam", "sıra", "kaldı", "düştü", "sürüm", "WASD hareket · Boşluk zıpla · Shift kay · Q atıl · B dans · Z el ifadesi · H görünüm · Sağ tık nişan · 1/2/3 silah · R doldur / bıçağı oynat · X önceki silah · F silahı incele · 4 ekipman · E sandık · Tab skor · Enter sohbet · K klip", "Oda kur", "Safari’de Paylaş simgesine bas (kareden çıkan ok).", "“Ana Ekrana Ekle”yi seç, sonra “Ekle”ye bas.", "Bundan sonra oyunu ana ekrandaki ikonundan aç.", "SC ve seviyen kendiliğinden taşınmaz: önce Ayarlar’dan kaydını kopyala, uygulamada yine Ayarlar’dan yapıştır.", "Tarayıcının menüsünü aç (⋮).", "“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.", "Güç Küresi", "Kalkan Küresi", "Can Küresi", "DURDURULAMAZ!", "KASIRGA!", "EFSANE!", "indirildi", "arkadan", "seri", "sonraki seviye", "Kod kabul edildi!", "Hasar", "Sıralama", "Dönem", "Dünya", "Arkadaşını davet et", "Davet et", "Davet linki", "Kopyala", "Paylaş", "Günlük ödül", "Harika!", "İndir", "Klip kaydı", "KLİP", "Klibi paylaş", "Klibi paylaş", "Google hesabı", "Google ile kaydet", "Akıcılık için klip kaydı kapatıldı", "Uzun, kızgın lav rengi", "Elmas gibi parlar", "Klasik savurma, uzay renkleri", "Alev gibi yanan isim", "Parlayan isim", "Uzay renklerinde akan isim", "Önden görünüm", "Arkadan görünüm", "Birinci şahıs", "Takip", "1. şahıs görünüm", "İzin ver", "Sohbet", "Biraz yavaş yaz", "Parti", "Parti", "Parti kur", "Partiye katıl", "Partiden ayrıl", "Parti kodu", "Parti kodu:", "Davet linkini paylaş", "Parti kur, linki arkadaşına gönder. Lobide yanında görünür; başkan hangi oyuna girerse herkes oraya gider. En fazla 4 kişi.", "Nasıl oynanır?", "İpuçları", "Modlar", "Eğitimi başlat", "Hoş geldin!", "Eğitime başla", "Tuşlara bak", "Geç, hemen oynayacağım", "Blokvarn'da ilk seferin mi? 2 dakikalık eğitimde bütün tuşları öğrenirsin, bitirince", "kazanırsın.", "2.000 SC", "Oyuncu no", "Gizlilik ve kurallar", "Buluttaki kayıt", "Kalıcı olarak sil", "İnternet yok, botlarla oynuyorsun", "Davet linki kopyalandı", "Bu odada nişan desteği ve otomatik ateş kapalı", "Bu odada nişan desteği kapalı", "Bu odada otomatik ateş kapalı", "değiştirmek için dokun", "değiştirmek için tıkla", "Reklam bitmeden kapatıldı", "Şu an reklam yok, biraz sonra dene", "Tuş düzeni", "Ödüllere bak", "Hile tespit edildi", "oyun hızlandırma", "şarjörsüz ateş", "otomatik nişan", "namlu hedefte değil", "Yönetim", "CurseForge · Mojang/Microsoft ile bağlantısı yoktur", "Oyuncu Yapımı", "Kendi haritanı yap, arkadaşlarınla oyna", "Kendi haritanı yap, kurallarını seç, botlarla ya da arkadaşlarınla oyna. Haritalar bu cihazda saklanır.", "Yeni harita", "Örnekle başla", "Geri al", "Yinele", "Kurallar", "Dene", "Yukarı", "Aşağı", "DÖNDÜR", "Harita adı", "Süre", "İzin verilen silahlar", "Yer çekimi", "Hava", "Zemin", "Keşfet", "En yeni", "En çok oynanan", "Başka oyuncuların yaptığı haritalar.", "Harita ya da oyuncu ara", "En beğenilen", "Hafif Makineli", "Avcı Tüfeği", "Altıpatlar", "Seri Pompalı", "Oyun güncellendi. Sayfayı yenileyip tekrar gir.", "Nesne", "Kenar duvarı", "Taban", "Elenme", "Blok Kaçışı örneği", "Haritaya dön", "Nesneler", "Yukarı taşı", "Aşağı taşı", "Oyuncular birbirine vurabilir", "Genişlik", "Uzunluk", "Daralt", "Genişlet", "Kısalt", "Uzat", "Taban boyutu", "Birleştir", "TAŞI", "1. nokta", "2. nokta", "Çoklu seç", "Yapıştır", "Kodu denetle", "Kendi haritanı yap, kurallarını seç, botlarla ya da arkadaşlarınla oyna. Haritalar bu cihazda saklanır, Google ile kaydettiysen hesabına da kaydedilir.", "↺ Baştan", "Tur sayısı", "Her turda hızlan", "Parkurda herkes Doğma yerinden başlar, Bitiş parçasına en kısa sürede ulaşan kazanır. Düşen son Kayıt noktasından devam eder, botlar oynamaz.", "Arkadaşının harita kodu", "Birlikte yap", "Birlikte", "Harita yapma", "Herkes silahsız başlar, bıçak da yok. Silah yalnız koddaki \"eline silah ver\" bloğuyla ya da haritaya koyduğun sandıktan gelir.", "Kazanma puanı", "Can ve savaş", "Başlangıç canı", "Can kendiliğinden dolar", "Yeniden doğma süresi", "Yalnız kafadan vuruş sayılır", "Öldürünce gelen can", "Mermi hiç bitmez", "Hareket", "Koşma hızı", "Zıplama gücü", "Havada tekrar zıplama", "Atılma", "Düşme hasarı", "Görünüm", "Kamera", "Karanlık", "İsimler ve küçük harita gizli", "ÖZEL"],
+    let D = {"ayrıldı": "left", "katıldı": "joined", "odadan atıldı": "was kicked from the room", "zombi oldu!": "turned into a zombie!", "· EL: sonraki": "· EL: next", "· Z kapatır": "· Z closes", "· Z: 2. sayfa": "· Z: page 2", "· oda sahibi sensin": "· you are the host", "+50 can": "+50 HP", "1 maç kazan": "Win 1 match", "10 sn boyunca 50 hasar emer.": "Absorbs 50 damage for 10 s.", "10 öldürme yap": "Get 10 kills", "1v1. İlk 5 öldürmeyi yapan kazanır.": "1v1. First to 5 kills wins.", "2 kez üçlü seri yap": "Get 2 triple kills", "2 maç bitir": "Finish 2 matches", "3 asist yap": "Get 3 assists", "4 ekipman kullan": "Use 4 gear items", "5 kişiyi kafadan indir": "Get 5 headshot kills", "5 sn boyunca hasarın 1,5 katı.": "1.5x damage for 5 s.", "5 sn boyunca saniyede 12 can. Hasar alsan da durmaz.": "12 HP per second for 5 s. Keeps going even when hit.", "50 kalkan": "50 shield", "8 sandık aç": "Open 8 chests", "8 sn boyunca 1,5 kat hasar": "1.5x damage for 8 s", "ELENDİN": "ELIMINATED", "Görevler": "Quests", "Odalar aranıyor...": "Searching for rooms...", "Şu an açık oda yok. Bir oda kur, arkadaşların kodla girsin.": "No open rooms right now. Create a room and let your friends join with the code.", "Botlarla tek başına oynuyorsun": "You are playing alone with bots", "öldürme": "kills", "Akıcılık için grafik düşürüldü": "Graphics lowered for smoothness", "Altın": "Gold", "Altın Hançer": "Golden Dagger", "Altın Yağmuru": "Gold Rain", "Arkadaşın seni davet etti": "Your friend invited you", "Ateş": "Fire", "Atılarak 3 öldürme yap": "Get 3 kills while dashing", "Atılma izi": "Dash trail", "Avcı": "Hunter", "Aynı Wi-Fi:": "Same Wi-Fi:", "Açık": "On", "Ağla Ağla": "Cry Cry", "Aşçı": "Chef", "BAŞLA!": "GO!", "BIÇAK, son silah!": "KNIFE, last weapon!", "Bağlandı, harita geliyor...": "Connected, loading map...", "Bağlantı hatası": "Connection error", "Bağlantı koptu": "Connection lost", "Bağlantı koptu, odaya geri dönülüyor...": "Connection lost, rejoining the room...", "Bağlantı kurulamadı": "Could not connect", "Bağlantı tekrar deneniyor...": "Retrying connection...", "Başla": "Start", "Başlangıç": "Starter", "Beğendim": "Like", "Beğenmedim": "Dislike", "Biri zombi başlar. Zombiler bıçakla avlar, ölen insan zombi olur. 2:30 dayanan insanlar kazanır!": "One player starts as a zombie. Zombies hunt with knives, and every human who dies turns. Humans who survive 2:30 win!", "Bomba Fırlatıcı": "Grenade Launcher", "Botlarla oyna": "Play with bots", "Bu bir oyun kaydı değil. Önce diğer yerde Ayarlar’dan “Kaydı kopyala”ya bas.": "This is not a game save. First press “Copy save” in Settings on the other device.", "Bu kod geçersiz.": "This code is invalid.", "Bu kodu kopyala:": "Copy this code:", "Bu kodu zaten kullandın.": "You already used this code.", "Bu maçta": "This match:", "Bu oda oyunun başka bir sürümünde. Herkes sayfayı yenilesin.": "This room is on another game version. Everyone should refresh the page.", "Bu odadan atıldın.": "You were kicked from this room.", "Burada yer yok": "No room here", "Buradaki kaydın yerine bu gelsin mi?": "Replace the save on this device with this one?", "Buz Kristali": "Ice Crystal", "BÖLGE DARALIYOR": "ZONE SHRINKING", "Bölge": "Zone", "Bıçak": "Knife", "Bıçakla 3 öldürme yap": "Get 3 knife kills", "Bıçaklandın! Bir silah geri düştün": "Knifed! You dropped back one weapon", "Bıçakların hasarı aynı, görünümü ve savurması farklı.": "All knives deal the same damage; only the look and swing differ.", "Cep Bariyeri": "Pocket Barrier", "Cep Kalkanı": "Pocket Shield", "Dalgalandır": "Wave", "Dalgalanır, burnuyla saplar. Guluk guluk!": "Wobbles and stabs with its nose. Glug glug!", "Dalgıç": "Diver", "Destek Sinyali": "Support Flare", "Değerli sandığı aç": "Open the valuable chest", "Değirmen": "Windmill", "Döner, saplar": "Spins, stabs", "Döner, yukarıdan indirir": "Spins, strikes from above", "Düello": "Duel", "Düşük": "Low", "Ekipman sandığını aç": "Open the gear chest", "El Baltası": "Hatchet", "El Salla": "Wave Hello", "El sallar": "Waves", "Elde döner, sağ-sol savurur": "Spins in hand, swings left-right", "Emin misin?": "Are you sure?", "Eşleşme sunucusu izin vermedi": "Matchmaking server refused", "Fırtına": "Storm", "Gece Kuşu": "Night Owl", "Gel Gel": "Come Here", "Geniş savurma": "Wide swing", "Gökkuşağı": "Rainbow", "Gölge": "Shadow", "Görev tamam:": "Quest complete:", "Güç": "Power", "Güç Kiti": "Power Kit", "Hasarın 1,5 kat, 100 kalkanın var. Dayan!": "1.5x damage and 100 shield. Hold on!", "Havai Fişek": "Fireworks", "Açık bir odaya gir, yoksa botlu oda kur": "Join an open room, or start one with bots", "Her öldürmede silahın değişir. 13 silahı bitiren kazanır, sonuncusu bıçak! Bıçaklanan bir silah geri düşer.": "Every kill changes your weapon. First through all 13 wins, the last is the knife! Getting knifed drops you back one.", "Herkes tek. 2:30 sürer, en çok öldüren kazanır.": "Every player for themselves. Lasts 2:30, most kills wins.", "Herkese açık": "Public", "Hile tespit edildi:": "Cheat detected:", "Işıldar, saplar": "Glows, stabs", "Kaktüs": "Cactus", "Kapalı": "Off", "Kara Kurt": "Black Wolf", "Kaydı kopyala": "Copy save", "Kayıt kopyalandı": "Save copied", "Kendi etrafında döner": "Spins around", "Kesik kesik hareket": "Robot moves", "Keskin Nişancı": "Sniper", "Klasik savurma": "Classic swing", "Kollar bacaklar açılır kapanır": "Jumping jacks", "Kollar fır fır döner": "Arms spin round and round", "Kopyaladığın kaydı buraya yapıştır:": "Paste the save you copied here:", "Kopyalandı": "Copied", "Kurbağa": "Frog", "Kuşan": "Equip", "Kuşandığın ekipman her doğuşta yanında olur.": "Your equipped gear comes with you every spawn.", "Kuşandığın silahla doğarsın. Diğerleri haritadaki sandıklardan çıkar.": "You spawn with your equipped weapon. Others drop from chests on the map.", "Kuşanıldı": "Equipped", "Küpler": "Cubes", "Küçücük": "Tiny", "Kılıç Balığı": "Swordfish", "Kış Kış": "Shoo Shoo", "Lazer Tüfeği": "Laser Rifle", "MAÇ BİTTİ": "MATCH OVER", "Mavi turuncuya karşı. 40 öldürme.": "Blue vs orange. 40 kills.", "Maç sürüyor, sıradaki maçta katılacaksın": "Match in progress, you will join the next one", "Maçta B tuşuna bas, hareket edince dans biter.": "Press B in a match; moving stops the dance.", "Maçta DANS tuşuna bas.": "Press the DANCE button in a match.", "Menüye dön": "Back to menu", "Neon Kılıç": "Neon Sword", "Neon Üs": "Neon Base", "Oda aranıyor...": "Looking for a room...", "Oda bağlantısı koptu, tek başına devam ediyorsun": "Room connection lost, you continue alone", "Oda başka cihaza geçmiş, geri bağlanılıyor...": "Room moved to another device, reconnecting...", "Oda bulunamadı. Kodu kontrol et, oda kapanmış da olabilir.": "Room not found. Check the code; the room may have closed.", "Oda bulunamadı": "Room not found", "Oda bulundu ama iki cihaz birbirine bağlanamadı. Başka bir Wi-Fi ya da mobil internetle tekrar dene.": "Room found, but the two devices could not connect. Try again on another Wi-Fi network or on mobile data.", "Oda devralınmış": "Room was taken over", "Oda dolu": "Room is full", "Oda kapandı": "Room closed", "Oda kodu 4 karakter olmalı": "Room code must be 4 characters", "Oda kuruluyor...": "Creating room...", "Oda sahibi seni odadan çıkardı.": "The host removed you from the room.", "Oda sahibi yanıt vermiyor, oda kapanmış olabilir.": "The host is not responding; the room may have closed.", "Oda sahibi yanıt vermiyor.": "The host is not responding.", "Oda sahibi çıktı, oda devrediliyor...": "The host left, handing over the room...", "Odadan atıldın": "You were kicked from the room", "Odama gel:": "Join my room:", "Odaya bağlanılıyor...": "Connecting to the room...", "Odaya geri dönülüyor...": "Rejoining the room...", "Odayı kur": "Create room", "Onu yakala!": "Catch them!", "Oynamak için ekrana tıkla": "Click the screen to play", "Paraları Say": "Count the Money", "Parlar, sağ-sol savurur": "Shines, swings left-right", "Parmak Şıklat": "Finger Snap", "Parmakta döner, sağ-sol savurur": "Spins on a finger, swings left-right", "Pençe": "Claw", "Pompalı Tüfek": "Shotgun", "RAKİP TAKIM KAZANDI": "ENEMY TEAM WINS", "Renk değiştiren isim": "Color-changing name", "SALGIN BAŞLADI!": "OUTBREAK STARTED!", "SC hesabına eklendi.": "added to your SC.", "SEN ZOMBİSİN!": "YOU ARE A ZOMBIE!", "SENİ İNDİREN": "KILLED BY", "SEVİYE": "LEVEL", "SON İNSAN SENSİN!": "YOU ARE THE LAST HUMAN!", "SON İNSAN:": "LAST HUMAN:", "Sadece kodla": "Code only", "Sandığı aç": "Open the chest", "Satır": "Cleaver", "Savaşçı": "Warrior", "Sekmeli Tüfek": "Burst Rifle", "Serbest Savaş": "Free for All", "Seviye": "Level", "Silah Yarışı": "Gun Game", "Son Kalan": "Last One Standing", "Sunucu kapandı": "Server closed", "Sunucu yanıt vermedi": "Server did not respond", "Sıradaki harita:": "Next map:", "TAKIMIN KAZANDI": "YOUR TEAM WINS", "Takım Savaşı": "Team Deathmatch", "Taramalı": "SMG", "Tatar Yayı": "Crossbow", "Tek can, bol sandık, daralan bölge.": "One life, lots of chests, shrinking zone.", "Tepeden indirir. Bonk!": "Strikes from above. Bonk!", "Topaç": "Spinning Top", "Tozunu Silk": "Dust Off", "Uykum Geldi": "Sleepy", "Uzun, sağ-sol savurur": "Long, swings left-right", "Vahşi": "Savage", "Vır Vır": "Yap Yap", "Yaygın": "Common", "Yerel sunucu: aynı evdeki cihazlar": "Local server: devices in the same house", "Yerel sunucuya bağlanılamadı": "Could not connect to the local server", "Yeşil": "Green", "Yok Öyle": "No Way", "Yukarıdan indirir": "Strikes from above", "Yumruk At": "Punch", "Yüksek": "High", "Yılan": "Snake", "ZOMBİ OLDUN!": "YOU BECAME A ZOMBIE!", "ZOMBİLER KAZANDI": "ZOMBIES WIN", "Zombi Salgını": "Zombie Outbreak", "Zombilerden kaç, süre bitene kadar dayan": "Run from zombies, survive until time runs out", "Zıpzıp": "Bouncy", "adlı oyuncunun odası bulundu ama cihazlarınız birbirine bağlanamadı. Başka bir Wi-Fi ya da mobil internetle tekrar dene.": "'s room was found, but your devices could not connect. Try again on another Wi-Fi network or on mobile data.", "adlı oyuncunun odasına geçtin": "— you moved to their room", "adlı oyuncunun odasına giriliyor...": "— joining their room...", "atılarak": "while dashing", "canı kaldı": "HP left", "duvar arkasından vurma": "shooting through walls", "duvardan geçme": "walking through walls", "galibiyet · sürüm": "wins · version", "gönder": "send", "hız / ışınlanma": "speed / teleport", "hızlı ateş": "rapid fire", "ilk kan": "first blood", "kazandın": "earned", "maç sonu": "match end", "mesaj yağmuru": "message spam", "nişan almadan vurma": "hitting without aiming", "oda sahibi": "host", "odasına gir": "join room", "olmayan silahla ateş": "firing a weapon you don't have", "sn sonra daralıyor": "s until it shrinks", "sn sonra doğacaksın": "s until you respawn", "sınırsız mermi": "infinite ammo", "uzaktan ateş": "shooting from too far", "uçma": "flying", "· Şarjör": "· Magazine", "Çakal": "Jackal", "Çarşı": "Bazaar", "Çift Tabanca": "Dual Pistols", "Çok": "Many", "Çömelip zıplar": "Squats and hops", "Çırak": "Apprentice", "Öldürme": "Kills", "Öldürme efekti": "Kill effect", "Öldürme efekti, atılma izi ve isim rengi. Odadaki herkes görür.": "Kill effect, dash trail and name color. Everyone in the room sees them.", "Ölüm": "Deaths", "Önüne 300 canlı bir duvar diker.": "Builds a wall with 300 HP in front of you.", "Önüne bir sarı sandık çağırır.": "Calls in a yellow chest in front of you.", "ÜÇLÜ!": "TRIPLE!", "İKİLİ!": "DOUBLE!", "İNSANLAR KAZANDI": "HUMANS WIN", "İlk Yardım Kiti": "First Aid Kit", "İnsanlar": "Humans", "İnsanları bıçakla, onlar da zombi olsun": "Knife the humans so they turn too", "İnternet bağlantısı yok": "No internet connection", "İnternet odaları": "Online rooms", "İnternet odası": "Online room", "İsim rengi": "Name color", "İsmin": "Your name", "İzliyorsun": "Spectating", "değiştirmek için dokun/tıkla": "tap/click to switch", "Şimşek": "Lightning", "+2.500 SC kazan": "Earn +2,500 SC", "ATEŞ": "FIRE", "ATIL": "DASH", "Ayarlar": "Settings", "Az": "Few", "Baloncuk": "Bubbles", "Bağlantı zayıf, bekleniyor…": "Weak connection, waiting…", "Beyaz": "White", "Bot sayısı": "Bots", "Bot seviyesi": "Bot skill", "Bu ayarlarla yeni maç": "New match with these settings", "Buz": "Ice", "BÖLGE DIŞINDASIN": "YOU ARE OUTSIDE THE ZONE", "Büyük": "Large", "Bıçaklar": "Knives", "Can": "HP", "DANS": "DANCE", "DOLDUR": "RELOAD", "Danslar": "Dances", "Devam et": "Resume", "Dur": "Stop", "Duraklatıldı": "Paused", "Efsanevi": "Legendary", "Ekipman": "Gear", "Ezik": "Dented", "FPS göster": "Show FPS", "Geri": "Back", "Grafik": "Graphics", "Görüş açısı": "Field of view", "Harita": "Map", "Hassasiyet": "Sensitivity", "Hemen oyna": "Play now", "KAY": "SLIDE", "KOD": "CODE", "Kale": "Castle", "Kalkan": "Shield", "Karabina": "Carbine", "Karakter": "Character", "Karakterler": "Characters", "Kardan": "Snowy", "Kaydı yapıştır": "Paste save", "Kayıt": "Save", "Kelebek": "Butterfly", "Kimse": "Nobody", "Klasik": "Classic", "Kod": "Code", "Kod adın": "Your code name", "Kodla gir": "Join with code", "Kodu yaz": "Enter code", "Kolay": "Easy", "Konfeti": "Confetti", "Kullan": "Use", "Küçük": "Small", "Liman": "Harbor", "Mavi": "Blue", "Mağaza": "Shop", "Mesaj yaz, Enter ile gönder": "Type a message, Enter to send", "Nadir": "Rare", "Nişan desteği": "Aim assist", "NİŞAN": "AIM", "Oda": "Room", "Oda kodu": "Room code", "Odaya katıl": "Join room", "Orta": "Medium", "Otomatik ateş": "Auto fire", "Pala": "Scimitar", "Pembe": "Pink", "Reis": "Chief", "Roketatar": "Rocket Launcher", "SANDIĞI AÇ": "OPEN CHEST", "SKOR": "SCORE", "Samuray": "Samurai", "Selam": "Salute", "Ses": "Volume", "Silahlar": "Weapons", "SİLAH": "WEAPON", "Sıfırla": "Reset", "Tabanca": "Pistol", "Tamam": "OK", "Tava": "Pan", "Teneke": "Tin", "Ters dikey bakış": "Invert vertical look", "Turkuaz": "Turquoise", "Turuncu": "Orange", "Tuşlar": "Buttons", "Tuşları parmağınla sürükle": "Drag the buttons with your finger", "Uygulama olarak ekle": "Add as app", "Vadi": "Valley", "Vazgeç": "Cancel", "Yenile": "Refresh", "Yerini ve boyutunu ayarla": "Adjust position and size", "Yok": "None", "ZIPLA": "JUMP", "Zafer": "Victory", "Zehir": "Poison", "Zombiler": "Zombies", "Zor": "Hard", "Stil": "Style", "Mod": "Mode", "Kırmızı": "Red", "Mor": "Purple", "Elmas": "Diamond", "Galaksi": "Galaxy", "Kalpler": "Hearts", "Lav": "Lava", "Elmas Tozu": "Diamond Dust", "Lav Katana": "Lava Katana", "Gece Hançeri": "Night Dagger", "Elmas Kılıç": "Diamond Sword", "Galaksi Bıçağı": "Galaxy Knife", "Reklam izle": "Watch an ad", "KAZANDIN!": "YOU WIN!", "KAZANDI": "WINS", "BERABERE": "DRAW", "isabet": "accuracy", "hasar": "damage", "en iyi seri": "best streak", "kafadan": "headshots", "Sıradaki:": "Next:", "galibiyet": "win", "sandık": "chest", "görev": "quest", "ekipman": "gear", "asist": "assist", "seviye": "level", "reklam": "ad", "sıra": "place", "kaldı": "left", "düştü": "fell", "GÖR": "VIEW", "sürüm": "version", "WASD hareket · Boşluk zıpla · Shift kay · Q atıl · B dans · Z el ifadesi · H görünüm · Sağ tık nişan · 1/2/3 silah · R doldur / bıçağı oynat · X önceki silah · F silahı incele · 4 ekipman · E sandık · Tab skor · Enter sohbet · K klip": "WASD move · Space jump · Shift slide · Q dash · B dance · Z emote · H view · Right click aim · 1/2/3 weapons · R reload / play with knife · X previous weapon · F inspect weapon · 4 gear · E chest · Tab score · Enter chat · K save clip", "Oda kur": "Create room", "Safari’de Paylaş simgesine bas (kareden çıkan ok).": "In Safari tap the Share icon (arrow out of a square).", "“Ana Ekrana Ekle”yi seç, sonra “Ekle”ye bas.": "Choose “Add to Home Screen”, then tap “Add”.", "Bundan sonra oyunu ana ekrandaki ikonundan aç.": "From now on open the game from its home screen icon.", "SC ve seviyen kendiliğinden taşınmaz: önce Ayarlar’dan kaydını kopyala, uygulamada yine Ayarlar’dan yapıştır.": "Your SC and level don't move over by themselves: copy your save in Settings first, then paste it in Settings inside the app.", "Tarayıcının menüsünü aç (⋮).": "Open the browser menu (⋮).", "“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.": "Choose “Add to Home screen” or “Install app”.", "Güç Küresi": "Power Orb", "Kalkan Küresi": "Shield Orb", "Can Küresi": "Health Orb", "DURDURULAMAZ!": "UNSTOPPABLE!", "KASIRGA!": "HURRICANE!", "EFSANE!": "LEGENDARY!", "indirildi": "eliminated", "arkadan": "backstab", "seri": "streak", "sonraki seviye": "next level", "Kod kabul edildi!": "Code accepted!", "Hasar": "Damage", "Sıralama": "Leaderboard", "Dönem": "Season", "Dünya": "World", "Arkadaşını davet et": "Invite a friend", "Davet et": "Invite", "Davet linki": "Invite link", "Kopyala": "Copy", "Paylaş": "Share", "Günlük ödül": "Daily reward", "Harika!": "Awesome!", "İndir": "Download", "Klip kaydı": "Clip recording", "KLİP": "CLIP", "Klibi paylaş": "Share clip", "Klibi paylaş": "Share clip", "Google hesabı": "Google account", "Google ile kaydet": "Save with Google", "Akıcılık için klip kaydı kapatıldı": "Clip recording turned off for smoothness", "Uzun, kızgın lav rengi": "Long, glowing lava color", "Elmas gibi parlar": "Shines like a diamond", "Klasik savurma, uzay renkleri": "Classic swing, space colors", "Alev gibi yanan isim": "Name that burns like fire", "Parlayan isim": "Glowing name", "Uzay renklerinde akan isim": "Name flowing in space colors", "Önden görünüm": "Front view", "Arkadan görünüm": "Behind view", "Birinci şahıs": "First person", "Takip": "Follow", "1. şahıs görünüm": "First-person view", "İzin ver": "Allow", "Sohbet": "Chat", "Biraz yavaş yaz": "Slow down a little", "Parti": "Party", "Parti": "Party", "Parti kur": "Create party", "Partiye katıl": "Join party", "Partiden ayrıl": "Leave party", "Parti kodu": "Party code", "Parti kodu:": "Party code:", "Davet linkini paylaş": "Share invite link", "Parti kur, linki arkadaşına gönder. Lobide yanında görünür; başkan hangi oyuna girerse herkes oraya gider. En fazla 4 kişi.": "Create a party and send the link to a friend. They stand next to you in the lobby, and everyone follows the leader into any game. 4 players max.", "Nasıl oynanır?": "How to play", "İpuçları": "Tips", "Modlar": "Modes", "Eğitimi başlat": "Start tutorial", "Hoş geldin!": "Welcome!", "Eğitime başla": "Start tutorial", "Tuşlara bak": "See the controls", "Geç, hemen oynayacağım": "Skip, let me play", "Blokvarn'da ilk seferin mi? 2 dakikalık eğitimde bütün tuşları öğrenirsin, bitirince": "First time in Blokvarn? Learn all the controls in a 2-minute tutorial and get", "kazanırsın.": "when you finish.", "EL": "HAND", "2.000 SC": "2,000 SC", "Oyuncu no": "Player ID", "Gizlilik ve kurallar": "Privacy and rules", "Buluttaki kayıt": "Cloud save", "Kalıcı olarak sil": "Delete permanently", "İnternet yok, botlarla oynuyorsun": "No internet, you're playing with bots", "Davet linki kopyalandı": "Invite link copied", "Bu odada nişan desteği ve otomatik ateş kapalı": "Aim assist and auto fire are off in this room", "Bu odada nişan desteği kapalı": "Aim assist is off in this room", "Bu odada otomatik ateş kapalı": "Auto fire is off in this room", "değiştirmek için dokun": "tap to change", "değiştirmek için tıkla": "click to change", "Reklam bitmeden kapatıldı": "The ad was closed before it ended", "Şu an reklam yok, biraz sonra dene": "No ads right now, try again later", "Tuş düzeni": "Button layout", "Ödüllere bak": "View rewards", "Hile tespit edildi": "Cheating detected", "oyun hızlandırma": "speed hack", "şarjörsüz ateş": "firing without reloading", "otomatik nişan": "aimbot", "namlu hedefte değil": "not aiming at the target", "Yönetim": "Admin", "CurseForge · Mojang/Microsoft ile bağlantısı yoktur": "CurseForge · Not affiliated with Mojang or Microsoft", "Oyuncu Yapımı": "Player Made", "Kendi haritanı yap, arkadaşlarınla oyna": "Build your own map, play with friends", "Kendi haritanı yap, kurallarını seç, botlarla ya da arkadaşlarınla oyna. Haritalar bu cihazda saklanır.": "Build your own map, choose the rules, and play with bots or friends. Maps are saved on this device.", "Yeni harita": "New map", "Örnekle başla": "Start from sample", "Çık": "Exit", "Geri al": "Undo", "Yinele": "Redo", "Kurallar": "Rules", "Dene": "Test", "Yukarı": "Up", "Aşağı": "Down", "DÖNDÜR": "ROTATE", "SİL": "DELETE", "KOY": "PLACE", "Harita adı": "Map name", "Süre": "Time", "İzin verilen silahlar": "Allowed weapons", "Yer çekimi": "Gravity", "Hava": "Sky", "Zemin": "Ground", "Keşfet": "Explore", "En yeni": "Newest", "En çok oynanan": "Most played", "Başka oyuncuların yaptığı haritalar.": "Maps made by other players.", "Harita ya da oyuncu ara": "Search maps or players", "En beğenilen": "Most liked", "SEÇ": "PICK", "Hafif Makineli": "Micro SMG", "Avcı Tüfeği": "Marksman Rifle", "Altıpatlar": "Revolver", "Seri Pompalı": "Auto Shotgun", "Oyun güncellendi. Sayfayı yenileyip tekrar gir.": "The game was updated. Refresh the page and join again.", "Nesne": "Object", "Kenar duvarı": "Edge walls", "Taban": "Base floor", "Elenme": "Elimination", "Blok Kaçışı örneği": "Block Dash sample", "Haritaya dön": "Back to map", "Nesneler": "Objects", "Yukarı taşı": "Move up", "Aşağı taşı": "Move down", "Oyuncular birbirine vurabilir": "Players can hurt each other", "Genişlik": "Width", "Uzunluk": "Length", "Daralt": "Narrower", "Genişlet": "Wider", "Kısalt": "Shorter", "Uzat": "Longer", "Taban boyutu": "Base floor size", "Birleştir": "Merge", "TAŞI": "MOVE", "1. nokta": "Point 1", "2. nokta": "Point 2", "Çoklu seç": "Multi select", "Yapıştır": "Paste", "Kodu denetle": "Check code", "Kendi haritanı yap, kurallarını seç, botlarla ya da arkadaşlarınla oyna. Haritalar bu cihazda saklanır, Google ile kaydettiysen hesabına da kaydedilir.": "Build your own map, choose the rules, and play with bots or friends. Maps are saved on this device, and to your Google account if you linked it.", "↺ Baştan": "↺ Restart", "Tur sayısı": "Rounds", "Her turda hızlan": "Speed up each round", "Parkurda herkes Doğma yerinden başlar, Bitiş parçasına en kısa sürede ulaşan kazanır. Düşen son Kayıt noktasından devam eder, botlar oynamaz.": "In parkour everyone starts at the Spawn, and the fastest to reach the Finish wins. If you fall you continue from your last Checkpoint. Bots do not play.", "Geç": "Skip", "Arkadaşının harita kodu": "Friend's map code", "Birlikte yap": "Build together", "Birlikte": "Together", "Harita yapma": "Map maker", "Herkes silahsız başlar, bıçak da yok. Silah yalnız koddaki \"eline silah ver\" bloğuyla ya da haritaya koyduğun sandıktan gelir.": "Everyone starts unarmed, with no knife. Weapons only come from the \"give\" block in your code or from chests you place.", "Kazanma puanı": "Score to win", "Can ve savaş": "Health and combat", "Başlangıç canı": "Starting health", "Can kendiliğinden dolar": "Health refills by itself", "Yeniden doğma süresi": "Respawn time", "Yalnız kafadan vuruş sayılır": "Headshots only", "Öldürünce gelen can": "Health per kill", "Mermi hiç bitmez": "Endless ammo", "Hareket": "Movement", "Koşma hızı": "Run speed", "Zıplama gücü": "Jump power", "Havada tekrar zıplama": "Jump again in the air", "Atılma": "Dash", "Düşme hasarı": "Fall damage", "Görünüm": "Look", "Kamera": "Camera", "Sis": "Fog", "Karanlık": "Darkness", "İsimler ve küçük harita gizli": "Hide names and minimap", "ÖZEL": "SPECIAL", "Hazır oyunlar": "Ready-made games", "Hemen oyna ya da kopyalayıp kendi oyununa çevir. Kopyada kuralları, parçaları ve kodları değiştirebilirsin.": "Play right away, or copy one and turn it into your own game. You can change the rules, pieces and code in the copy."},
+      PH = ["ayrıldı", "katıldı", "odadan atıldı", "zombi oldu!", "· EL: sonraki", "· Z kapatır", "· Z: 2. sayfa", "· oda sahibi sensin", "+50 can", "1 maç kazan", "10 sn boyunca 50 hasar emer.", "10 öldürme yap", "1v1. İlk 5 öldürmeyi yapan kazanır.", "2 kez üçlü seri yap", "2 maç bitir", "3 asist yap", "4 ekipman kullan", "5 kişiyi kafadan indir", "5 sn boyunca hasarın 1,5 katı.", "5 sn boyunca saniyede 12 can. Hasar alsan da durmaz.", "50 kalkan", "8 sandık aç", "8 sn boyunca 1,5 kat hasar", "ELENDİN", "Görevler", "Odalar aranıyor...", "Şu an açık oda yok. Bir oda kur, arkadaşların kodla girsin.", "Botlarla tek başına oynuyorsun", "öldürme", "Akıcılık için grafik düşürüldü", "Altın Hançer", "Altın Yağmuru", "Arkadaşın seni davet etti", "Atılarak 3 öldürme yap", "Atılma izi", "Aynı Wi-Fi:", "Açık", "Ağla Ağla", "BAŞLA!", "BIÇAK, son silah!", "Bağlandı, harita geliyor...", "Bağlantı hatası", "Bağlantı koptu", "Bağlantı koptu, odaya geri dönülüyor...", "Bağlantı kurulamadı", "Bağlantı tekrar deneniyor...", "Başlangıç", "Beğendim", "Beğenmedim", "Biri zombi başlar. Zombiler bıçakla avlar, ölen insan zombi olur. 2:30 dayanan insanlar kazanır!", "Bomba Fırlatıcı", "Botlarla oyna", "Bu bir oyun kaydı değil. Önce diğer yerde Ayarlar’dan “Kaydı kopyala”ya bas.", "Bu kod geçersiz.", "Bu kodu kopyala:", "Bu kodu zaten kullandın.", "Bu maçta", "Bu oda oyunun başka bir sürümünde. Herkes sayfayı yenilesin.", "Bu odadan atıldın.", "Burada yer yok", "Buradaki kaydın yerine bu gelsin mi?", "Buz Kristali", "BÖLGE DARALIYOR", "Bölge", "Bıçak", "Bıçakla 3 öldürme yap", "Bıçaklandın! Bir silah geri düştün", "Bıçakların hasarı aynı, görünümü ve savurması farklı.", "Cep Bariyeri", "Cep Kalkanı", "Dalgalandır", "Dalgalanır, burnuyla saplar. Guluk guluk!", "Destek Sinyali", "Değerli sandığı aç", "Döner, saplar", "Döner, yukarıdan indirir", "Düello", "Düşük", "Ekipman sandığını aç", "El Baltası", "El Salla", "El sallar", "Elde döner, sağ-sol savurur", "Emin misin?", "Eşleşme sunucusu izin vermedi", "Gel Gel", "Geniş savurma", "Gökkuşağı", "Görev tamam:", "Güç Kiti", "Hasarın 1,5 kat, 100 kalkanın var. Dayan!", "Havai Fişek", "Açık bir odaya gir, yoksa botlu oda kur", "Her öldürmede silahın değişir. 13 silahı bitiren kazanır, sonuncusu bıçak! Bıçaklanan bir silah geri düşer.", "Herkes tek. 2:30 sürer, en çok öldüren kazanır.", "Herkese açık", "Hile tespit edildi:", "Işıldar, saplar", "Kapalı", "Kaydı kopyala", "Kayıt kopyalandı", "Kendi etrafında döner", "Kesik kesik hareket", "Keskin Nişancı", "Klasik savurma", "Kollar bacaklar açılır kapanır", "Kollar fır fır döner", "Kopyaladığın kaydı buraya yapıştır:", "Kopyalandı", "Kuşan", "Kuşandığın ekipman her doğuşta yanında olur.", "Kuşandığın silahla doğarsın. Diğerleri haritadaki sandıklardan çıkar.", "Kuşanıldı", "Küpler", "Küçücük", "Kılıç Balığı", "Kış Kış", "Lazer Tüfeği", "MAÇ BİTTİ", "Mavi turuncuya karşı. 40 öldürme.", "Maç sürüyor, sıradaki maçta katılacaksın", "Maçta B tuşuna bas, hareket edince dans biter.", "Maçta DANS tuşuna bas.", "Menüye dön", "Neon Kılıç", "Neon Üs", "Oda aranıyor...", "Oda bağlantısı koptu, tek başına devam ediyorsun", "Oda başka cihaza geçmiş, geri bağlanılıyor...", "Oda bulunamadı. Kodu kontrol et, oda kapanmış da olabilir.", "Oda bulunamadı", "Oda bulundu ama iki cihaz birbirine bağlanamadı. Başka bir Wi-Fi ya da mobil internetle tekrar dene.", "Oda devralınmış", "Oda dolu", "Oda kapandı", "Oda kodu 4 karakter olmalı", "Oda kuruluyor...", "Oda sahibi seni odadan çıkardı.", "Oda sahibi yanıt vermiyor, oda kapanmış olabilir.", "Oda sahibi yanıt vermiyor.", "Oda sahibi çıktı, oda devrediliyor...", "Odadan atıldın", "Odama gel:", "Odaya bağlanılıyor...", "Odaya geri dönülüyor...", "Odayı kur", "Onu yakala!", "Oynamak için ekrana tıkla", "Paraları Say", "Parlar, sağ-sol savurur", "Parmak Şıklat", "Parmakta döner, sağ-sol savurur", "Pençe", "Pompalı Tüfek", "RAKİP TAKIM KAZANDI", "Renk değiştiren isim", "SALGIN BAŞLADI!", "SC hesabına eklendi.", "SEN ZOMBİSİN!", "SENİ İNDİREN", "SEVİYE", "SON İNSAN SENSİN!", "SON İNSAN:", "Sadece kodla", "Sandığı aç", "Satır", "Savaşçı", "Sekmeli Tüfek", "Serbest Savaş", "Seviye", "Silah Yarışı", "Son Kalan", "Sunucu kapandı", "Sunucu yanıt vermedi", "Sıradaki harita:", "TAKIMIN KAZANDI", "Takım Savaşı", "Taramalı", "Tatar Yayı", "Tek can, bol sandık, daralan bölge.", "Tepeden indirir. Bonk!", "Tozunu Silk", "Uykum Geldi", "Uzun, sağ-sol savurur", "Vır Vır", "Yaygın", "Yerel sunucu: aynı evdeki cihazlar", "Yerel sunucuya bağlanılamadı", "Yok Öyle", "Yukarıdan indirir", "Yumruk At", "Yüksek", "ZOMBİ OLDUN!", "ZOMBİLER KAZANDI", "Zombi Salgını", "Zombilerden kaç, süre bitene kadar dayan", "Zıpzıp", "adlı oyuncunun odası bulundu ama cihazlarınız birbirine bağlanamadı. Başka bir Wi-Fi ya da mobil internetle tekrar dene.", "adlı oyuncunun odasına geçtin", "adlı oyuncunun odasına giriliyor...", "atılarak", "canı kaldı", "duvar arkasından vurma", "duvardan geçme", "galibiyet · sürüm", "gönder", "hız / ışınlanma", "hızlı ateş", "ilk kan", "kazandın", "maç sonu", "mesaj yağmuru", "nişan almadan vurma", "oda sahibi", "odasına gir", "olmayan silahla ateş", "sn sonra daralıyor", "sn sonra doğacaksın", "sınırsız mermi", "uzaktan ateş", "uçma", "· Şarjör", "Çift Tabanca", "Çömelip zıplar", "Çırak", "Öldürme", "Öldürme efekti", "Öldürme efekti, atılma izi ve isim rengi. Odadaki herkes görür.", "Ölüm", "Önüne 300 canlı bir duvar diker.", "Önüne bir sarı sandık çağırır.", "ÜÇLÜ!", "İKİLİ!", "İNSANLAR KAZANDI", "İlk Yardım Kiti", "İnsanlar", "İnsanları bıçakla, onlar da zombi olsun", "İnternet bağlantısı yok", "İnternet odaları", "İnternet odası", "İsim rengi", "İsmin", "İzliyorsun", "değiştirmek için dokun/tıkla", "+2.500 SC kazan", "ATEŞ", "ATIL", "Ayarlar", "Baloncuk", "Bağlantı zayıf, bekleniyor…", "Bot sayısı", "Bot seviyesi", "Bu ayarlarla yeni maç", "BÖLGE DIŞINDASIN", "Büyük", "Bıçaklar", "DANS", "DOLDUR", "Danslar", "Devam et", "Duraklatıldı", "Efsanevi", "Ekipman", "FPS göster", "Grafik", "Görüş açısı", "Harita", "Hassasiyet", "Hemen oyna", "Kalkan", "Karabina", "Karakter", "Karakterler", "Kaydı yapıştır", "Kayıt", "Kimse", "Klasik", "Kod adın", "Kodu yaz", "Kolay", "Konfeti", "Kullan", "Küçük", "Mağaza", "Mesaj yaz, Enter ile gönder", "Nadir", "Nişan desteği", "NİŞAN", "Oda kodu", "Odaya katıl", "Orta", "Otomatik ateş", "Roketatar", "SANDIĞI AÇ", "SKOR", "Silahlar", "SİLAH", "Sıfırla", "Tabanca", "Ters dikey bakış", "Tuşlar", "Tuşları parmağınla sürükle", "Uygulama olarak ekle", "Vazgeç", "Yenile", "Yerini ve boyutunu ayarla", "ZIPLA", "Zombiler", "Stil", "Kalpler", "Elmas Tozu", "Lav Katana", "Gece Hançeri", "Elmas Kılıç", "Galaksi Bıçağı", "Reklam izle", "KAZANDIN!", "KAZANDI", "BERABERE", "isabet", "hasar", "en iyi seri", "kafadan", "Sıradaki:", "galibiyet", "sandık", "görev", "ekipman", "asist", "seviye", "reklam", "sıra", "kaldı", "düştü", "sürüm", "WASD hareket · Boşluk zıpla · Shift kay · Q atıl · B dans · Z el ifadesi · H görünüm · Sağ tık nişan · 1/2/3 silah · R doldur / bıçağı oynat · X önceki silah · F silahı incele · 4 ekipman · E sandık · Tab skor · Enter sohbet · K klip", "Oda kur", "Safari’de Paylaş simgesine bas (kareden çıkan ok).", "“Ana Ekrana Ekle”yi seç, sonra “Ekle”ye bas.", "Bundan sonra oyunu ana ekrandaki ikonundan aç.", "SC ve seviyen kendiliğinden taşınmaz: önce Ayarlar’dan kaydını kopyala, uygulamada yine Ayarlar’dan yapıştır.", "Tarayıcının menüsünü aç (⋮).", "“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.", "Güç Küresi", "Kalkan Küresi", "Can Küresi", "DURDURULAMAZ!", "KASIRGA!", "EFSANE!", "indirildi", "arkadan", "seri", "sonraki seviye", "Kod kabul edildi!", "Hasar", "Sıralama", "Dönem", "Dünya", "Arkadaşını davet et", "Davet et", "Davet linki", "Kopyala", "Paylaş", "Günlük ödül", "Harika!", "İndir", "Klip kaydı", "KLİP", "Klibi paylaş", "Klibi paylaş", "Google hesabı", "Google ile kaydet", "Akıcılık için klip kaydı kapatıldı", "Uzun, kızgın lav rengi", "Elmas gibi parlar", "Klasik savurma, uzay renkleri", "Alev gibi yanan isim", "Parlayan isim", "Uzay renklerinde akan isim", "Önden görünüm", "Arkadan görünüm", "Birinci şahıs", "Takip", "1. şahıs görünüm", "İzin ver", "Sohbet", "Biraz yavaş yaz", "Parti", "Parti", "Parti kur", "Partiye katıl", "Partiden ayrıl", "Parti kodu", "Parti kodu:", "Davet linkini paylaş", "Parti kur, linki arkadaşına gönder. Lobide yanında görünür; başkan hangi oyuna girerse herkes oraya gider. En fazla 4 kişi.", "Nasıl oynanır?", "İpuçları", "Modlar", "Eğitimi başlat", "Hoş geldin!", "Eğitime başla", "Tuşlara bak", "Geç, hemen oynayacağım", "Blokvarn'da ilk seferin mi? 2 dakikalık eğitimde bütün tuşları öğrenirsin, bitirince", "kazanırsın.", "2.000 SC", "Oyuncu no", "Gizlilik ve kurallar", "Buluttaki kayıt", "Kalıcı olarak sil", "İnternet yok, botlarla oynuyorsun", "Davet linki kopyalandı", "Bu odada nişan desteği ve otomatik ateş kapalı", "Bu odada nişan desteği kapalı", "Bu odada otomatik ateş kapalı", "değiştirmek için dokun", "değiştirmek için tıkla", "Reklam bitmeden kapatıldı", "Şu an reklam yok, biraz sonra dene", "Tuş düzeni", "Ödüllere bak", "Hile tespit edildi", "oyun hızlandırma", "şarjörsüz ateş", "otomatik nişan", "namlu hedefte değil", "Yönetim", "CurseForge · Mojang/Microsoft ile bağlantısı yoktur", "Oyuncu Yapımı", "Kendi haritanı yap, arkadaşlarınla oyna", "Kendi haritanı yap, kurallarını seç, botlarla ya da arkadaşlarınla oyna. Haritalar bu cihazda saklanır.", "Yeni harita", "Örnekle başla", "Geri al", "Yinele", "Kurallar", "Dene", "Yukarı", "Aşağı", "DÖNDÜR", "Harita adı", "Süre", "İzin verilen silahlar", "Yer çekimi", "Hava", "Zemin", "Keşfet", "En yeni", "En çok oynanan", "Başka oyuncuların yaptığı haritalar.", "Harita ya da oyuncu ara", "En beğenilen", "Hafif Makineli", "Avcı Tüfeği", "Altıpatlar", "Seri Pompalı", "Oyun güncellendi. Sayfayı yenileyip tekrar gir.", "Nesne", "Kenar duvarı", "Taban", "Elenme", "Blok Kaçışı örneği", "Haritaya dön", "Nesneler", "Yukarı taşı", "Aşağı taşı", "Oyuncular birbirine vurabilir", "Genişlik", "Uzunluk", "Daralt", "Genişlet", "Kısalt", "Uzat", "Taban boyutu", "Birleştir", "TAŞI", "1. nokta", "2. nokta", "Çoklu seç", "Yapıştır", "Kodu denetle", "Kendi haritanı yap, kurallarını seç, botlarla ya da arkadaşlarınla oyna. Haritalar bu cihazda saklanır, Google ile kaydettiysen hesabına da kaydedilir.", "↺ Baştan", "Tur sayısı", "Her turda hızlan", "Parkurda herkes Doğma yerinden başlar, Bitiş parçasına en kısa sürede ulaşan kazanır. Düşen son Kayıt noktasından devam eder, botlar oynamaz.", "Arkadaşının harita kodu", "Birlikte yap", "Birlikte", "Harita yapma", "Herkes silahsız başlar, bıçak da yok. Silah yalnız koddaki \"eline silah ver\" bloğuyla ya da haritaya koyduğun sandıktan gelir.", "Kazanma puanı", "Can ve savaş", "Başlangıç canı", "Can kendiliğinden dolar", "Yeniden doğma süresi", "Yalnız kafadan vuruş sayılır", "Öldürünce gelen can", "Mermi hiç bitmez", "Hareket", "Koşma hızı", "Zıplama gücü", "Havada tekrar zıplama", "Atılma", "Düşme hasarı", "Görünüm", "Kamera", "Karanlık", "İsimler ve küçük harita gizli", "ÖZEL", "Hazır oyunlar", "Hemen oyna ya da kopyalayıp kendi oyununa çevir. Kopyada kuralları, parçaları ve kodları değiştirebilirsin."],
       P = PH.map((i) => [i, D[i], new RegExp("(^|[^\\p{L}])" + i.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}])", "gu")]).sort((i, t) => t[0].length - i[0].length),
       C = new Map(),
       T = (i) => {
