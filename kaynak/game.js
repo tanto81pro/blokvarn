@@ -31427,7 +31427,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${10}.0`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${10}.1`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -35888,8 +35888,11 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       5: { n: ["Uzun duvar", "Long wall"], s: [8, 3, 0.5], b: [[0, 0, 0, 8, 3, 0.5]] },
       6: { n: ["Kapılı duvar", "Doorway"], s: [4, 3, 0.5], b: [[0, 0, 0, 1, 3, 0.5], [3, 0, 0, 1, 3, 0.5], [1, 2.5, 0, 2, 0.5, 0.5]] },
       7: { n: ["Pencereli duvar", "Window wall"], s: [4, 3, 0.5], b: [[0, 0, 0, 4, 1, 0.5], [0, 2.5, 0, 4, 0.5, 0.5], [0, 1, 0, 1, 1.5, 0.5], [3, 1, 0, 1, 1.5, 0.5]] },
-      8: { n: ["Zemin", "Floor"], s: [4, 0.5, 4], b: [[0, 0, 0, 4, 0.5, 4]] },
-      9: { n: ["Büyük zemin", "Big floor"], s: [8, 0.5, 8], b: [[0, 0, 0, 8, 0.5, 8]] },
+      8: { n: ["İnce zemin", "Thin floor"], s: [4, 0.5, 4], b: [[0, 0, 0, 4, 0.5, 4]] },
+      9: { n: ["Büyük ince zemin", "Big thin floor"], s: [8, 0.5, 8], b: [[0, 0, 0, 8, 0.5, 8]] },
+      20: { n: ["Kalın zemin", "Thick floor"], s: [4, 1, 4], b: [[0, 0, 0, 4, 1, 4]] },
+      21: { n: ["Büyük kalın zemin", "Big thick floor"], s: [8, 1, 8], b: [[0, 0, 0, 8, 1, 8]] },
+      22: { n: ["Çok kalın zemin", "Extra thick floor"], s: [4, 2, 4], b: [[0, 0, 0, 4, 2, 4]] },
       10: { n: ["Merdiven", "Stairs"], s: [2, 3, 3], b: uyStair(2, 6) },
       11: { n: ["Sütun", "Pillar"], s: [1, 4, 1], b: [[0, 0, 0, 1, 4, 1]] },
       12: { n: ["Köprü", "Bridge"], s: [2.5, 1.5, 8], b: [[0, 0, 0, 2.5, 0.5, 8], [0, 0.5, 0, 0.5, 1, 8], [2, 0.5, 0, 0.5, 1, 8]] },
@@ -35925,7 +35928,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       64: { n: ["Düğme", "Button"], s: [1, 0.25, 1], b: [], c: "#ff3b3b" },
       65: { n: ["Bölge", "Zone"], s: [4, 3, 4], b: [], c: "#3bd5ff" },
     },
-    uyO = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 13, 14, 15, 16, 17, 19, 60, 61, 62, 63, 64, 65],
+    uyO = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 20, 21, 22, 10, 11, 12, 18, 13, 14, 15, 16, 17, 19, 60, 61, 62, 63, 64, 65],
     uySz = (i, t) => {
       let [e, n, s] = uyP[i].s;
       return t & 1 ? [s, n, e] : [e, n, s];
@@ -36776,6 +36779,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       c_ever: ["sürekli tekrarla", "forever", "c", "C"],
       c_if: ["eğer %B ise", "if %B then", "c", "BC"],
       c_ife: ["eğer %B ise", "if %B then", "c", "BCC"],
+      c_one: ["şu bloklardan birini rastgele çalıştır", "run one of these at random", "c", "C"],
       c_stop: ["bu kodu durdur", "stop this script", "c", ""],
       o_spawn: ["%T nesnesinden x: %n y: %n z: %n konumunda yarat", "create %T at x: %n y: %n z: %n", "o", "Tnnn"],
       o_go: ["%O nesnesini x: %n y: %n z: %n konumuna götür", "move %O to x: %n y: %n z: %n", "o", "Onnn"],
@@ -37099,6 +37103,10 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           return this.val(i[1], n) ? yield* this.b(i[2].b) : void 0;
         case "c_ife":
           return yield* this.b(this.val(i[1], n) ? i[2].b : i[3].b);
+        case "c_one": {
+          let r = i[1].b;
+          return r.length ? yield* this.s(r[Math.floor(ve() * r.length)]) : void 0;
+        }
         case "c_stop":
           return "stop";
         case "o_spawn": {
