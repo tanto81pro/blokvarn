@@ -31427,7 +31427,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${11}.3`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${11}.4`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -37327,12 +37327,14 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         case "c_stop":
           return "stop";
         case "g_run": {
-          let r = this.gd[i[1]];
-          if (!r || (n.dp | 0) > 8) return;
-          n.dp = (n.dp | 0) + 1;
-          let a = yield* this.b(r);
-          n.dp--;
-          return a;
+          // Grup kendini (doğrudan ya da dolaylı) çağıramaz
+          let r = this.gd[i[1]],
+            a = n.gs || (n.gs = []);
+          if (!r || a.includes(i[1]) || a.length > 8) return;
+          a.push(i[1]);
+          let o = yield* this.b(r);
+          a.pop();
+          return o;
         }
         case "o_spawn": {
           let r = this.obs(i[1], n)[0];
@@ -37561,6 +37563,11 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         let e = document.createElement("button");
         ((e.className = "b ucv"), (e.textContent = L("Grup oluştur", "Make a group")), (e.onclick = ucGrp), t.append(e));
         for (let n of uyE.kd.g) {
+          // Başlığı silinmiş grubun başlığı da burada durur: sürükleyip bloklarının üstüne takılır
+          if (!uyE.kd.s.some((r) => r.e && r.e[0] == "g_def" && r.e[1] == n)) {
+            let r = ucBlk(["g_def", n], null, -1, 1);
+            ((r.onclick = () => (ct("ui"), ucAdd("g_def", n))), (r.onpointerdown = (a) => ucPD(a, { k: "pal", op: "g_def", a: n })), t.append(r));
+          }
           let s = ucBlk(["g_run", n], null, -1, 1);
           ((s.onclick = () => (ct("ui"), ucAdd("g_run", n))), (s.onpointerdown = (r) => ucPD(r, { k: "pal", op: "g_run", a: n })), t.append(s));
         }
