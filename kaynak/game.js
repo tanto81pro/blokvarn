@@ -22549,13 +22549,28 @@ void main() {
     let c = 7.4 * (t.slow || 1) * (i.ks ?? 1);
     if (((i.slCd -= e), (i.daCd -= e), (i.jb = t.jump ? 0.13 : i.da > 0 ? i.jb : i.jb - e), t.dash && i.daCd <= 0)) {
       let p = l > 0.1 ? Math.hypot(a, o) : 0;
-      ((i.dx = p ? a / p : s), (i.dz = p ? o / p : r), (i.da = 0.16), (i.daCd = Nc), (i.sl = 0), (i.dashed = 1));
+      ((i.dx = p ? a / p : s), (i.dz = p ? o / p : r), (i.da = i.dd || 0.16), (i.d0 = 0), (i.daCd = Nc + i.da - 0.16), (i.sl = 0), (i.dashed = 1));
     }
-    let h = i.da > 0;
+    // İlk 0,16 sn düz fırlama; seviyeyle uzayan kısım koşu gibidir: yön verilir, zıplama, kayma, Q ya da geri tuşu bitirir
+    let h = i.da > 0,
+      hf = h && i.d0 < 0.16;
     if (h) {
-      i.da -= e;
-      let p = i.da > 0 ? 22 : 11.5;
-      ((i.vx = i.dx * p), (i.vz = i.dz * p), (i.vy = 0), i.gr && (i.coy = 0.1));
+      ((i.da -= e), (i.d0 += e));
+      if (!hf) {
+        if (l > 0.1) {
+          let g = (a * i.dx + o * i.dz) / Math.hypot(a, o),
+            d = Math.min(1, 7 * e);
+          if (g < -0.5) i.da = 0;
+          else {
+            ((i.dx += (a / Math.hypot(a, o) - i.dx) * d), (i.dz += (o / Math.hypot(a, o) - i.dz) * d));
+            let v = Math.hypot(i.dx, i.dz) || 1;
+            ((i.dx /= v), (i.dz /= v));
+          }
+        }
+        (t.jump || t.crouch || t.dash) && (i.da = 0);
+      }
+      let p = i.da > 0 ? (hf ? 22 : 16) : 11.5;
+      ((i.vx = i.dx * p), (i.vz = i.dz * p), hf && (i.vy = 0), i.gr && (i.coy = 0.1));
     }
     let u = Math.hypot(i.vx, i.vz);
     if (!h)
@@ -22609,7 +22624,7 @@ void main() {
           }
       }
     }
-    (h || (i.vy -= (n.gr || 20) * e), i.vy < -38 && (i.vy = -38));
+    (hf || (i.vy -= (n.gr || 20) * e), i.vy < -38 && (i.vy = -38));
     let f = t.crouch || i.sl > 0 ? Om : Gf;
     if (f > i.h) {
       let p = Math.min(f, i.h + 7 * e);
@@ -22663,6 +22678,10 @@ void main() {
         let g = St(i[p], 1.4, 62.6);
         g != i[p] && ((i[p] = g), (i["v" + p] = 0));
       }
+  }
+  // Seviyeye göre atılma süresi; parkurda rekorlar adil olsun diye herkes eşit
+  function dashT(i) {
+    return PK.on ? 0.16 : 0.16 + 2.84 * St((i - 1) / 99, 0, 1);
   }
   var Bm = ["warm", "play", "end", "fin"],
     ji = (i, t, e) => (i < t ? t : i > e ? e : i),
@@ -27571,7 +27590,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           (_r.seviye = (_r.seviye || 0) + Ko),
           document.querySelectorAll(".coins").forEach((n) => (n.textContent = N.coins.toLocaleString(LGL))),
           setTimeout(() => {
-            (ns("SEVİYE " + N.lv, `+${Ko} SC`, "#ffcf6b", 2), ct("lvl"));
+            (ns("SEVİYE " + N.lv, `+${Ko} SC` + (N.lv <= 100 ? " · " + L("Atılma ", "Dash ") + (0.16 + 0.0287 * (N.lv - 1)).toFixed(2).replace(".", LG == "tr" ? "," : ".") + L(" sn", " s") : ""), "#ffcf6b", 2), ct("lvl"));
           }, 500),
           pi({ t: "cfg", sw: N.eqp, eq: N.gearOn, skin: N.skin, kn: N.kn, cos: Dd() }));
     },
@@ -31231,7 +31250,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           slow: (t.slow || 1) * Ft(1, 0.72, sn) * (D.slw > Zt() ? 0.55 : 1),
         },
         g = D.sl > 0;
-      (uoC && uoC.step(Mr(), [D]), Hc(D, p, i, _t),
+      (uoC && uoC.step(Mr(), [D]), (D.dd = dashT(N.lv)), Hc(D, p, i, _t),
         D.dashed &&
           ((C0 = Zt()), (Xn = 0), ct("dash"), os(D.x, D.y + 0.6, D.z, 16, vi.tr[N.con.tr].c, 3, 0.07, 0.5, 0)),
         D.jumped && (ct("jump"), D.jumped == 2 && os(D.x, D.y + 0.3, D.z, 5, ["#c9ced6"], 2, 0.06, 0.4)),
@@ -31650,7 +31669,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${12}.4`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${12}.5`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
