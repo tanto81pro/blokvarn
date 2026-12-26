@@ -31427,7 +31427,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${10}.9`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${11}.0`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -36922,6 +36922,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       o_glide: ["%O nesnesini %n saniyede x: %n y: %n z: %n konumuna kaydır", "glide %O in %n secs to x: %n y: %n z: %n", "o", "Onnnn"],
       o_slide: ["%O nesnesini %n saniyede x: %n y: %n z: %n konumuna kaydırmaya başla", "start gliding %O in %n secs to x: %n y: %n z: %n", "o", "Onnnn"],
       o_by: ["%O nesnesini x: %n y: %n z: %n kadar kaydır", "move %O by x: %n y: %n z: %n", "o", "Onnn"],
+      o_rot: ["%O nesnesini %n derece çevir", "turn %O %n degrees", "o", "On"],
       o_hide: ["%O nesnesini gizle", "hide %O", "o", "O"],
       o_show: ["%O nesnesini göster", "show %O", "o", "O"],
       o_del: ["%O nesnesini yok et", "delete %O", "o", "O"],
@@ -37040,7 +37041,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     add(i, t, e, n, s, r, a, o) {
       if (this.m.size >= uoMAX || !Array.isArray(e) || !e.length) return null;
       let c = uoBxs(e),
-        h = { id: i, nm: t, ops: e, op: e[0], t: e[0][0], bx: c.bx, pk: c.pk, x: n, y: s, z: r, hid: a ? 1 : 0, orig: o, q: [], mv: null };
+        h = { id: i, nm: t, ops: e, op: e[0], t: e[0][0], bx: c.bx, pk: c.pk, x: n, y: s, z: r, hid: a ? 1 : 0, orig: o, q: [], mv: null, rq: 0 };
       // Düğme ve bölge katı değildir: içinden geçilir
       ((h.solid = e[0] != 64 && e[0] != 65), this.m.set(i, h), this.r && this.mesh(h), this.place(h));
       return h;
@@ -37072,6 +37073,17 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       for (let o of i.q) ((o.x0 += s), (o.x1 += s), (o.y0 += r), (o.y1 += r), (o.z0 += a), (o.z1 += a));
       i.g && i.g.position.set(t, e, n);
       return [s, r, a];
+    }
+    // Çeyrek tur: kutular kendi alanında döner; oda sahibi ayrıca ortayı sabit tutacak şekilde kaydırır
+    turn(i, t, e) {
+      for (let n = 0; n < (((t % 4) + 4) % 4); n++) {
+        let s = 0,
+          r = 0;
+        for (let a of i.bx) ((s = Math.max(s, a[0] + a[3])), (r = Math.max(r, a[2] + a[5])));
+        ((i.bx = i.bx.map((a) => [r - (a[2] + a[5]), a[1], a[0], a[5], a[4], a[3], a[6]])), (i.rq = (i.rq + 1) & 3));
+        e && ((i.x += (s - r) / 2), (i.z += (r - s) / 2));
+      }
+      (i.g && (ie.remove(i.g), (i.g = null)), this.r && this.mesh(i), this.place(i));
     }
     del(i) {
       let t = this.m.get(i);
@@ -37120,7 +37132,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     // Yeni gelen oyuncuya tam durum
     dump(i) {
       let t = [["c"]];
-      for (let e of this.m.values()) (t.push(["a", e.id, e.nm, e.pk, oe(e.x), oe(e.y), oe(e.z), e.hid]), e.mv && t.push(["m", e.id, e.mv.fx, e.mv.fy, e.mv.fz, e.mv.tx, e.mv.ty, e.mv.tz, e.mv.t0, e.mv.t1]));
+      for (let e of this.m.values()) (t.push(["a", e.id, e.nm, e.pk, oe(e.x), oe(e.y), oe(e.z), e.hid]), e.rq && t.push(["r", e.id, e.rq]), e.mv && t.push(["m", e.id, e.mv.fx, e.mv.fy, e.mv.fz, e.mv.tx, e.mv.ty, e.mv.tz, e.mv.t0, e.mv.t1]));
       return t;
     }
     apply(i) {
@@ -37134,6 +37146,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         } else if (!e) continue;
         else if (t[0] == "m") e.mv = { fx: +t[2], fy: +t[3], fz: +t[4], tx: +t[5], ty: +t[6], tz: +t[7], t0: +t[8], t1: +t[9] };
         else if (t[0] == "h") ((e.hid = t[2] ? 1 : 0), this.place(e));
+        else if (t[0] == "r") this.turn(e, t[2] | 0, 0);
         else if (t[0] == "d") this.del(t[1]);
       }
     }
@@ -37292,6 +37305,12 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           for (; e.T < a;) yield 0;
           return;
         }
+        case "o_rot": {
+          let r = Math.round(s(2) / 90);
+          if (!(r % 4)) return;
+          for (let a of this.obs(i[1], n)) ((a.mv = null), e.uo.turn(a, r, 1), e.uq.push(["r", a.id, ((r % 4) + 4) % 4], ["m", a.id, a.x, a.y, a.z, a.x, a.y, a.z, e.T, e.T]));
+          return;
+        }
         case "o_hide":
         case "o_show":
           for (let r of this.obs(i[1], n)) ((r.hid = i[0] == "o_hide" ? 1 : 0), e.uo.place(r), e.uq.push(["h", r.id, r.hid]));
@@ -37405,6 +37424,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       o_go: [null, 32, 1, 32],
       o_glide: [null, 3, 32, 1, 60],
       o_by: [null, 0, 2, 0],
+      o_rot: [null, 90],
       o_slide: ["@", 4, 32, 1, 60],
       o_delin: ["@", 5],
       p_msg: ["@me", "Merhaba!"],
