@@ -31427,7 +31427,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${10}.7`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${10}.8`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -36215,6 +36215,18 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       e == "s" ? ((uyE.o = uyE.o.filter((s) => s !== t[0])), uyReb()) : ((uyE.ob = uyE.ob.filter((s) => !t.includes(s))), uyE.sel.clear(), uyObR());
       (ct("ui"), bn(L("Taşınıyor: yeni yere bakıp KOY'a bas. Vazgeçmek için TAŞI'ya yeniden bas", "Moving: look at the new spot and press PLACE. Press MOVE again to cancel"), "#8fe6ff"), uyMsg());
     },
+    // Taşınan grubu ilk parçanın çevresinde çeyrek tur çevirir
+    uyCyRot = () => {
+      let i = uyE.cy,
+        [t, , e] = i.a,
+        n = (a) => {
+          let o = uySz(a[0], a[5])[2] * 2;
+          return [a[0], a[1], t - (a[4] - e + o), a[3], e + (a[2] - t), (a[5] + 1) & 3];
+        };
+      i.kind == "s" ? (i.it[0] = n(i.it[0])) : (i.it = i.it.map((a) => ({ ...a, ops: a.ops.map(n) })));
+      let s = i.kind == "s" ? i.it[0] : i.it[0].ops[0];
+      ((i.a = [s[2], s[3], s[4]]), (uyE.r = s[5]), uyGh(1), ct("ui"));
+    },
     uyCyEnd = (i) => {
       let t = uyE.cy;
       if (!t) return;
@@ -36804,7 +36816,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     };
     e("ued-a", uyPut);
     e("ued-d", uyDel);
-    e("ued-o", () => uyE.cy || (uyE.r = (uyE.r + 1) & 3));
+    e("ued-o", () => (uyE.cy ? uyCyRot() : (uyE.r = (uyE.r + 1) & 3)));
     e("ued-mv", () => uyCarry());
     e("ued-q", uyGrab);
     for (let [t, n, s] of [["ued-fw-", "fw", -1], ["ued-fw+", "fw", 1], ["ued-fl-", "fl", -1], ["ued-fl+", "fl", 1]])
@@ -36860,7 +36872,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       s == "KeyM"
         ? uyCarry()
         : s == "KeyR"
-        ? uyE.cy || (uyE.r = (uyE.r + 1) & 3)
+        ? uyE.cy ? uyCyRot() : (uyE.r = (uyE.r + 1) & 3)
         : s == "KeyZ"
           ? uyUndo(0)
           : s == "KeyY"
