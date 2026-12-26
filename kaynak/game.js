@@ -22549,7 +22549,7 @@ void main() {
     let c = 7.4 * (t.slow || 1) * (i.ks ?? 1);
     if (((i.slCd -= e), (i.daCd -= e), (i.jb = t.jump ? 0.13 : i.da > 0 ? i.jb : i.jb - e), t.dash && i.daCd <= 0)) {
       let p = l > 0.1 ? Math.hypot(a, o) : 0;
-      ((i.dx = p ? a / p : s), (i.dz = p ? o / p : r), (i.da = i.dd || 0.16), (i.d0 = 0), (i.daCd = Nc + i.da - 0.16), (i.sl = 0), (i.dashed = 1));
+      ((i.dx = p ? a / p : s), (i.dz = p ? o / p : r), (i.da = i.dd || 0.16), (i.d0 = 0), (i.du = t.pit > 0.12 ? Math.min(5, 7 * Math.sin(t.pit)) : 0), (i.daCd = Nc + i.da - 0.16), (i.sl = 0), (i.dashed = 1));
     }
     // İlk 0,16 sn düz fırlama; seviyeyle uzayan kısım koşu gibidir: yön verilir, zıplama, kayma, Q ya da geri tuşu bitirir
     let h = i.da > 0,
@@ -22570,7 +22570,7 @@ void main() {
         (t.jump || t.crouch || t.dash) && (i.da = 0);
       }
       let p = i.da > 0 ? (hf ? 22 : 16) : 11.5;
-      ((i.vx = i.dx * p), (i.vz = i.dz * p), hf && (i.vy = 0), i.gr && (i.coy = 0.1));
+      ((i.vx = i.dx * p), (i.vz = i.dz * p), hf && (i.vy = i.du), i.gr && (i.coy = i.du ? 0 : 0.1));
     }
     let u = Math.hypot(i.vx, i.vz);
     if (!h)
@@ -22681,7 +22681,7 @@ void main() {
   }
   // Seviyeye göre atılma süresi; parkurda rekorlar adil olsun diye herkes eşit
   function dashT(i) {
-    return PK.on ? 0.16 : 0.16 + 2.84 * St((i - 1) / 99, 0, 1);
+    return PK.on ? 0.16 : 0.16 + 1.84 * St((i - 1) / 99, 0, 1);
   }
   var Bm = ["warm", "play", "end", "fin"],
     ji = (i, t, e) => (i < t ? t : i > e ? e : i),
@@ -27590,7 +27590,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           (_r.seviye = (_r.seviye || 0) + Ko),
           document.querySelectorAll(".coins").forEach((n) => (n.textContent = N.coins.toLocaleString(LGL))),
           setTimeout(() => {
-            (ns("SEVİYE " + N.lv, `+${Ko} SC` + (N.lv <= 100 ? " · " + L("Atılma ", "Dash ") + (0.16 + 0.0287 * (N.lv - 1)).toFixed(2).replace(".", LG == "tr" ? "," : ".") + L(" sn", " s") : ""), "#ffcf6b", 2), ct("lvl"));
+            (ns("SEVİYE " + N.lv, `+${Ko} SC` + (N.lv <= 100 ? " · " + L("Atılma ", "Dash ") + (0.16 + (1.84 / 99) * (N.lv - 1)).toFixed(2).replace(".", LG == "tr" ? "," : ".") + L(" sn", " s") : ""), "#ffcf6b", 2), ct("lvl"));
           }, 500),
           pi({ t: "cfg", sw: N.eqp, eq: N.gearOn, skin: N.skin, kn: N.kn, cos: Dd() }));
     },
@@ -31244,6 +31244,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           f: n,
           r: s,
           yaw: Me,
+          pit: ri,
           jump: a ? 1 : 0,
           crouch: !!r,
           dash: o ? 1 : 0,
@@ -31669,7 +31670,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${12}.5`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${12}.6`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
