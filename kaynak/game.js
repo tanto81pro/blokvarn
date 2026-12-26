@@ -31427,7 +31427,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${11}.1`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${11}.2`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -36973,6 +36973,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       p_gun: ["%P eline %W ver", "give %P a %W", "p", "PW"],
       p_pts: ["%P puanını %n değiştir", "change %P score by %n", "p", "Pn"],
       g_end: ["oyunu bitir, kazanan: %P", "end the game, winner: %P", "g", "P"],
+      g_def: ["%g grubu", "group %g", "k", "g"],
+      g_run: ["%g grubunu çalıştır", "run group %g", "k", "g"],
       v_set: ["%V değişkenini %n yap", "set %V to %n", "v", "Vn"],
       v_add: ["%V değişkenini %n değiştir", "change %V by %n", "v", "Vn"],
       r_add: ["%n + %n", "%n + %n", "r", "nn"],
@@ -36995,7 +36997,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       b_or: ["%B veya %B", "%B or %B", "b", "BB"],
       b_not: ["%B değil", "not %B", "b", "B"],
     },
-    uoKC = { e: "#e6a91f", c: "#ffab19", o: "#4c97ff", p: "#9966ff", g: "#ff6680", v: "#ff8c1a", r: "#59c059", a: "#5cb1d6", b: "#59c059" },
+    uoKC = { e: "#e6a91f", c: "#ffab19", o: "#4c97ff", p: "#9966ff", g: "#ff6680", v: "#ff8c1a", k: "#ec5b9b", r: "#59c059", a: "#5cb1d6", b: "#59c059" },
     uoRep = (i) => /^[rb]_/.test(i),
     // Kodu temizler: bilinmeyen blok, aşırı büyük sayı, uzun yazı atılır
     uoKl = (i) => {
@@ -37009,7 +37011,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           for (let c = 0; c < o.length; c++) {
             let h = o[c],
               u = r[c + 1];
-            if (h == "C") l.push({ b: Array.isArray(u && u.b) ? u.b.map((f) => s(f, a + 1)).filter((f) => f && !uoRep(f[0])) : [] });
+            if (h == "C") l.push({ b: Array.isArray(u && u.b) ? u.b.map((f) => s(f, a + 1)).filter((f) => f && !uoRep(f[0]) && f[0] != "g_def" && f[0][0] != "e") : [] });
             else if (h == "B") l.push(Array.isArray(u) ? s(u, a + 1) : null);
             else if (h == "n") l.push(Array.isArray(u) ? s(u, a + 1) || 0 : n(u));
             else if (h == "s") l.push(Array.isArray(u) ? s(u, a + 1) || "" : typeof u == "number" ? u : e(u));
@@ -37020,18 +37022,20 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         };
       i = i && typeof i == "object" ? i : {};
       let r = Array.isArray(i.v) ? [...new Set(i.v.map(e).filter(Boolean))].slice(0, 10) : [],
+        g = Array.isArray(i.g) ? [...new Set(i.g.map((o) => e(o).slice(0, 16)).filter(Boolean))].slice(0, 20) : [],
         a = (Array.isArray(i.s) ? i.s : [])
           .slice(0, 40)
           .map((o) => {
             if (!o || typeof o != "object") return null;
             let l = o.e ? s(o.e, 0) : null,
-              c = Array.isArray(o.b) ? o.b.map((h) => s(h, 1)).filter((h) => h && !uoRep(h[0]) && h[0][0] != "e") : [],
-              h = { e: l && l[0][0] == "e" ? l : null, b: c };
+              c = Array.isArray(o.b) ? o.b.map((h) => s(h, 1)).filter((h) => h && !uoRep(h[0]) && h[0][0] != "e" && h[0] != "g_def") : [],
+              h = { e: l && (l[0][0] == "e" || l[0] == "g_def") ? l : null, b: c };
             Number.isFinite(+o.x) && Number.isFinite(+o.y) && ((h.x = Math.max(0, Math.min(4e3, Math.round(+o.x)))), (h.y = Math.max(0, Math.min(4e3, Math.round(+o.y)))));
             return h.e || h.b.length ? h : null;
           })
           .filter(Boolean);
-      return { v: r, s: a };
+      for (let o of a) o.e && o.e[0] == "g_def" && o.e[1] && !g.includes(o.e[1]) && g.length < 20 && g.push(o.e[1]);
+      return { v: r, s: a, g };
     },
     uoNm = (i) =>
       String(i ?? "")
@@ -37205,6 +37209,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       for (let e of this.k.v) this.vars[e] = 0;
       for (let e of this.k.s) e.e && (this.ev[e.e[0]] || (this.ev[e.e[0]] = [])).push(e);
       for (let e of this.ev.e_every || []) e.acc = 0;
+      this.gd = {};
+      for (let e of this.ev.g_def || []) this.gd[e.e[1]] = e.b;
     }
     run(i, t) {
       this.th.length < 80 && this.th.push({ it: this.b(i.b), wt: 0, p: t ? t.id : null, last: null });
@@ -37314,6 +37320,14 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         }
         case "c_stop":
           return "stop";
+        case "g_run": {
+          let r = this.gd[i[1]];
+          if (!r || (n.dp | 0) > 8) return;
+          n.dp = (n.dp | 0) + 1;
+          let a = yield* this.b(r);
+          n.dp--;
+          return a;
+        }
         case "o_spawn": {
           let r = this.obs(i[1], n)[0];
           if (!r) return;
@@ -37453,6 +37467,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       ["a", ["Algılama", "Sensing"]],
       ["r", ["Operatörler", "Operators"]],
       ["v", ["Değişkenler", "Variables"]],
+      ["k", ["Kod grupları", "Code groups"]],
     ],
     // Paletten eklenen bloğun başlangıç değerleri
     ucDef = {
@@ -37505,6 +37520,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
                     ? (o ?? "@me")
                     : a == "V"
                       ? (o ?? uyE.kd.v[0] ?? "")
+                      : a == "g"
+                        ? (o ?? uyE.kd.g[0] ?? "")
                       : a == "W"
                         ? (o ?? 0)
                         : (o ?? (a == "s" ? "" : 0)),
@@ -37528,6 +37545,16 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         let r = document.createElement("span");
         ((r.textContent = L(...n)), s.append(r), (s.onclick = () => ((ucCat = e), ct("ui"), ucPal())), i.append(s));
       }
+      if (ucCat == "k") {
+        let e = document.createElement("button");
+        ((e.className = "b ucv"), (e.textContent = L("Grup oluştur", "Make a group")), (e.onclick = ucGrp), t.append(e));
+        for (let n of uyE.kd.g) {
+          let s = ucBlk(["g_run", n], null, -1, 1);
+          ((s.onclick = () => (ct("ui"), ucAdd("g_run", n))), (s.onpointerdown = (r) => ucPD(r, { k: "pal", op: "g_run", a: n })), t.append(s));
+        }
+        uyE.kd.g.length || t.insertAdjacentHTML("beforeend", `<p class="meta">${L("Grup oluştur'a bas, gruba bir ad ver, altına blokları diz. Sonra buradaki bloğu nereye koyarsan grubun hepsi orada çalışır.", "Press Make a group, name it and stack blocks under it. Then put its block anywhere to run the whole group.")}</p>`);
+        return;
+      }
       if (ucCat == "v") {
         let e = document.createElement("button");
         ((e.className = "b ucv"), (e.textContent = L("Değişken oluştur", "Make a variable")), (e.onclick = ucVar), t.append(e));
@@ -37545,6 +37572,17 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         ((n.className = "meta"), (n.textContent = L("Önce haritada bir nesne koy: parça listesinde Nesne'yi aç ya da Düğme veya Bölge koy.", "First place an object on the map: turn on Object in the piece list, or place a Button or Zone.")), t.prepend(n));
       }
     },
+    ucGrp = () => {
+      let i = uoNm(prompt(L("Grubun adı:", "Group name:"), L("Duvar gönder", "Send wall"))).slice(0, 16);
+      if (!i) return;
+      if (uyE.kd.g.includes(i)) return bn(L("Bu ad kullanılıyor", "That name is taken"), "#ff6a89");
+      if (uyE.kd.g.length >= 20) return bn(L("En fazla 20 grup olabilir", "Up to 20 groups"), "#ff6a89");
+      if (uyE.kd.s.length >= 40) return bn(L("En fazla 40 kod grubu olabilir", "Up to 40 scripts"), "#ff6a89");
+      let t = 16;
+      for (let e of H("ucd-cv").querySelectorAll(".uscr")) t = Math.max(t, e.offsetTop + e.offsetHeight + 24);
+      (uyE.kd.g.push(i), uyE.kd.s.push({ e: ["g_def", i], b: [], x: 16, y: t }), (ucS = null), ct("ui"), ucSave(), ucPal(), ucDraw());
+      H("ucd-sc").scrollTop = t - 20;
+    },
     ucVar = () => {
       let i = prompt(L("Değişkenin adı:", "Variable name:"), "puan");
       if (((i = uoNm(i).slice(0, 16)), !i)) return;
@@ -37552,13 +37590,14 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       (uyE.kd.v.includes(i) || uyE.kd.v.push(i), ucSave(), ucPal(), ucDraw());
     },
     // Paletten blok ekleme: seçili bloğun altına, seçili girdinin içine ya da yeni kod olarak
-    ucAdd = (i) => {
+    ucAdd = (i, g) => {
       let t = uyE.kd,
         e = ucNew(i),
         n = 0;
       if (((n = (function c(h) { let u = 0; for (let f of h) Array.isArray(f) ? (u += 1 + c(f)) : f && f.b && (u += c(f.b)); return u; })(t.s.map((c) => [c.e, ...c.b]))), n > 380))
         return bn(L("Blok sınırına ulaştın (400)", "Block limit reached (400)"), "#ff6a89");
-      if (i[0] == "e") {
+      g != null && (e[1] = g);
+      if (i[0] == "e" || i == "g_def") {
         if (t.s.length >= 40) return bn(L("En fazla 40 kod olabilir", "Up to 40 scripts"), "#ff6a89");
         let c = { e, b: [] };
         (t.s.push(c), (ucS = { l: c.b, i: -1, hat: c }));
@@ -37604,7 +37643,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         a = r[2],
         o = document.createElement("div"),
         l = uoRep(i[0]) || i[0] == "r_var";
-      ((o.className = "ub" + (a == "e" ? " hat" : "") + (l ? (/^b_/.test(i[0]) ? " bool" : " rep") : "") + (r[3].includes("C") ? " cb" : "")), (o.style.background = uoKC[a]));
+      ((o.className = "ub" + (a == "e" || i[0] == "g_def" ? " hat" : "") + (l ? (/^b_/.test(i[0]) ? " bool" : " rep") : "") + (r[3].includes("C") ? " cb" : "")), (o.style.background = uoKC[a]));
       let c = L(r[0], r[1]).split(/(%[a-zA-Z])/),
         h = 1,
         u = document.createElement("div");
@@ -37671,7 +37710,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       }
       let r;
       if (e == "B") ((r = document.createElement("i")), (r.className = "ubh"));
-      else if ("oOTPVW".includes(e)) {
+      else if ("oOTPVWg".includes(e)) {
         r = document.createElement("select");
         let a =
           e == "P"
@@ -37680,6 +37719,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
               ? Lt.map((o, l) => [l, o.n])
               : e == "V"
                 ? uyE.kd.v.map((o) => [o, o])
+                : e == "g"
+                  ? uyE.kd.g.map((o) => [o, o])
                 : [...(e == "O" ? [["@", L("son yaratılan", "last created")]] : []), ...uyE.ob.filter((o) => (i[0] == "e_btn" ? o.op[0] == 64 : /^e_z/.test(i[0]) ? o.op[0] == 65 : 1)).map((o) => [o.n, o.n])];
         for (let [o, l] of a) r.append(new Option(l, o));
         (a.some((o) => o[0] == s) || r.append(new Option(s || "—", s)), (r.value = s), (r.onchange = () => ((i[t] = e == "W" ? +r.value : r.value), ucSave())));
@@ -37765,7 +37806,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       if (i.s.k == "pal") {
         if (ucBlocks() > 380) return ((ucDr = null), bn(L("Blok sınırına ulaştın (400)", "Block limit reached (400)"), "#ff6a89"));
         let r = ucNew(i.s.op);
-        ((i.kind = i.s.op[0] == "e" ? "hat" : uoRep(i.s.op) || i.s.op == "r_var" ? "rep" : "st"), (i.st = i.kind == "hat" ? { e: r, b: [] } : [r]));
+        i.s.a != null && (r[1] = i.s.a);
+        ((i.kind = i.s.op[0] == "e" || i.s.op == "g_def" ? "hat" : uoRep(i.s.op) || i.s.op == "r_var" ? "rep" : "st"), (i.st = i.kind == "hat" ? { e: r, b: [] } : [r]));
       } else if (n._m && n._m.hat) ((i.kind = "hat"), (i.st = n._m.hat), (e.s = e.s.filter((r) => r !== n._m.hat)));
       else if (n._rs) {
         let { a: r, j: a } = n._rs,
