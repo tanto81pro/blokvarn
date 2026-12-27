@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { Gc, Vm, Wf, ue, dil } from "./oda.gen.js";
-const SURUM = 9;
+const SURUM = 10;
 const ALFA = "ABCDEFGHJKLMNPRSTUVYZ23456789";
 const bolge = (cf) => {
   const k = (cf && cf.continent) || "EU", c = cf && cf.country;
@@ -65,7 +65,7 @@ export class Oda extends DurableObject {
   }
   bilgi() {
     const g = this.g;
-    return { n: this.ad, mode: g.mode, map: g.map, p: this.insan().length, max: g.M.max, priv: this.o.priv, v: SURUM, at: this.at, sv: 1 };
+    return { n: this.ad, mode: g.mode, map: g.map, p: this.insan().length, max: g.M.hm || g.M.max, priv: this.o.priv, v: SURUM, at: this.at, sv: 1 };
   }
   async listele(sil) {
     const b = sil ? null : this.bilgi();
