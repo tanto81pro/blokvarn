@@ -65,7 +65,7 @@ export class Oda extends DurableObject {
   }
   bilgi() {
     const g = this.g;
-    return { n: this.ad, mode: g.mode, map: g.map, p: this.insan().length, max: g.M.hm || g.M.max, sq: g.sqN(), priv: this.o.priv, v: SURUM, at: this.at, sv: 1 };
+    return { n: this.ad, mode: g.mode, map: g.map, p: this.insan().length, max: g.M.hm || g.M.max, sq: g.sqN(), bk: g.bek(), priv: this.o.priv, v: SURUM, at: this.at, sv: 1 };
   }
   async listele(sil) {
     const b = sil ? null : this.bilgi();

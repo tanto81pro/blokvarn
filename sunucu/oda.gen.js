@@ -4899,6 +4899,10 @@ Object.assign(Gc.prototype, {
     },
   });
 Object.assign(Gc.prototype, {
+    // Şimdi giren maçın bitmesini mi bekler
+    bek() {
+      return this.M.br && this.phase == "play" && this.T - this.t0 > (this.M.bb ? 150 : 12) ? 1 : 0;
+    },
     // Takım boyu: 0 tek, 2 ya da 4
     sqN() {
       return this.M.bb && (this.o.sq == 2 || this.o.sq == 4) ? this.o.sq : 0;
