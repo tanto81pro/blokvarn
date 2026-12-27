@@ -2015,10 +2015,12 @@ function bwBuild() {
       for (let z = 17; z < 40; z += 22) for (let x = 18; x < 38; x += 5) v.b(x, 8, z, 3, 1, 1, I.haz);
       (v.b(27, 8, 27, 3, 1, 3, I.crate), v.b(28, 9, 28, 1, 4, 1, I.metal), v.b(26.5, 13, 26.5, 4, 0.5, 4, I.cBlu));
       v.pave(18, 18, 21, 21, I.plank);
-      for (let i = 0; i < 24; i++) {
-        let a = (i / 24) * 6.283;
-        v.spawns.push([28.5 + Math.sin(a) * 7, 8, 28.5 + Math.cos(a) * 7, a + Math.PI]);
-      }
+      // Herkese ayrı yer: iç içe doğan oyuncu ekranı kapatmasın
+      for (let [n, r] of [[24, 9], [16, 6.2]])
+        for (let i = 0; i < n; i++) {
+          let a = ((i + (r < 7 ? 0.5 : 0)) / n) * 6.283;
+          v.spawns.push([28.5 + Math.sin(a) * r, 8, 28.5 + Math.cos(a) * r, a + Math.PI]);
+        }
     }
     // --- benzinlikler: iki pompa platformu, çatı, küçük dükkân ---
     st.forEach(([x, z, y], i) => {
@@ -2946,7 +2948,7 @@ var Gc = class {
             this.mode == "duel"
               ? Math.max(0, 2 - e)
               : this.M.br
-                ? Math.max(0, (this.M.bb ? (this.o.bots ? [30, 20, 24, 27, 30][Math.min(4, (this.o.bots + 1) >> 1)] : Math.max(2, e)) : this.o.bots ? 10 : Math.max(2, e)) - e)
+                ? Math.max(0, (this.M.bb ? (this.o.bots ? [[30, 20, 24, 28, 30], [28, 20, 24, 28, 28]][this.sqN() == 4 ? 1 : 0][Math.min(4, (this.o.bots + 1) >> 1)] : Math.max(2, e)) : this.o.bots ? 10 : Math.max(2, e)) - e)
                 : Math.max(0, t + 1 - e);
         for (; n.length > s;) this.P.delete(n.pop().id);
         for (; n.length < s;) {
@@ -3029,6 +3031,7 @@ var Gc = class {
           t.team = this.phase == "warm" ? 0 : 1;
           return;
         }
+        if (this.sqN()) return this.sqJoin(t);
         if (!this.M.team) return;
         let e = [0, 0];
         for (let n of this.P.values()) n !== t && e[n.team]++;
@@ -3048,6 +3051,7 @@ var Gc = class {
           s.forEach((a) => (a.team = 0));
           return;
         }
+        if (this.sqN()) return this.sqAssign();
         if (!this.M.team) {
           for (let s of this.P.values()) s.team = 0;
           return;
@@ -3065,8 +3069,9 @@ var Gc = class {
       }
       join(t, e) {
         if (this.M.hm && this.humans().length >= this.M.hm) return !1;
+        this.sqW = this.sqN() ? this.sqPick({ pty: String(e.pt || "").slice(0, 8), sqk: this.mem && this.mem[t] ? this.mem[t][2] : null }) : null;
         if (this.P.size >= this.M.max) {
-          let a = [...this.P.values()].find((o) => o.bot);
+          let a = (this.sqN() && this.sqBot()) || [...this.P.values()].find((o) => o.bot);
           if (!a) return !1;
           (this.P.delete(a.id), this.all({ t: "left", id: a.id }));
         }
@@ -3076,7 +3081,7 @@ var Gc = class {
           r = s && this.T - s[3] < 90 && s[4] == this.t0 ? s : this.carry && this.carry[n.name];
         return (
           this.crw && this.crw[n.name] && (n.rw = this.crw[n.name]),
-          r ? ((n.k = r[0]), (n.d = r[1]), (n.team = r[2])) : this.joinTeam(n),
+          r ? ((n.k = r[0]), (n.d = r[1]), this.sqN() ? this.joinTeam(n) : (n.team = r[2])) : this.joinTeam(n),
           this.fill(),
           this.send(t, { t: "start", me: t, ...this.info() }),
           this.uo && this.send(t, { t: "uo", a: this.uo.dump(this.T) }),
@@ -3101,7 +3106,7 @@ var Gc = class {
           this.all({ t: "feed", s: e.name + " ayrıldı" }),
           this.phase != "end")
         ) {
-          this.fill();
+          (!this.M.bb || this.T - this.t0 < 120) && this.fill();
           for (let n of this.P.values()) n.bot && !n.al && (!this.M.br || (this.M.bb && !n.d)) && !n.at && this.spawn(n);
           this.check();
         }
@@ -3171,10 +3176,10 @@ var Gc = class {
           this.map == 5 && this.o.um && this.o.um.r.pk && !t.cp && ((t.ps = null), (t.cpi = -1), this.send(t.id, { t: "pk0" })),
           t.bot ||
             this.send(t.id, { t: "sp", x: t.x, y: t.y, z: t.z, yaw: t.yaw, w: o, eq: t.eq, hp: t.hp, zb: a ? 1 : 0 }));
-        this.M.bb && ((t.bag = null), (t.inp = t.sky = 0), this.bgSpawn(t));
+        this.M.bb && ((t.bag = null), (t.inp = t.sky = 0), this.sqClr(t), this.bgSpawn(t));
       }
       foe(t, e) {
-        return t !== e && e.al && (!this.M.team || t.team != e.team);
+        return t !== e && e.al && (!(this.M.team || this.sqN()) || t.team != e.team);
       }
       hurt(t, e, n, s, r) {
         // Ritüel sırasında hareketsiz: gelen hasar azalır
@@ -3188,7 +3193,7 @@ var Gc = class {
         }
         if (!(!t.al || this.phase != "play" || e <= 0) && !(t.prot > this.T)) {
           if ((this.M.zm && n && n.team == 1 && t.team == 0 && s == 2 && (e = 55), n && n !== t)) {
-            if ((this.M.team && n.team == t.team) || (this.map == 5 && this.o.um && (this.o.um.r.pv || this.o.um.r.pk))) return;
+            if (((this.M.team || this.sqN()) && n.team == t.team) || (this.map == 5 && this.o.um && (this.o.um.r.pv || this.o.um.r.pk))) return;
             (n.pw > this.T && (e *= 1.5), (n.prot = 0), (t.hb[n.id] = this.T));
           }
           let d0 = e;
@@ -3220,11 +3225,12 @@ var Gc = class {
                 k: t.hp <= 0 ? 1 : 0,
               }),
             t.hp > 0 && this.uk && this.T - (t.hf ?? -9) > 0.1 && ((t.hf = this.T), this.uk.fire("e_hurt", t, null, null, n && n !== t ? n : null)),
-            t.hp <= 0 && this.kill(t, n, s, r));
+            t.hp <= 0 && (this.bgDown(t, n, s) || (t.down && t.dwBy && this.P.get(t.dwBy) && (n = this.P.get(t.dwBy)), this.kill(t, n, s, r))));
         }
       }
       kill(t, e, n, s) {
         t.car != null && this.carOut(t, 1);
+        this.M.bb && this.sqClr(t);
         ((t.hp = 0), (t.al = 0), t.d++, (t.st = 0), (t.aw = t.rT = 0));
         let r = !e || e === t;
         if (!r) {
@@ -3275,7 +3281,8 @@ var Gc = class {
           this.M.br)
         ) {
           let a = [...this.P.values()].filter((o) => o.al || (o.at > 0 && o.at < 1e8)).length;
-          ((t.rank = a + 1), t.at < 1e8 ? t.bot || this.send(t.id, { t: "bgr" }) : t.bot || this.send(t.id, { t: "out", r: t.rank }));
+          if (this.sqN()) this.sqOut(t);
+          else ((t.rank = a + 1), t.at < 1e8 ? t.bot || this.send(t.id, { t: "bgr" }) : t.bot || this.send(t.id, { t: "out", r: t.rank }));
         }
         (this.uel() && ((t.at = 1e9), (t.out = 1), t.bot || this.send(t.id, { t: "out", r: [...this.P.values()].filter((a) => a.al).length + 1 })),
           this.uk && (this.uk.fire("e_die", t, null, null, r ? null : e), r || this.uk.fire("e_kill", e, null, null, t)),
@@ -3312,7 +3319,12 @@ var Gc = class {
         }
         if (this.M.br) {
           let e = t.filter((n) => n.al || (this.M.bb && n.at > 0 && n.at < 1e8));
-          e.length <= 1 && this.finish(e[0]?.id ?? null);
+          if (this.sqN()) {
+            if (new Set(e.map((n) => n.team)).size <= 1) {
+              for (let n of t) e[0] && n.team == e[0].team && (n.rank = 0.5);
+              this.finish(e[0]?.id ?? null);
+            }
+          } else e.length <= 1 && this.finish(e[0]?.id ?? null);
         } else if (this.M.team)
           this.score[0] >= this.gl() ? this.finish(0) : this.score[1] >= this.gl() && this.finish(1);
         else {
@@ -3418,6 +3430,7 @@ var Gc = class {
           this.all({
             t: "end",
             w: t,
+            wt: this.sqN() && t != null ? this.P.get(t)?.team ?? null : void 0,
             l: e.map((s) => [s.id, s.k, s.d, s.team, s.pb || 0]),
             sc: this.score,
             nx: this.next - this.T,
@@ -3558,7 +3571,18 @@ var Gc = class {
             let s = Math.floor(this.T);
             if ((n.ms !== s && ((n.ms = s), (n.mc = 0)), ++n.mc > 160)) return this.sus(n, 0.1, "mesaj yağmuru");
           }
+          // Yerdeki oyuncu yalnız sürünür
+          if (n.down && /^(sh|fr|op|ce|us|sw|rv|jmp|rs)$/.test(e.t)) return;
           switch (e.t) {
+            case "rv":
+              this.M.bb && this.sqRev(n, e.id);
+              break;
+            case "sqn":
+              this.M.bb && this.sqSwap(n);
+              break;
+            case "pg":
+              this.M.bb && this.sqPing(n, e);
+              break;
             case "s": {
               let s = e.a;
               if (
@@ -3775,7 +3799,7 @@ var Gc = class {
               (!r.los(c, [L.x, L.y + L.h * 0.75, L.z]) && !r.los(c, [L.x, L.y + L.h - 0.1, L.z]))
             )
               continue;
-            let Nt = Z + (n.foe == L.id ? -12 : 0);
+            let Nt = Z + (n.foe == L.id ? -12 : 0) + (L.down ? 30 : 0);
             Nt < q && ((q = Nt), (k = L));
           }
           (k
@@ -3838,7 +3862,7 @@ var Gc = class {
             k = [L.x + (ve() - 0.5) * L.to * 0.6, t.y, L.z + (ve() - 0.5) * L.to * 0.6];
           else if ((!u || p > 26) && !(this.M.zm && t.team == 1)) {
             let Z = null,
-              at = this.M.bb ? (t.sp ? (t.bag ? 16 : 45) : 120) : t.sp || t.slot == 3 ? 14 : this.M.br ? 60 : 34;
+              at = this.M.bb ? (t.sp ? (t.bag ? 16 : n.sqL && !n.sqL.bot ? 14 : 45) : 120) : t.sp || t.slot == 3 ? 14 : this.M.br ? 60 : 34;
             for (let rt of this.ch)
               if (!rt.open && !(n.bc && n.bc.has(rt.i))) {
                 let Nt = Math.hypot(rt.x - t.x, rt.z - t.z) + Math.abs(rt.y - t.y) * (this.M.bb ? 5 : 2);
@@ -4198,7 +4222,7 @@ var Gc = class {
           return this.finish(
             this.M.br ? ([...this.P.values()].filter((n) => n.al).sort((n, s) => s.hp - n.hp)[0]?.id ?? null) : void 0,
           );
-        this.M.bb && this.carTick(t);
+        this.M.bb && (this.carTick(t), this.sqTick(t));
         this.M.bb && this.pl && e < this.pl[6] + 1 && this.phase == "play" && this.bgTick(t);
         for (let n of [...this.P.values()]) {
           if (!n.al) {
@@ -4258,7 +4282,7 @@ var Gc = class {
             let f = [l / u, c / u, h / u],
               m = null;
             for (let x of this.P.values()) {
-              if (!x.al || x.id == n.by || (o && this.M.team && x.team == o.team)) continue;
+              if (!x.al || x.id == n.by || (o && (this.M.team || this.sqN()) && x.team == o.team)) continue;
               let p = jo([s, r, a], f, x, x.h);
               p && p.t <= u && (!m || p.t < m.t) && (m = { ...p, q: x });
             }
@@ -4341,7 +4365,8 @@ var Gc = class {
               (e.gd > this.T ? 8 : 0) |
               (e.iv > this.T ? 2048 : 0) |
               (e.inp ? 12288 : e.sky ? e.sky * 4096 : 0) |
-              (e.car != null ? 16384 : 0),
+              (e.car != null ? 16384 : 0) |
+              (e.down ? 32768 : 0),
             e.w,
             Math.ceil(e.hp),
             e.k,
@@ -4424,6 +4449,7 @@ Object.assign(Gc.prototype, {
         o = 330;
       this.pl = [r - e * o, a - n * o, r + e * o, a + n * o, 92, this.T, this.T + 40].map((l) => Math.round(l * 100) / 100);
       for (let l of this.P.values()) l.al && ((l.inp = 1), (l.ts = 0), l.ai && this.bgPick(l));
+      this.sqPlane();
       this.all({ t: "pln", p: this.pl });
     },
     // Bot nereye atlayacağını seçer: uçağın yoluna yakın bir sandık
@@ -4454,7 +4480,9 @@ Object.assign(Gc.prototype, {
         s = ve() * 6.283,
         r = St(e.x + Math.sin(s) * n, 50, 460),
         a = St(e.z + Math.cos(s) * n, 50, 460);
-      t.ai && (t.ai.tg = [r + (ve() - 0.5) * 60, a + (ve() - 0.5) * 60]);
+      let o = this.sqN() && this.sqUp(t.team).find((l) => l !== t && !l.sky && !l.inp);
+      o && ((r = St(o.x + (ve() - 0.5) * 24, 20, 492)), (a = St(o.z + (ve() - 0.5) * 24, 20, 492)));
+      t.ai && (t.ai.tg = [r + (ve() - 0.5) * (o ? 14 : 60), a + (ve() - 0.5) * (o ? 14 : 60)]);
       this.bgSky(t, r, 92, a);
     },
     bgTick(t) {
@@ -4474,7 +4502,10 @@ Object.assign(Gc.prototype, {
     },
     // Botun gökte ve uzaktayken davranışı; 1 dönerse normal davranış çalışmaz
     bgBot(t, e) {
-      if (t.inp || t.car != null) return 1;
+      if (t.inp) return 1;
+      if (this.sqN() && !t.sky && this.sqBt(t, e)) return 1;
+      if (t.car != null) return 1;
+      this.sqN() && t.sky && this.sqSky(t);
       if (!t.sky) {
         // Ulaşamadığı sandığı bırakır
         let a = t.ai;
@@ -4489,6 +4520,8 @@ Object.assign(Gc.prototype, {
       return 1;
     },
     bgGoal(t) {
+      let q = this.sqN() ? this.sqGoal(t) : null;
+      if (q) return q;
       let e = this.zone,
         n = Math.hypot(t.x - e.x, t.z - e.z) > e.r * 0.92,
         s = (e.mv || this.T > e.nx - 28) && Math.hypot(t.x - e.tx, t.z - e.tz) > Math.max(3, e.to * 0.85);
@@ -4585,7 +4618,7 @@ Object.assign(Gc.prototype, {
       t.bot && t.sp && ((t.slot = 3), (t.w = t.sp.w), (t.mag = Math.min(t.sp.a, Lt[t.sp.w].mag)));
     },
     bgMsg(t, e) {
-      if (e.t == "jmp") t.inp && this.pl && this.T > this.pl[5] + 1.5 && this.bgSky(t, ...((n) => [n[0], n[1] - 3, n[2]])(bgPl(this.pl, this.T)));
+      if (e.t == "jmp") t.inp && this.pl && this.T > this.pl[5] + 1.5 && this.sqJmp(t), t.inp && this.pl && this.T > this.pl[5] + 1.5 && this.bgSky(t, ...((n) => [n[0], n[1] - 3, n[2]])(bgPl(this.pl, this.T)));
       else if (e.t == "sw") t.al && t.sp && t.bag && (([t.sp, t.bag] = [t.bag, t.sp]), (t.saT = this.T + 0.7), (t.ow = { w: t.bag.w, t: this.T }));
     },
   });
@@ -4808,7 +4841,7 @@ Object.assign(Gc.prototype, {
     // Uzun yolu olan bot yakındaki boş arabaya yürür ya da biner
     carPick(t, e) {
       let n = t.ai;
-      if (!this.cars || this.T < (n.nc || 0) || n.see || Math.hypot(e[0] - t.x, e[2] - t.z) < 85) return null;
+      if (!this.cars || (n.sqL && (!n.sqL.bot || n.sqL.num < t.num)) || this.T < (n.nc || 0) || n.see || Math.hypot(e[0] - t.x, e[2] - t.z) < 85) return null;
       let s = 0,
         r = null,
         a = 34;
@@ -4863,6 +4896,236 @@ Object.assign(Gc.prototype, {
         for (let c of this.cars) c.d && !c.dead && (e.push(this.carR(c)), (c.d = 0));
         e.length && this.all({ t: "cu", a: e });
       }
+    },
+  });
+Object.assign(Gc.prototype, {
+    // Takım boyu: 0 tek, 2 ya da 4
+    sqN() {
+      return this.M.bb && (this.o.sq == 2 || this.o.sq == 4) ? this.o.sq : 0;
+    },
+    mate(t, e) {
+      return t !== e && !!this.sqN() && t.team == e.team;
+    },
+    sqAll(t) {
+      return [...this.P.values()].filter((e) => e.team == t);
+    },
+    // Ayakta: yaşıyor ve yere düşmemiş
+    sqUp(t) {
+      return this.sqAll(t).filter((e) => e.al && !e.down);
+    },
+    sqClr(t) {
+      ((t.down = 0), (t.rvv = null), (t.dhp = 0), (t.dwBy = null));
+    },
+    sqLead(t) {
+      let e = this.sqAll(t.team).filter((n) => n !== t && n.al);
+      return e.find((n) => !n.bot && !n.down) || e.find((n) => !n.bot) || e.filter((n) => !n.down && n.num < t.num).sort((n, s) => n.num - s.num)[0] || null;
+    },
+    // Önce partiler, sonra önceki maçın takımları, sonra yeni gelenler; kalan yerleri botlar doldurur
+    sqAssign() {
+      let N = this.sqN(),
+        H2 = this.humans(),
+        B = [...this.P.values()].filter((t) => t.bot),
+        G = [],
+        m = new Map();
+      for (let t of H2) {
+        let e = t.pty ? "p" + t.pty : t.sqk != null ? "s" + t.sqk : "x";
+        m.has(e) || m.set(e, []);
+        m.get(e).push(t);
+      }
+      let x = m.get("x") || [];
+      m.delete("x");
+      for (let t of m.values()) for (let e = 0; e < t.length; e += N) G.push(t.slice(e, e + N));
+      for (let t of x) {
+        let e = G.find((n) => n.length < N);
+        e ? e.push(t) : G.push([t]);
+      }
+      // Bot yoksa herkes aynı takımda kalmasın
+      if (!this.o.bots && G.length < 2) {
+        let t = G[0] || [];
+        G = t.length > 1 ? [t.filter((e, n) => n % 2 == 0), t.filter((e, n) => n % 2)] : [t, []];
+      }
+      for (let t of B) {
+        let e = this.o.bots ? G.find((n) => n.length < N) : G.filter((n) => n.length < N).sort((n, s) => n.length - s.length)[0];
+        e ? e.push(t) : G.push([t]);
+      }
+      G.forEach((t, e) => t.forEach((n) => ((n.team = e), (n.sqk = e))));
+    },
+    // Maça sonradan giren: arkadaşının takımına, yoksa insan bulunan boş yerli takıma; dolu takımdan bir bot çıkar
+    sqPick(t) {
+      let N = this.sqN(),
+        c = new Map();
+      for (let e of this.P.values()) {
+        if (e === t) continue;
+        let n = c.get(e.team) || c.set(e.team, { n: 0, h: 0, p: 0 }).get(e.team);
+        (n.n++, e.bot || n.h++, t.pty && e.pty == t.pty && (n.p = 1));
+      }
+      let e = [...c.entries()];
+      if (!e.length) return 0;
+      if (t.bot) {
+        let n = e.filter((s) => s[1].n < N).sort((s, r) => r[1].h - s[1].h || s[1].n - r[1].n)[0];
+        return n ? n[0] : Math.max(...e.map((s) => s[0])) + 1;
+      }
+      let n = e.filter((s) => s[1].h < N);
+      // Kopup dönen oyuncu eski takımına girer
+      if (t.sqk != null && n.some((s) => s[0] == t.sqk)) return t.sqk;
+      if (!this.o.bots) {
+        if (e.length < 2) return e[0][0] + 1;
+        n.sort((s, r) => r[1].p - s[1].p || s[1].h - r[1].h);
+        return n.length ? n[0][0] : Math.max(...e.map((s) => s[0])) + 1;
+      }
+      n = n.sort((s, r) => r[1].p - s[1].p || r[1].h - s[1].h)[0];
+      return n ? n[0] : Math.max(...e.map((s) => s[0])) + 1;
+    },
+    sqBot(t) {
+      return this.sqAll(this.sqW).find((n) => n.bot);
+    },
+    sqJoin(t) {
+      let e = t.bot ? this.sqPick(t) : (this.sqW ?? this.sqPick(t));
+      ((t.team = e), (t.sqk = e));
+      if (t.bot) return;
+      this.sqW = null;
+      let n = this.sqAll(e);
+      if (n.length > this.sqN()) {
+        let s = n.find((r) => r.bot);
+        s && (s.car != null && this.carOut(s, 1), this.P.delete(s.id), this.all({ t: "left", id: s.id }));
+      }
+    },
+    // Bekleme adasında takım değiştirme: önce insanların olduğu takımlar, sonra yalnız botlu bir takım
+    sqSwap(t) {
+      if (!this.sqN() || this.phase != "warm" || this.T - (t.sqT || -9) < 0.6) return;
+      t.sqT = this.T;
+      let e = new Map();
+      for (let r of this.P.values()) {
+        let a = e.get(r.team) || e.set(r.team, { b: null, h: 0, n: 0 }).get(r.team);
+        (a.n++, r.bot ? (a.b = r) : r !== t && a.h++);
+      }
+      let n = [...e.entries()].filter((r) => r[0] != t.team && (r[1].b || r[1].n < this.sqN())),
+        s = n.filter((r) => r[1].h).sort((r, a) => r[0] - a[0]);
+      s = s.find((r) => r[0] > t.team) || (e.get(t.team).h ? n.find((r) => !r[1].h) : s[0]);
+      if (!s) return;
+      let r = t.team;
+      (s[1].b && (s[1].b.team = r), (t.team = s[0]), (t.sqk = s[0]));
+    },
+    // Can bitince: takımda ayakta biri varsa ölmez, yere düşer
+    bgDown(t, e, n) {
+      if (!this.sqN() || t.down || this.phase != "play" || t.inp || t.sky) return 0;
+      if (!this.sqUp(t.team).some((s) => s !== t)) return 0;
+      t.car != null && this.carOut(t);
+      ((t.down = 1), (t.hp = t.dhp = 100), (t.rvv = null), (t.dwBy = e && e !== t ? e.id : null), (t.dwW = n), (t.pw = 0), (t.h = Om));
+      this.all({ t: "dwn", id: t.id, a: t.dwBy, w: n, on: 1 });
+      return 1;
+    },
+    sqRev(t, e) {
+      let n = this.P.get(e);
+      if (!n || !n.al || !n.down || !t.al || t.down || t.car != null || !this.mate(t, n) || Math.hypot(t.x - n.x, t.z - n.z) > 3.3 || Math.abs(t.y - n.y) > 2) return;
+      if (n.rvv && n.rvv != t.id && this.P.get(n.rvv)) return;
+      ((n.rvv = t.id), (n.rvE = this.T + 4.5));
+      for (let s of [t, n]) s.bot || this.send(s.id, { t: "rvp", id: n.id, by: t.id, d: 4.5 });
+    },
+    sqTick(t) {
+      if (!this.sqN() || this.phase != "play") return;
+      for (let e of [...this.P.values()]) {
+        if (!e.al || !e.down) continue;
+        let n = e.rvv && this.P.get(e.rvv);
+        if (e.rvv && (!n || !n.al || n.down || Math.hypot(n.x - e.x, n.z - e.z) > 3.6 || Math.abs(n.y - e.y) > 2.2)) {
+          for (let s of [n, e]) s && !s.bot && this.send(s.id, { t: "rvp", id: e.id, by: e.rvv, d: 0 });
+          e.rvv = n = null;
+        }
+        if (n && this.T >= e.rvE) {
+          (this.sqClr(e), (e.hp = 40), (e.lh = this.T), (e.prot = this.T + 1));
+          (this.all({ t: "dwn", id: e.id, by: n.id, on: 0 }), n.bot || this.send(n.id, { t: "rvp", id: e.id, by: n.id, d: 0 }));
+          continue;
+        }
+        // Kendiliğinden iyileşmez; kaldırılmazsa 36 saniyede ölür
+        e.dhp = Math.min(e.dhp, e.hp) - (n ? 0 : 2.8 * t);
+        e.hp = e.dhp;
+        e.hp <= 0 && this.kill(e, this.P.get(e.dwBy) || null, e.dwW ?? -2);
+      }
+    },
+    // Biri kesin ölünce: ayakta kimse yoksa yerdekiler de ölür, takım elenir ve sırası belli olur
+    sqOut(t) {
+      let e = this.sqAll(t.team),
+        n = (s) => s.al || (s.at > 0 && s.at < 1e8);
+      if (t.at < 1e8) t.bot || this.send(t.id, { t: "bgr" });
+      if (e.some(n)) {
+        t.at < 1e8 || t.bot || this.send(t.id, { t: "outs" });
+        if (!e.some((s) => s.al && !s.down)) for (let s of e) s.al && s.down && this.kill(s, this.P.get(s.dwBy) || null, s.dwW ?? -2);
+        return;
+      }
+      let s = new Set([...this.P.values()].filter(n).map((r) => r.team)).size + 1;
+      for (let r of e) ((r.rank = s), r.bot || this.send(r.id, { t: "out", r: s }));
+    },
+    // Takım botu: arkadaşını kaldırır, liderinin arabasına biner, yanından ayrılmaz
+    sqBt(t, e) {
+      let n = this.T,
+        s = t.ai;
+      if (t.down) {
+        let r = this.sqUp(t.team).sort((l, c) => Math.hypot(l.x - t.x, l.z - t.z) - Math.hypot(c.x - t.x, c.z - t.z))[0],
+          a = r ? Math.atan2(r.x - t.x, r.z - t.z) : t.yaw,
+          o = r && !t.rvv && Math.hypot(r.x - t.x, r.z - t.z) > 2;
+        ((t.yaw = a), Hc(t, { f: o ? 1 : 0, r: 0, yaw: a, pit: 0, jump: 0, crouch: 1, dash: 0, slow: 0.3 }, e, this.v));
+        return 1;
+      }
+      if (n > (s.sqT || 0)) {
+        s.sqT = n + 0.4;
+        s.sqL = this.sqLead(t);
+        s.sqD = null;
+        let r = 45;
+        for (let a of this.sqAll(t.team)) {
+          if (a === t || !a.al || !a.down || (a.rvv && a.rvv != t.id)) continue;
+          let o = Math.hypot(a.x - t.x, a.z - t.z) + Math.abs(a.y - t.y) * 3;
+          o < r && ((r = o), (s.sqD = a));
+        }
+        let a = s.sqL;
+        if (a && a.car != null && t.car == null && this.cars) {
+          let o = this.cars[a.car];
+          o && Math.abs(o.v) < 5 && Math.hypot(o.x - t.x, o.z - t.z) < 9 && o.st.includes(null) && this.carIn(t, a.car);
+        }
+        t.car != null && t.seat && (!a || a.car !== t.car) && this.carOut(t);
+      }
+      let r = s.sqD;
+      if (r && r.al && r.down && t.car == null && Math.hypot(r.x - t.x, r.z - t.z) < 2.1 && Math.abs(r.y - t.y) < 1.6) {
+        r.rvv || this.sqRev(t, r.id);
+        if (r.rvv == t.id) {
+          ((t.yaw = Math.atan2(r.x - t.x, r.z - t.z)), Hc(t, { f: 0, r: 0, yaw: t.yaw, pit: 0, jump: 0, crouch: 1, dash: 0, slow: 0.3 }, e, this.v));
+          return 1;
+        }
+      }
+      return 0;
+    },
+    sqGoal(t) {
+      let e = t.ai,
+        n = e.sqD;
+      if (n && n.al && n.down && !(e.see && Math.hypot(n.x - t.x, n.z - t.z) > 14)) return [n.x, n.y, n.z];
+      let s = e.sqL;
+      if (!s || !s.al || s.inp || s.sky) return null;
+      let r = Math.hypot(s.x - t.x, s.z - t.z);
+      if (r < (s.bot ? 26 : t.sp ? 13 : 24)) return null;
+      return [s.x + (ve() - 0.5) * 5, s.y, s.z + (ve() - 0.5) * 5];
+    },
+    // Uçakta: insan lider atlayınca botları da atlar; botlu takımlar birlikte iner
+    sqPlane() {
+      if (!this.sqN()) return;
+      for (let t of this.P.values()) {
+        if (!t.bot || !t.inp) continue;
+        let e = this.sqLead(t);
+        if (!e) continue;
+        e.bot ? ((t.ai.jt = e.ai.jt + 0.15 + ve() * 0.3), (t.ai.tg = [e.ai.tg[0] + (ve() - 0.5) * 16, e.ai.tg[1] + (ve() - 0.5) * 16])) : ((t.ai.jt = 1e9), (t.ai.fl = e.id));
+      }
+    },
+    sqJmp(t) {
+      for (let e of this.sqAll(t.team)) e.bot && e.inp && e.ai.fl == t.id && (e.ai.jt = this.T + 0.3 + ve() * 0.9);
+    },
+    sqSky(t) {
+      let e = t.ai.fl && this.P.get(t.ai.fl);
+      if (!e || !e.al || e.inp) return;
+      let n = t.num * 2.4;
+      t.ai.tg = [e.x + Math.sin(n) * 6, e.z + Math.cos(n) * 6];
+    },
+    sqPing(t, e) {
+      if (![e.x, e.y, e.z].every(Number.isFinite) || this.T - (t.pgT || -9) < 0.4) return;
+      t.pgT = this.T;
+      for (let n of this.humans()) (n === t || this.mate(t, n)) && this.send(n.id, { t: "png", id: t.id, x: oe(St(e.x, 0, 512)), y: oe(St(e.y, 0, 100)), z: oe(St(e.z, 0, 512)) });
     },
   });
 var Zm = [

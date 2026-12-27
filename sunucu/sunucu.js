@@ -23,7 +23,7 @@ export class Oda extends DurableObject {
     if (this.g) return false;
     dil(o.dil);
     this.dl = o.dil;
-    this.o = { mode: ue[o.mode] ? o.mode : "dm", map: o.map | 0, bots: Math.max(0, Math.min(9, o.bots | 0)), diff: Math.max(0, Math.min(3, o.diff | 0)), rot: o.rot ? 1 : 0, priv: o.priv ? 1 : 0, aa: o.aa ?? 1, af: o.af ?? 1 };
+    this.o = { mode: ue[o.mode] ? o.mode : "dm", map: o.map | 0, bots: Math.max(0, Math.min(9, o.bots | 0)), diff: Math.max(0, Math.min(3, o.diff | 0)), rot: o.rot ? 1 : 0, priv: o.priv ? 1 : 0, aa: o.aa ?? 1, af: o.af ?? 1, sq: [2, 4].includes(o.sq | 0) ? o.sq | 0 : 0 };
     if (this.o.map === 5) {
       if (!o.um || typeof o.um !== "object") return false;
       this.o.um = o.um;
@@ -65,7 +65,7 @@ export class Oda extends DurableObject {
   }
   bilgi() {
     const g = this.g;
-    return { n: this.ad, mode: g.mode, map: g.map, p: this.insan().length, max: g.M.hm || g.M.max, priv: this.o.priv, v: SURUM, at: this.at, sv: 1 };
+    return { n: this.ad, mode: g.mode, map: g.map, p: this.insan().length, max: g.M.hm || g.M.max, sq: g.sqN(), priv: this.o.priv, v: SURUM, at: this.at, sv: 1 };
   }
   async listele(sil) {
     const b = sil ? null : this.bilgi();
@@ -212,7 +212,7 @@ export class Oda extends DurableObject {
       else if (k.a === "yeni" && k.o && ue[k.o.mode] && t - (this.ye || 0) > 2000) {
         this.ye = t;
         const o = k.o, mp = Math.max(0, Math.min(3, o.map | 0));
-        Object.assign(g.o, { mode: o.mode, map: mp, bots: Math.max(0, Math.min(9, o.bots | 0)), diff: Math.max(0, Math.min(3, o.diff | 0)), rot: o.rot ? 1 : 0, um: void 0 });
+        Object.assign(g.o, { mode: o.mode, map: mp, bots: Math.max(0, Math.min(9, o.bots | 0)), diff: Math.max(0, Math.min(3, o.diff | 0)), rot: o.rot ? 1 : 0, sq: [2, 4].includes(o.sq | 0) ? o.sq | 0 : 0, um: void 0 });
         g.start(o.mode, o.mode === "br" ? 4 : mp);
         this.ros = "";
       }
