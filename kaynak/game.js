@@ -22939,7 +22939,7 @@ void main() {
       ch(x - 9, y, z + 6.5, i % 2 ? 2 : 0);
       i % 2 == 0 && ch(x + 9.6, y, z + 6.5, 0);
       for (let q = (x | 0) - 10; q < x + 11; q++) for (let w = (z | 0) - 8; w < z + 8; w++) K[q + w * W] = 1;
-      v.cars.push([x - 3.5, y, z - 1, 0, i % 3]);
+      v.cars.push([x - 3.5, y, z + 5.8, 1.57, i % 3]);
     });
     // --- ağaçlar, çalılar, kayalar ---
     let tree = (x, z, big) => {
@@ -23860,7 +23860,7 @@ void main() {
         };
         for (let r of this.P.values()) Object.assign(r, { k: 0, d: 0, st: 0, best: 0, rank: 0, out: 0, ks: 1, kj: 1, cp: null, xt: 0, rw: 0, pb: null, ps: null, cpi: -1 });
         ((this.rn = 1), (this.rs = [0, 0]), (this.sm = 1));
-        ((this.pl = null), this.M.bb && this.bgInit());
+        ((this.pl = null), (this.cars = null), this.M.bb && (this.bgInit(), this.carInit()));
         (this.fill(), this.assign(), this.all({ t: "start", ...this.info() }));
         for (let r of this.P.values()) this.spawn(r);
       }
@@ -23914,6 +23914,8 @@ void main() {
           ch: this.ch.map((t) => [t.k, t.open]),
           cx: this.M.bb ? this.ch.filter((t) => t.tmp).map((t) => [oe(t.x), oe(t.y), oe(t.z), t.k, t.open]) : 0,
           pl: this.pl || 0,
+          car: this.cars ? this.cars.map((c) => [...this.carR(c), c.k, c.dead, c.st]) : 0,
+          pof: this.cars ? this.pmp.map((p, i) => (p.at ? i : -1)).filter((i) => i >= 0) : 0,
           T: this.T,
           t0: this.t0,
           end: this.end,
@@ -24082,7 +24084,7 @@ void main() {
         let e = this.P.get(t);
         if (
           e &&
-          (e.bot || ((this.mem || (this.mem = {}))[t] = [e.k, e.d, e.team, this.T, this.t0]),
+          (e.car != null && this.carOut(e, 1), e.bot || ((this.mem || (this.mem = {}))[t] = [e.k, e.d, e.team, this.T, this.t0]),
           this.P.delete(t),
           this.all({ t: "left", id: t }),
           this.all({ t: "feed", s: e.name + " ayrıldı" }),
@@ -24210,6 +24212,7 @@ void main() {
         }
       }
       kill(t, e, n, s) {
+        t.car != null && this.carOut(t, 1);
         ((t.hp = 0), (t.al = 0), t.d++, (t.st = 0), (t.aw = t.rT = 0));
         let r = !e || e === t;
         if (!r) {
@@ -24266,7 +24269,7 @@ void main() {
           this.uk && (this.uk.fire("e_die", t, null, null, r ? null : e), r || this.uk.fire("e_kill", e, null, null, t)),
           t.sp && t.sp.a > 0 && this.M.br && this.addChest(t.x, t.y, t.z, t.sp),
           t.bag && t.bag.a > 0 && this.addChest(t.x + 0.9, t.y, t.z + 0.4, t.bag),
-          this.M.bb && ((t.sp = t.bag = null), (t.sky = t.inp = 0)),
+          this.M.bb && ((t.sp = t.bag = null), (t.sky = t.inp = 0), (t.car = null)),
           this.check());
       }
       addChest(t, e, n, s, r = 0) {
@@ -24412,6 +24415,7 @@ void main() {
       splash(t, e, n, s, r) {
         let a = Lt[r];
         this.all({ t: "boom", x: oe(t), y: oe(e), z: oe(n), r: a.spl });
+        this.M.bb && this.carSpl(t, e, n, s, r);
         for (let o of [...this.P.values()]) {
           if (!o.al) continue;
           let l = o.x,
@@ -24553,6 +24557,13 @@ void main() {
               )
                 return;
               let r = e.rt ?? this.T;
+              // Uçakta ve arabada yer sunucudan gelir; yalnız bakış ve silah alınır
+              if (this.M.bb && (n.inp || n.car != null)) {
+                e.c != null && ((n.lc = e.c), (n.lr = r), (n.pg = e.pg || 0));
+                (([, , , n.yaw, n.pt] = s), (n.fl = s[6] & 1536), (n.w = s[7]), (n.ts = 0));
+                n.sp && e.sa != null && !(n.saT > this.T) && ((n.sp.a = Math.min(n.sp.a, e.sa)), n.sp.a <= 0 && ((n.saT = this.T + 0.6), this.bgSp(n)));
+                return;
+              }
               if (e.c != null) {
                 if (e.c < (n.lc || -1) || !this.moveOk(n, s) || !this.clkOk(n, e.c, r)) return;
                 ((n.lc = e.c), (n.lr = r), (n.pg = e.pg || 0));
@@ -24571,7 +24582,7 @@ void main() {
               break;
             }
             case "sh": {
-              if (!n.al || this.phase == "end") return;
+              if (!n.al || this.phase == "end" || (n.car != null && !n.seat)) return;
               let s = Lt[e.w];
               if (!s || !s.cd || (this.M.zm && n.team == 1 && e.w != 2) || this.ng(n, e.w)) return;
               if (!this.owns(n, e.w)) {
@@ -24591,6 +24602,7 @@ void main() {
               if (!this.magOk(n, s, e.w)) return;
               (n.bk--, this.all({ t: "sh", id: t, w: e.w, e: Array.isArray(e.e) ? e.e.slice(0, 48).map((r) => +r || 0) : [] }, t), (n.prot = 0), (n.noise = this.T));
               s.mag && this.hsOk(n, e.h);
+              this.M.bb && this.carShot(n, e.e, s);
               let hk = {};
               for (let r of (e.h || []).slice(0, s.pel || 1)) {
                 let a = this.P.get(r[0]);
@@ -24639,6 +24651,15 @@ void main() {
                 this.M.bb || (n.sp = null),
                 this.send(t, { t: "sp", x: n.x, y: n.y, z: n.z, yaw: n.yaw, w: n.start, eq: n.eq }),
                 this.M.bb && (n.inp && this.send(t, { t: "pln", p: this.pl }), n.sky && this.send(t, { t: "sky", x: n.x, y: n.y, z: n.z }), this.bgInv(n)));
+              break;
+            case "ce":
+              this.M.bb && this.carIn(n, e.i | 0);
+              break;
+            case "cx":
+              this.M.bb && n.car != null && this.carOut(n);
+              break;
+            case "cd":
+              this.M.bb && n.car != null && this.carDr(n, e);
               break;
             case "jmp":
             case "sw":
@@ -25040,6 +25061,7 @@ void main() {
           }
         }
         this.all({ t: "sh", id: t.id, w: t.w, e: G });
+        this.M.bb && this.carShot(t, G, h);
       }
       // Üstüne gelen duvarı görür: alçaksa atlar, değilse en yakın boşluğa koşar
       solid(t, e, n) {
@@ -25164,6 +25186,7 @@ void main() {
           return this.finish(
             this.M.br ? ([...this.P.values()].filter((n) => n.al).sort((n, s) => s.hp - n.hp)[0]?.id ?? null) : void 0,
           );
+        this.M.bb && this.carTick(t);
         this.M.bb && this.pl && e < this.pl[6] + 1 && this.phase == "play" && this.bgTick(t);
         for (let n of [...this.P.values()]) {
           if (!n.al) {
@@ -25532,6 +25555,182 @@ void main() {
     bgMsg(t, e) {
       if (e.t == "jmp") t.inp && this.pl && this.T > this.pl[5] + 1.5 && this.bgSky(t, ...((n) => [n[0], n[1] - 3, n[2]])(bgPl(this.pl, this.T)));
       else if (e.t == "sw") t.al && t.sp && t.bag && (([t.sp, t.bag] = [t.bag, t.sp]), (t.saT = this.T + 0.7), (t.ow = { w: t.bag.w, t: this.T }));
+    },
+  });
+  // --- Arabalar: oda tarafı ---
+  var carK = [
+      { n: ["Araba", "Car"], v: 21, a: 11, hp: 320, s: 4 },
+      { n: ["Spor araba", "Sports car"], v: 29, a: 16, hp: 230, s: 2 },
+      { n: ["Kamyonet", "Pickup"], v: 17.5, a: 9.5, hp: 480, s: 4 },
+    ],
+    carKS = [[-0.45, 0.15], [0.45, 0.15], [-0.45, -0.95], [0.45, -0.95]],
+    carP = (c, s) => {
+      let t = Math.sin(c.yaw),
+        e = Math.cos(c.yaw),
+        [n, r] = carKS[s];
+      return [c.x + t * r - e * n, c.y + 0.42, c.z + e * r + t * n];
+    },
+    // Gövde üç kutuyla temsil edilir; araba dönünce kutular yerinde güncellenir
+    carQ = (c) => {
+      let t = Math.sin(c.yaw),
+        e = Math.cos(c.yaw);
+      c.q || (c.q = [-1.25, 0, 1.25].map((n) => ({ o: n, car: c.i })));
+      for (let n of c.q) {
+        let s = c.x + t * n.o,
+          r = c.z + e * n.o;
+        ((n.x0 = s - 0.85), (n.x1 = s + 0.85), (n.z0 = r - 0.85), (n.z1 = r + 0.85), (n.y0 = c.y), (n.y1 = c.y + 1));
+      }
+      return c.q;
+    },
+    // Noktanın arabaya göre yeri: [sağ, ileri]
+    carL = (c, x, z) => {
+      let t = Math.sin(c.yaw),
+        e = Math.cos(c.yaw),
+        n = x - c.x,
+        s = z - c.z;
+      return [-e * n + t * s, t * n + e * s];
+    };
+  Object.assign(Gc.prototype, {
+    carInit() {
+      ((this.cars = this.v.cars.map((c, i) => ({ i, x: c[0], y: c[1], z: c[2], yaw: c[3], k: c[4], v: 0, hp: carK[c[4]].hp, f: 50, st: Array(carK[c[4]].s).fill(null), dead: 0, d: 0 }))),
+        (this.pmp = this.v.pumps.map((p) => ({ x: p[0], y: p[1], z: p[2], hp: 70, at: 0 }))),
+        (this.cuT = 0));
+      for (let c of this.cars) this.v.dyn.push(...carQ(c));
+    },
+    carR(c) {
+      return [c.i, oe(c.x), oe(c.y), oe(c.z), Math.round(c.yaw * 1e3) / 1e3, oe(c.v), Math.round(c.f * 10) / 10, Math.ceil(c.hp)];
+    },
+    carS(c) {
+      this.all({ t: "cst", i: c.i, s: c.st });
+    },
+    carIn(t, i) {
+      let c = this.cars && this.cars[i];
+      if (!c || c.dead || !t.al || t.inp || t.sky || t.car != null || Math.hypot(c.x - t.x, c.z - t.z) > 4.6 || Math.abs(c.y - t.y) > 2.5) return;
+      let s = c.st.indexOf(null);
+      if (s < 0) return void this.send(t.id, { t: "say", s: 1 });
+      ((c.st[s] = t.id), (t.car = i), (t.seat = s), s || ((c.mt = this.T), (c.v = 0)));
+      this.carS(c);
+    },
+    carOut(t, e) {
+      let c = this.cars && this.cars[t.car];
+      if (t.car == null) return;
+      t.car = null;
+      if (!c) return;
+      ((c.st[t.seat] = null), t.seat || ((c.v = 0), (c.d = 1)));
+      let n = null;
+      for (let [s, r] of [[-1.9, 0], [1.9, 0], [-1.9, -1.5], [1.9, -1.5], [0, -3.2], [0, 3.2]]) {
+        let a = Math.sin(c.yaw),
+          o = Math.cos(c.yaw),
+          l = c.x + a * r - o * s,
+          h = c.z + o * r + a * s,
+          u = this.v.floor(l, c.y + 1.6, h);
+        if (Math.abs(u - c.y) < 2.5 && !this.v.hit(l - 0.35, u + 0.02, h - 0.35, l + 0.35, u + 1.85, h + 0.35)) {
+          n = [l, u + 0.02, h];
+          break;
+        }
+      }
+      n = n || [c.x, c.y + 1.1, c.z];
+      (([t.x, t.y, t.z] = n), Object.assign(t, { hs: [], yq: [], airT: 0, inT: 0, lg: null, mt: this.T, tg: this.T + 0.6, db: Ja.buf, ub: 14 }));
+      (this.carS(c), e || t.bot || this.send(t.id, { t: "cxo", x: oe(n[0]), y: oe(n[1]) + 0.01, z: oe(n[2]) }));
+    },
+    carDr(t, e) {
+      let c = this.cars && this.cars[t.car],
+        n = e.a;
+      if (!c || t.seat || !Array.isArray(n) || n.length < 5 || !n.every(Number.isFinite)) return;
+      let s = St(this.T - (c.mt || 0), 0, 1),
+        r = carK[c.k].v;
+      c.mt = this.T;
+      c.bd = Math.min(r * 1.2, (c.bd ?? 6) + s * (r + 5));
+      let a = Math.hypot(n[0] - c.x, n[2] - c.z);
+      // Işınlanan ya da duvara giren araba eski yerine çekilir
+      if (a > c.bd + 1.5 || n[1] - c.y > 3 + 14 * s || this.v.g(Math.floor(n[0] * 2), Math.floor((n[1] + 0.9) * 2), Math.floor(n[2] * 2))) return void this.send(t.id, { t: "cbk", a: this.carR(c) });
+      c.bd -= a;
+      ((c.x = St(n[0], 2, 510)), (c.y = St(n[1], 0, 90)), (c.z = St(n[2], 2, 510)), (c.yaw = n[3] % 6.2832), (c.v = St(n[4], -9, r * 1.1)), (c.d = 1), carQ(c));
+      n[5] > 9 && this.carHit(c, (n[5] - 8) * 7, null);
+    },
+    carHit(c, e, n) {
+      if (c.dead || this.phase != "play") return;
+      ((c.hp -= e), (c.d = 1), n && (c.by = n.id));
+      if (c.hp > 0) return;
+      ((c.dead = 1), (this.v.dyn = this.v.dyn.filter((s) => s.car !== c.i)));
+      let s = c.st.map((r) => r && this.P.get(r)).filter(Boolean),
+        r = this.P.get(c.by) || null;
+      for (let a of s) this.carOut(a);
+      this.all({ t: "cb", i: c.i });
+      for (let a of s) a.al && this.hurt(a, 85, r && r !== a ? r : null, -5);
+      this.splash(c.x, c.y + 0.8, c.z, r, this.splW());
+    },
+    splW() {
+      return this.sw_ ?? (this.sw_ = Lt.find((t) => t.spl && !t.fall)?.id ?? Lt.find((t) => t.spl).id);
+    },
+    pmpHit(p, e, n) {
+      if (p.at > this.T || this.phase != "play") return;
+      if ((p.hp -= e) > 0) return;
+      ((p.at = this.T + 60), (p.hp = 70), this.all({ t: "pmp", i: this.pmp.indexOf(p), on: 0 }), this.splash(p.x, p.y + 0.3, p.z, n, this.splW()));
+    },
+    // Mermi uçlarının arabaya ya da pompaya gelip gelmediği
+    carShot(t, e, n) {
+      if (!this.cars || !Array.isArray(e)) return;
+      for (let s = 0; s + 2 < e.length && s < 48; s += 4) {
+        let [r, a, o] = [+e[s], +e[s + 1], +e[s + 2]];
+        for (let c of this.cars) {
+          if (c.dead || Math.abs(c.x - r) > 3 || Math.abs(c.z - o) > 3) continue;
+          let l = carL(c, r, o);
+          if (Math.abs(l[0]) < 1.3 && Math.abs(l[1]) < 2.4 && a > c.y - 0.3 && a < c.y + 1.3) {
+            this.carHit(c, n.dmg, t);
+            break;
+          }
+        }
+        for (let p of this.pmp) Math.hypot(p.x - r, p.z - o) < 0.95 && Math.abs(p.y + 0.3 - a) < 1.6 && this.pmpHit(p, n.dmg, t);
+      }
+    },
+    carSpl(t, e, n, s, r) {
+      if (!this.cars) return;
+      let a = Lt[r];
+      for (let c of this.cars) {
+        let o = Math.hypot(c.x - t, c.y + 0.5 - e, c.z - n);
+        c.dead || o > a.spl + 1.6 || this.carHit(c, a.dmg * 1.7 * (1 - (0.6 * o) / (a.spl + 1.6)), s);
+      }
+      for (let p of this.pmp) Math.hypot(p.x - t, p.y - e, p.z - n) < a.spl && this.pmpHit(p, a.dmg, s);
+    },
+    carTick(t) {
+      if (!this.cars) return;
+      for (let c of this.cars) {
+        if (c.dead) continue;
+        let e = c.st[0] && this.P.get(c.st[0]),
+          n = Math.abs(c.v);
+        if (e) {
+          this.T - (c.mt || 0) > 1.2 && c.v && ((c.v = 0), (c.d = 1));
+          c.f > 0 && ((c.f = Math.max(0, c.f - 1.11 * t * (0.06 + (0.94 * n) / carK[c.k].v))), (c.d = 1));
+        }
+        if (n < 5 && c.f < 100) {
+          let s = this.v.zones.findIndex((r) => c.x > r[0] && c.x < r[3] && c.z > r[2] && c.z < r[4] && Math.abs(c.y - r[1]) < 1.5);
+          s >= 0 && (!(this.pmp[s * 2].at > this.T) || !(this.pmp[s * 2 + 1].at > this.T)) && ((c.f = Math.min(100, c.f + 10 * t)), (c.d = 1));
+        }
+        for (let s = 0; s < c.st.length; s++) {
+          let r = c.st[s] && this.P.get(c.st[s]);
+          r ? (([r.x, r.y, r.z] = carP(c, s)), (r.ts = 0), (r.h = 1.3), s || (r.yaw = c.yaw)) : c.st[s] && ((c.st[s] = null), this.carS(c));
+        }
+        // Çarpma
+        if (n > 6 && this.phase == "play")
+          for (let s of this.P.values()) {
+            if (!s.al || s.car != null || s.inp || s.sky || Math.abs(s.x - c.x) > 3.4 || Math.abs(s.z - c.z) > 3.4 || s.y > c.y + 1 || s.y < c.y - 1.6 || (s.cT || 0) > this.T) continue;
+            let r = carL(c, s.x, s.z);
+            if (Math.abs(r[0]) > 1.3 || Math.abs(r[1]) > 2.7) continue;
+            s.cT = this.T + 0.9;
+            s.bot && ((s.vx += Math.sin(c.yaw) * c.v * 0.8), (s.vz += Math.cos(c.yaw) * c.v * 0.8), (s.vy = 5), (s.gr = 0));
+            s.bot || this.send(s.id, { t: "psh", x: oe(Math.sin(c.yaw) * c.v * 0.8), z: oe(Math.cos(c.yaw) * c.v * 0.8) });
+            s.tg = this.T + 0.8;
+            this.hurt(s, n * 4.2, e || null, -5);
+          }
+      }
+      for (let p of this.pmp) p.at && p.at < this.T && ((p.at = 0), this.all({ t: "pmp", i: this.pmp.indexOf(p), on: 1 }));
+      if ((this.cuT += t) > 0.062) {
+        this.cuT = 0;
+        let e = [];
+        for (let c of this.cars) c.d && !c.dead && (e.push(this.carR(c)), (c.d = 0));
+        e.length && this.all({ t: "cu", a: e });
+      }
     },
   });
   var We = {
@@ -29101,6 +29300,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     if (!_t || !_t.big) return;
     bgBuild(BG.rg.length < 40 ? 30 : 7);
     BG.dome && BG.dome.position.copy(Ct.position);
+    carFx(i);
     if ((BG.vt -= i) < 0) {
       BG.vt = 0.15;
       let t = bgFar() + 24,
@@ -29144,6 +29344,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
   }
   // Uçaktayken hareket yok; zıplama tuşu atlatır
   function bgMv(t, e) {
+    if (D.car != null && carMv(t, e)) return 1;
     if (!D.inp || !BG.pl) return 0;
     let n = bgPl(BG.pl, Mr());
     (([D.x, D.y, D.z] = n), (D.vx = D.vy = D.vz = 0), (D.gr = 0), (D.jumped = D.dashed = D.padded = 0), (D.land = 0));
@@ -29213,9 +29414,280 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       ((x.strokeStyle = "#ffe27a"), (x.lineWidth = 3), x.setLineDash([7, 6]), x.beginPath(), x.moveTo(BG.pl[0], BG.pl[1]), x.lineTo(BG.pl[2], BG.pl[3]), x.stroke(), x.setLineDash([]), (x.fillStyle = "#ffe27a"), x.beginPath(), x.arc(e[0], e[2], 6, 0, 7), x.fill());
     }
     ((x.font = "bold 13px sans-serif"), (x.textAlign = "center"), (x.lineWidth = 3), (x.strokeStyle = "rgba(0,0,0,.75)"), (x.fillStyle = "#fff"));
+    if (_t.big) for (let e of _t.zones) ((x.fillStyle = "#ffcf3d"), x.fillRect(e[0], e[2], 6, 8));
+    for (let e of BG.cars || []) e.dead || ((x.fillStyle = D.car === e.i ? "#4dff88" : "#ff6ad5"), x.fillRect(e.x - 2, e.z - 2, 4, 4));
+    x.fillStyle = "#fff";
     for (let e of BWn) (x.strokeText(L(e[0], e[1]), e[2], e[3]), x.fillText(L(e[0], e[1]), e[2], e[3]));
     let t = D.al ? D : { x: Ct.position.x, z: Ct.position.z };
     (x.save(), x.translate(t.x, t.z), x.rotate(Math.PI - Me), (x.fillStyle = "#4dff88"), (x.strokeStyle = "#062"), (x.lineWidth = 1.5), x.beginPath(), x.moveTo(0, -9), x.lineTo(6, 7), x.lineTo(0, 4), x.lineTo(-6, 7), x.closePath(), x.fill(), x.stroke(), x.restore());
+  }
+  // --- Arabalar: çizim ve sürüş ---
+  function boxG(L) {
+    let P = [],
+      M = [],
+      C = [],
+      X = [],
+      t = new Tt();
+    for (let [w, h, d, x, y, z, c, k = 1] of L) {
+      t.set(c).multiplyScalar(k);
+      for (let a = 0; a < 3; a++)
+        for (let s of [1, -1]) {
+          let b = (a + 1) % 3,
+            e = (a + 2) % 3,
+            q = P.length / 3,
+            H = [w / 2, h / 2, d / 2],
+            O2 = [x, y, z];
+          for (let [u, v] of s > 0 ? [[-1, -1], [1, -1], [1, 1], [-1, 1]] : [[-1, -1], [-1, 1], [1, 1], [1, -1]]) {
+            let r = [0, 0, 0],
+              n = [0, 0, 0];
+            ((r[a] = O2[a] + s * H[a]), (r[b] = O2[b] + u * H[b]), (r[e] = O2[e] + v * H[e]), (n[a] = s));
+            (P.push(...r), M.push(...n), C.push(t.r, t.g, t.b));
+          }
+          X.push(q, q + 1, q + 2, q, q + 2, q + 3);
+        }
+    }
+    let g = new vn();
+    return (g.setAttribute("position", new Re(P, 3)), g.setAttribute("normal", new Re(M, 3)), g.setAttribute("color", new Re(C, 3)), g.setIndex(X), g);
+  }
+  var carGm = {},
+    carGeo = (k, i) => {
+      let c = [[15158332, 3447003, 16042281, 15921906, 3066993], [16007990, 16763904, 2003199, 11167487], [3111113, 9268835, 12632256, 14251782]][k],
+        m = c[i % c.length],
+        key = k + "|" + m;
+      if (carGm[key]) return carGm[key];
+      let d = 2436149,
+        L =
+          k == 1
+            ? [[1.8, 0.34, 4.1, 0, 0.52, 0, m], [1.5, 0.2, 1.2, 0, 0.76, 1.35, m, 0.9], [1.7, 0.24, 1, 0, 0.78, -1.5, m, 0.9], [1.9, 0.12, 0.35, 0, 1.12, -1.95, m, 0.75], [0.1, 0.3, 0.1, 0.7, 0.95, -1.95, d], [0.1, 0.3, 0.1, -0.7, 0.95, -1.95, d], [0.25, 0.03, 4.12, 0.3, 0.89, 0, 16777215], [0.25, 0.03, 4.12, -0.3, 0.89, 0, 16777215]]
+            : k == 2
+              ? [[2, 0.45, 4.3, 0, 0.62, 0, m], [1.9, 0.32, 1.2, 0, 0.98, 1.5, m, 0.95], [0.12, 0.45, 1.9, 0.94, 1, -1.15, m, 0.85], [0.12, 0.45, 1.9, -0.94, 1, -1.15, m, 0.85], [1.9, 0.45, 0.12, 0, 1, -2.08, m, 0.85], [0.1, 0.75, 0.1, 0.85, 1.35, -0.45, d], [0.1, 0.75, 0.1, -0.85, 1.35, -0.45, d], [1.8, 0.1, 0.1, 0, 1.72, -0.45, d]]
+              : [[1.9, 0.42, 4.1, 0, 0.55, 0, m], [1.75, 0.22, 1.15, 0, 0.86, 1.4, m, 0.95], [1.8, 0.22, 0.6, 0, 0.86, -1.72, m, 0.95], [0.1, 0.32, 2.2, 0.9, 0.88, -0.3, m, 0.88], [0.1, 0.32, 2.2, -0.9, 0.88, -0.3, m, 0.88]];
+      // Koltuklar, ön cam, farlar, tampon
+      for (let [x, z] of k == 1 ? carKS.slice(0, 2) : carKS) L.push([0.6, 0.12, 0.55, x, 0.8, z, 3289650], [0.6, 0.5, 0.12, x, 1.02, z - 0.32, 3289650]);
+      L.push([1.6, 0.42, 0.06, 0, 1.12, 0.86, 9425151], [0.34, 0.16, 0.06, 0.65, 0.68, k == 2 ? 2.16 : 2.06, 16773594], [0.34, 0.16, 0.06, -0.65, 0.68, k == 2 ? 2.16 : 2.06, 16773594], [0.34, 0.14, 0.06, 0.65, 0.68, k == 2 ? -2.16 : -2.06, 14365491], [0.34, 0.14, 0.06, -0.65, 0.68, k == 2 ? -2.16 : -2.06, 14365491], [1.95, 0.16, 0.2, 0, 0.36, 2.08, d], [1.95, 0.16, 0.2, 0, 0.36, -2.08, d], [0.1, 0.24, 0.24, -0.45, 1.02, 0.66, d]);
+      return (carGm[key] = boxG(L));
+    },
+    carW = null,
+    carMk = (i, k) => {
+      let g = new Ve(),
+        b = new kt(carGeo(k, i), qr);
+      carW || (carW = boxG([[0.28, 0.72, 0.5, 0, 0, 0, 1777699], [0.28, 0.5, 0.72, 0, 0, 0, 1777699], [0.3, 0.3, 0.3, 0, 0, 0, 12173006]]));
+      (g.add(b), (g.rotation.order = "YXZ"), (b.castShadow = !0));
+      g.w = [[-0.88, 1.3], [0.88, 1.3], [-0.88, -1.3], [0.88, -1.3]].map(([x, z]) => {
+        let w = new kt(carW, qr);
+        return (w.position.set(x, 0.36, z), (w.rotation.order = "YXZ"), g.add(w), w);
+      });
+      return g;
+    };
+  function carLoad(L, P) {
+    for (let c of BG.cars || []) c.g && ie.remove(c.g);
+    ((BG.cars = (L || []).map((a) => {
+      let c = { i: a[0], x: a[1], y: a[2], z: a[3], yaw: a[4], v: a[5], f: a[6], hp: a[7], k: a[8], dead: a[9], st: a[10] || [], t: null, s: 0, p: 0, r: 0, vy: 0, wr: 0 };
+      if (!c.dead) ((c.g = carMk(c.i, c.k)), (c.g.visible = !1), ie.add(c.g), _t.dyn.push(...carQ(c)));
+      return c;
+    })),
+      (BG.pof = {}),
+      (BG.drv = 0),
+      (D.car = null));
+    for (let i of P || []) BG.pof[i] = 1;
+  }
+  function carMsg(i) {
+    let C = BG.cars || [];
+    if (i.t == "cu")
+      for (let a of i.a) {
+        let c = C[a[0]];
+        if (!c) continue;
+        ((c.f = a[6]), (c.hp = a[7]));
+        (D.car === c.i && BG.drv) || ((c.t = { x: a[1], y: a[2], z: a[3], yaw: a[4], v: a[5], at: Zt() }), (c.v = a[5]));
+      }
+    else if (i.t == "cst") {
+      let c = C[i.i];
+      if (!c) return;
+      c.st = i.s;
+      let s = i.s.indexOf(Ht);
+      if (s >= 0) {
+        D.car !== c.i && ((Me = c.yaw), (ri = -0.1), ct("land"));
+        ((D.car = c.i), (BG.drv = s ? 0 : 1), (BG.seat = s), s || ((c.t = null), (c.v = 0)));
+        // Kendi arabasının kutuları mermisini ve sürüşünü engellemesin
+        _t.dyn = _t.dyn.filter((q) => q.car !== c.i);
+      } else if (D.car === c.i) ((D.car = null), (BG.drv = 0), _t.dyn.push(...carQ(c)));
+    } else if (i.t == "cxo") ((D.x = i.x), (D.y = i.y), (D.z = i.z), (D.vx = D.vy = D.vz = 0), (D.h = Gf));
+    else if (i.t == "cbk") {
+      let c = C[i.a[0]];
+      c && ((c.x = i.a[1]), (c.y = i.a[2]), (c.z = i.a[3]), (c.yaw = i.a[4]), (c.v = 0));
+    } else if (i.t == "cb") {
+      let c = C[i.i];
+      if (!c) return;
+      ((c.dead = 1), c.g && ie.remove(c.g), (_t.dyn = _t.dyn.filter((q) => q.car !== c.i)));
+      os(c.x, c.y + 0.8, c.z, 34, ["#2b2f36", "#ff8a3d", "#ffcf6b", "#8d939c"], 9, 0.16, 1.4, 10);
+    } else if (i.t == "pmp") BG.pof[i.i] = i.on ? 0 : 1;
+    else if (i.t == "psh") ((D.vx += i.x), (D.vz += i.z), (D.vy = 5), (D.gr = 0));
+    else if (i.t == "say") bn(L("Araba dolu", "The car is full"), "#ffcf6b");
+  }
+  function carSim(c, t, dt) {
+    let K = carK[c.k],
+      v = _t,
+      n = Math.max(1, Math.ceil(dt / 0.017)),
+      e = dt / n;
+    c.bp = 0;
+    let hitAt = (x, y, z, w, p) => {
+      let s = Math.sin(w),
+        o = Math.cos(w);
+      for (let q of [1.4, 0, -1.4]) {
+        let X = x + s * q,
+          Z = z + o * q,
+          Y = y + p * (q + Math.sign(q) * 0.8) + 0.68;
+        if (v.hit(X - 0.8, Y, Z - 0.8, X + 0.8, Y + 0.7, Z + 0.8)) return 1;
+      }
+      return 0;
+    };
+    for (let i = 0; i < n; i++) {
+      let m = v.M[St(c.x | 0, 0, 511) + (St(c.z | 0, 0, 511) << 9)],
+        w = c.y < v.wl - 0.3,
+        top = K.v * (m == 2 || m == 1 || m == 18 || c.y > v.hy(c.x, c.z) + 0.4 ? 1 : c.k == 2 ? 0.9 : 0.74) * (w ? 0.3 : 1),
+        go2 = c.f > 0,
+        f = t.f;
+      if (f > 0.05 && (go2 || c.v < 0)) c.v += K.a * f * e * (c.v < 0 ? 2.4 : Math.max(0, 1.15 - c.v / top));
+      else if (f < -0.05) c.v += (c.v > 0 ? 26 : go2 && c.v > -7.5 ? 9 : 0) * f * e;
+      else c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 3.4 * e);
+      c.v > top && (c.v -= (c.v - top) * 2.4 * e);
+      t.br && (c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 30 * e));
+      c.s += (t.r - c.s) * Math.min(1, 8 * e);
+      let a = Math.abs(c.v),
+        y = c.yaw - c.s * 2.15 * Math.min(1, a / 6) * (1 - 0.42 * Math.min(1, a / 28)) * Math.sign(c.v) * (t.br && a > 5 ? 1.5 : 1) * e;
+      hitAt(c.x, c.y, c.z, y, c.p) || (c.yaw = y);
+      let s = Math.sin(c.yaw),
+        o = Math.cos(c.yaw),
+        X = c.x + s * c.v * e,
+        Z = c.z + o * c.v * e;
+      if (!hitAt(X, c.y, Z, c.yaw, c.p)) ((c.x = X), (c.z = Z));
+      else {
+        let sx = Math.abs(s) > 0.35 && !hitAt(X, c.y, c.z, c.yaw, c.p),
+          sz = Math.abs(o) > 0.35 && !hitAt(c.x, c.y, Z, c.yaw, c.p);
+        if (sx || sz) (sx ? (c.x = X) : (c.z = Z), (c.v *= 1 - 2.2 * e));
+        else ((c.bp = Math.max(c.bp, a)), (c.v *= -0.28), Math.abs(c.v) < 0.6 && (c.v = 0));
+      }
+      ((c.x = St(c.x, 3, 509)), (c.z = St(c.z, 3, 509)));
+      let h = (a, b) => v.floor(c.x + s * b - o * a, c.y + 1.05, c.z + o * b + s * a),
+        fl = h(-0.8, 1.35),
+        fr = h(0.8, 1.35),
+        bl = h(-0.8, -1.35),
+        br = h(0.8, -1.35),
+        F = Math.max(fl, fr),
+        B = Math.max(bl, br),
+        G = (F + B) / 2;
+      if (c.y > G + 0.12) ((c.vy -= 22 * e), (c.y = Math.max(G, c.y + c.vy * e)), c.y <= G + 0.001 && (c.vy = 0));
+      else ((c.y += (G - c.y) * Math.min(1, 15 * e)), (c.vy = 0));
+      ((c.p += (St((F - B) / 2.7, -0.7, 0.7) - c.p) * Math.min(1, 9 * e)), (c.r += (St((fr + br - fl - bl) / 3.2, -0.5, 0.5) - c.r) * Math.min(1, 9 * e)));
+    }
+  }
+  // Arabadayken: sürücü arabayı kendi cihazında sürer, yolcu oturur
+  function carMv(t, e) {
+    let c = D.car != null && BG.cars && BG.cars[D.car];
+    if (!c) return 0;
+    if (BG.drv) {
+      carSim(c, { f: t.f, r: t.r, br: Cn.Space || wd }, e);
+      c.bp > 6 && ((ss = Math.max(ss, 0.4)), ct("land"));
+      ((BG.cbp = Math.max(BG.cbp || 0, c.bp)));
+      if (Zt() - (BG.cs || 0) > 0.062) {
+        BG.cs = Zt();
+        let n = (s) => Math.round(s * 100) / 100;
+        (pi({ t: "cd", a: [n(c.x), n(c.y), n(c.z), Math.round(c.yaw * 1e3) / 1e3, n(c.v), n(BG.cbp || 0)] }), (BG.cbp = 0));
+      }
+      // Kamera, bakılmadığı sürece arabanın arkasına döner
+      Math.abs(Ji(BG.my ?? Me, Me)) > 0.004 && (BG.mt = Zt());
+      Zt() - (BG.mt || 0) > 0.8 && Math.abs(c.v) > 3 && (Me += Ji(Me, c.yaw + (c.v < -2 ? Math.PI : 0) * 0) * Math.min(1, 2.6 * e));
+      BG.my = Me;
+    }
+    (([D.x, D.y, D.z] = carP(c, BG.seat || 0)), (D.vx = D.vy = D.vz = 0), (D.gr = 1), (D.h = 1.3), (D.sl = D.da = 0), (D.jumped = D.dashed = D.padded = D.land = 0));
+    return 1;
+  }
+  function carFx(i) {
+    if (!BG.cars) return;
+    let F = [70, 120, 230][N.set.q],
+      n = Ct.position;
+    BG.nc = -1;
+    let bd = 3.6;
+    for (let c of BG.cars) {
+      if (c.dead) continue;
+      let me = D.car === c.i;
+      if (c.t && !(me && BG.drv)) {
+        let t = Math.min(0.25, Zt() - c.t.at),
+          k = Math.min(1, 10 * i),
+          s = c.t.x + Math.sin(c.t.yaw) * c.t.v * t,
+          r = c.t.z + Math.cos(c.t.yaw) * c.t.v * t,
+          px = c.x,
+          pz = c.z;
+        Math.hypot(s - c.x, r - c.z) > 12 && (k = 1);
+        ((c.x += (s - c.x) * k), (c.z += (r - c.z) * k), (c.y += (c.t.y - c.y) * k), (c.yaw += Ji(c.yaw, c.t.yaw) * k));
+        let w = Math.sin(c.yaw) * 1.35,
+          o = Math.cos(c.yaw) * 1.35,
+          a = Math.hypot(c.x - n.x, c.z - n.z) < F ? _t.floor(c.x + w, c.y + 1.1, c.z + o) - _t.floor(c.x - w, c.y + 1.1, c.z - o) : 0;
+        c.p += (St(a / 2.7, -0.7, 0.7) - c.p) * k;
+        Zt() - c.t.at > 0.6 && Math.abs(c.t.v) < 0.1 && Math.hypot(px - c.x, pz - c.z) < 0.001 && (c.t = null);
+      }
+      let d = Math.hypot(c.x - n.x, c.z - n.z);
+      if (((c.g.visible = d < F), (me || c.t) && carQ(c), !c.g.visible)) continue;
+      (c.g.position.set(c.x, c.y, c.z), c.g.rotation.set(-Math.atan(c.p), c.yaw, -Math.atan(c.r) * (me && BG.drv ? 1 : 0)));
+      c.wr += (c.v * i) / 0.36;
+      c.g.w.forEach((w, q) => w.rotation.set(c.wr, q < 2 ? -c.s * 0.45 : 0, 0));
+      c.hp < carK[c.k].hp * 0.35 && Q() < i * 14 && gn(c.x + Math.sin(c.yaw) * 1.4, c.y + 1.1, c.z + Math.cos(c.yaw) * 1.4, 0, 1.6, 0, c.hp < carK[c.k].hp * 0.15 ? "#ff8a3d" : "#4a4f57", 0.16, 1, 0);
+      Math.abs(c.v) > 9 && Q() < i * 16 && gn(c.x - Math.sin(c.yaw) * 2.1, c.y + 0.15, c.z - Math.cos(c.yaw) * 2.1, 0, 0.6, 0, "#b9b2a2", 0.1, 0.5, 0);
+      if (D.al && D.car == null && !D.sky && !D.inp && Math.abs(c.y - D.y) < 2) {
+        let r = Math.hypot(c.x - D.x, c.z - D.z);
+        r < bd && c.st.includes(null) && ((bd = r), (BG.nc = c.i));
+      }
+    }
+    // Yolcuları koltuğa oturt
+    for (let c of BG.cars)
+      if (!c.dead && c.g.visible)
+        c.st.forEach((t, s) => {
+          let e = t && t !== Ht && Jt.get(t);
+          if (!e || !e.ch || !e.ch.g.visible) return;
+          let r = carP(c, s);
+          (e.ch.g.position.set(...r), s || (e.ch.g.rotation.y = c.yaw));
+        });
+    for (let p in BG.pof)
+      if (BG.pof[p] && Q() < i * 12) {
+        let t = _t.pumps[p];
+        t && Math.hypot(t[0] - n.x, t[2] - n.z) < F && gn(t[0] + (Q() - 0.5) * 0.6, t[1] + 0.6, t[2] + (Q() - 0.5) * 0.6, 0, 1.8, 0, Q() < 0.5 ? "#ff8a3d" : "#3a3f47", 0.18, 0.9, 0);
+      }
+  }
+  function carCam() {
+    let c = D.car != null && BG.cars[D.car];
+    if (!c || !BG.drv) return;
+    let t = St(ri - 0.12, -0.9, 0.25),
+      e = 7.6 + Math.abs(c.v) * 0.07,
+      n = [-Math.sin(Me) * Math.cos(t) * e, 1.5 - Math.sin(t) * e, -Math.cos(Me) * Math.cos(t) * e],
+      s = Math.hypot(...n),
+      r = _t.ray(c.x, c.y + 1.5, c.z, n[0] / s, (n[1] - 0) / s, n[2] / s, s),
+      a = Math.max(0.35, (r ? r.t - 0.3 : s) / s);
+    (Ct.position.set(c.x + n[0] * a, c.y + 1.5 + n[1] * a, c.z + n[2] * a), Ct.lookAt(c.x + Math.sin(Me) * 4, c.y + 2.1, c.z + Math.cos(Me) * 4), (Ct.fv = N.set.fov * 0.9 + Math.abs(c.v) * 0.5));
+    Sv && ((Sv.g.rotation.y = c.yaw), Sv.g.position.set(D.x, D.y, D.z));
+  }
+  // E tuşu: arabaya bin / in. 1: işlendi
+  function carE() {
+    if (!BG.on || !D.al) return 0;
+    if (D.car != null) return (pi({ t: "cx" }), 1);
+    if (ur < 0 && BG.nc >= 0) return (pi({ t: "ce", i: BG.nc }), 1);
+    return 0;
+  }
+  function carHint() {
+    let t = D.al && D.car != null ? 2 : D.al && ur < 0 && BG.nc >= 0 ? 1 : 0;
+    if (t) {
+      let c = BG.cars[D.car != null ? D.car : BG.nc],
+        e = t == 2 ? L("Arabadan in", "Get out") : L(carK[c.k].n[0] + ": bin", carK[c.k].n[1] + ": get in");
+      ((H("hint").style.display = "block"), (H("hint").textContent = (be ? "" : "E · ") + e));
+      be && ((H("bE").style.display = ""), (H("bE").textContent = t == 2 ? L("İN", "GET OUT") : L("BİN", "GET IN")));
+    }
+    let n = H("crh"),
+      s = D.al && D.car != null && BG.cars[D.car];
+    if ((n.style.display = s ? "block" : "none") == "block") {
+      let e = BG.f0 != null && s.f > BG.f0 + 0.01;
+      Zt() - (BG.ft || 0) > 0.4 && ((BG.fl = e), (BG.f0 = s.f), (BG.ft = Zt()));
+      ((n.children[0].textContent = Math.round(Math.abs(s.v) * 3.6) + L(" km/s", " km/h")), (n.children[1].firstChild.style.width = s.f + "%"), (n.children[1].firstChild.style.background = s.f < 20 ? "#ff4d5e" : "#ffcf6b"));
+      n.children[2].textContent = BG.fl ? L("Benzin doluyor", "Refuelling") + " %" + Math.round(s.f) : s.f <= 0 ? L("Benzin bitti! Benzinliğe git", "Out of fuel!") : L("Benzin", "Fuel") + " %" + Math.round(s.f);
+    }
   }
   function wh(i, t) {
     for (let c of gl)
@@ -30154,7 +30626,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         for (let t of Jt.values()) t.ch && ie.remove(t.ch.g);
         for (let t of Jt.values()) t.pc && ie.remove(t.pc);
         (Object.assign(BG, { on: ue[le].bb ? 1 : 0, pl: i.pl || null, bag: null, bs: 0, sh: 0, vt: 0, ht: null }), (D.inp = D.sky = 0), bgMapT(!1));
-        (Jt.clear(), i.map == 5 && uySet(i.o && i.o.um), wh(i.map, i.seed), uoInit(i.map), uvD([]), (D.ks = D.kj = 1), upStart(i), rpReset(), npQ({}), _t.chests.forEach((t, e) => cl(e, t[0], t[1], t[2], i.ch[e][0], i.ch[e][1])));
+        (Jt.clear(), i.map == 5 && uySet(i.o && i.o.um), wh(i.map, i.seed), carLoad(i.car, i.pof), uoInit(i.map), uvD([]), (D.ks = D.kj = 1), upStart(i), rpReset(), npQ({}), _t.chests.forEach((t, e) => cl(e, t[0], t[1], t[2], i.ch[e][0], i.ch[e][1])));
         for (let t of i.cx || []) cl(bi.length, ...t);
         for (let t of i.bar) vd(t);
         for (let t of [900, 3500])
@@ -30216,6 +30688,16 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       case "inv":
         bgInv(i);
         break;
+      case "cu":
+      case "cst":
+      case "cxo":
+      case "cbk":
+      case "cb":
+      case "pmp":
+      case "psh":
+      case "say":
+        carMsg(i);
+        break;
       case "shd":
         BG.sh = i.v;
         break;
@@ -30223,7 +30705,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         bn(L("Bir hakkın daha var: 5 saniyede paraşütle dönüyorsun", "One more chance: you parachute back in 5 seconds"), "#8fffb6");
         break;
       case "sp": {
-        ((D.inp = 0), (BG.bag = null), (BG.bs = 0));
+        ((D.inp = 0), (D.car = null), (BG.drv = 0), (BG.bag = null), (BG.bs = 0));
         (Object.assign(D, Za(i.x, i.y, i.z)),
           (D.al = 1),
           (Me = i.yaw),
@@ -31199,7 +31681,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         ? `<b class="${ue[le].team ? (r.team ? (ue[le].zm ? "zg" : "or") : "bl") : r.id === Ht ? "me" : ""}">${bh(r)}</b>`
         : "";
     G0(
-      `${n(e)} <i>${i.w == -2 ? "bölge" : i.w == -1 ? "düştü" : i.w == 2 ? en[e?.kn | 0].n : Lt[i.w]?.n || ""}${i.h ? " ⊕" : ""}</i> ${n(t)}`,
+      `${n(e)} <i>${i.w == -2 ? "bölge" : i.w == -5 ? "araba" : i.w == -1 ? "düştü" : i.w == 2 ? en[e?.kn | 0].n : Lt[i.w]?.n || ""}${i.h ? " ⊕" : ""}</i> ${n(t)}`,
       i.a === Ht || i.b === Ht,
     );
     let s = tl(t ? t.skin : 0, t && ue[le].team ? t.team : null).cols;
@@ -31824,6 +32306,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     },
     ur = -1,
     Gd = () => {
+      if (carE()) return;
       ur < 0 && npTalk();
       ur >= 0 && D.al && (TU && (TU.op = 1), pi({ t: "op", i: ur }));
     },
@@ -32577,6 +33060,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           le == "bb" &&
           Math.hypot(n.x - rn[6], n.z - rn[7]) > rn[3] &&
           ((i.setLineDash([3, 3]), i.beginPath(), i.moveTo(n.x, n.z), i.lineTo(rn[6], rn[7]), i.stroke(), i.setLineDash([])))));
+    for (let r of BG.on ? BG.cars || [] : []) r.dead || ((i.fillStyle = "#ff6ad5"), i.fillRect(r.x - 1.2, r.z - 1.2, 2.4, 2.4));
     for (let r of bi)
       r &&
         !r.open &&
@@ -32753,10 +33237,11 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
   }
   var q0 = () => {
     if (Yt != "game" || !yr) return;
-    let i = _t.dyn.filter((e) => !e.uo),
+    let i = _t.dyn.filter((e) => !e.uo && e.car == null),
       t = bi.map((e) => e && [e.x, e.y, e.z, e.k, e.open]);
     wh(yr.map, yr.seed);
     uoC && ((uoC.v = _t), uoC.m.forEach((e) => ((e.q = []), uoC.place(e))));
+    for (let e of BG.cars || []) e.dead || D.car === e.i || _t.dyn.push(...carQ(e));
     for (let e of i) vd(e);
     t.forEach((e, n) => e && cl(n, ...e));
   };
@@ -32955,6 +33440,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     if (
       (e &&
         !noG() &&
+        !(BG.on && BG.drv && D.car != null) &&
         (qe == "play" || qe == "fin") &&
         D.al &&
         (t.spin && (sa = St(sa + (h ? i / t.spin : -i * 2), 0, 1)),
@@ -32985,6 +33471,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         (H("hint").textContent =
           (be ? "" : "E · ") + ["Sandığı aç", "Değerli sandığı aç", "Ekipman sandığını aç"][bi[ur].k]),
       be && (((H("bE").style.display = ur >= 0 || npT != null ? "" : "none"), (H("bE").textContent = ur < 0 && npT != null ? L("KONUŞ", "TALK") : L("SANDIĞI AÇ", "OPEN CHEST")))),
+      BG.on && carHint(),
       (sd -= hh),
       D.al && sd <= 0)
     ) {
@@ -33005,7 +33492,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         Ct.rotation.set(ri + dh + (Q() - 0.5) * f, Me + fh + Math.PI + (Q() - 0.5) * f, Ct.rl));
       let v =
         N.set.fov * (t.scope ? Ft(1, t.ads, sn) : Ft(1, t.ads || 1, sn)) + St(g - 8, 0, 6) * 1.1 + (D.da > 0 ? 9 : 0);
-      if (((Ct.fv = Ft(Ct.fv || v, v, Math.min(1, 16 * i))), (Tp = D.sky ? 1 : Cv && !D.inp && !Rn && !RT && Yt == "game" && !(Lt[Vn()].scope && sn > 0.5) ? Cv : 0))) {
+      if (((Ct.fv = Ft(Ct.fv || v, v, Math.min(1, 16 * i))), (Tp = D.sky || (BG.drv && D.car != null) ? 1 : Cv && !D.inp && !Rn && !RT && Yt == "game" && !(Lt[Vn()].scope && sn > 0.5) ? Cv : 0))) {
         let M = N.skin + "|" + xh(di);
         ((!Sv || Sv.key !== M) && (Sv && ie.remove(Sv.g), (Sv = new Ts(N.skin, xh(di))), ie.add(Sv.g)),
           (Sv.g.visible = !0),
@@ -33064,6 +33551,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     (PM(i, n || s || a || h || r || o),
       rtCam(i),
       bgCam(i),
+      BG.on && D.al && carCam(),
       Math.abs(Ct.fov - Ct.fv) > 0.05 && ((Ct.fov = Ct.fv), Ct.updateProjectionMatrix()),
       XM(i),
       c0(Ct.position.x, Ct.position.y, Ct.position.z, D.al ? Me : 0),
@@ -33307,7 +33795,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${14}.1`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${14}.2`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -37720,6 +38208,9 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     // Silah tuşu, basınca neye geçeceğini yazar
     let f = Ye == 1 ? (an ? 3 : 2) : Ye == 3 ? 2 : 1;
     tbSet("bW", f == 2 ? "knife" : f == 3 ? "box" : "gun", f == 2 ? L("BIÇAK", "KNIFE") : f == 3 ? L("SANDIK", "CHEST") : L("SİLAH", "GUN"), ue[le].zm && D.zb ? 1 : 0);
+    BG.on && tbSet("bW", "gun", L("DEĞİŞTİR", "SWAP"), BG.bag ? 0 : 1);
+    let dr = !!(BG.on && BG.drv && D.al && D.car != null);
+    (document.body.classList.toggle("drv", dr), dr && tbSet("bJ", "up", L("FREN", "BRAKE")));
     let m = Ye == 3 ? "s" : Vn(),
       x = o && o.mag ? Bn[m] / o.mag : 1;
     tbSet("bR", i ? "eye" : "load", i ? L("İNCELE", "INSPECT") : L("DOLDUR", "RELOAD"), n && (i ? !e : !o.mag || fe > 0 || x > (TU ? 0.99 : 0.4)) ? 1 : 0);
