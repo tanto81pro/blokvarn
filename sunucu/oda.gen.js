@@ -3179,6 +3179,7 @@ var Gc = class {
       hurt(t, e, n, s, r) {
         // Ritüel sırasında hareketsiz: gelen hasar azalır
         t.rT > this.T && (e *= 0.4);
+        this.M.bb && n && n !== t && n.bot && t.bot && (e *= St((this.T - this.t0) / 1300, 0.1, 0.5));
         if (t.gd > this.T && e < 1e3) return;
         if (this.map == 5 && this.o.um && n && n !== t) {
           let a = this.o.um.r;
@@ -4053,7 +4054,7 @@ var Gc = class {
             if ((G.push(...ce.map(oe), Z && !rt ? 1 : 0), rt)) {
               this.hurt(
                 rt.f,
-                (this.dmgOf(h, p, a.head && rt.head) * (rt.f.bot ? Math.max(a.dmg, 0.9) * (this.M.bb ? St((s - this.t0) / 520, 0.22, 0.8) : 1) : a.dmg)) / l(rt.f),
+                (this.dmgOf(h, p, a.head && rt.head) * (rt.f.bot ? Math.max(a.dmg, 0.9) : a.dmg)) / l(rt.f),
                 t,
                 t.w,
                 a.head && rt.head,
@@ -4386,7 +4387,7 @@ Object.assign(Gc.prototype, {
     bgZone(t) {
       let e = this.zone,
         n = this.T;
-      if (!e.mv && n > e.nx && e.i < BGZ.length) ((e.mv = 1), (e.s = n), (e.e = n + BGZ[e.i][2]), (e.fr = e.r), (e.fx = e.x), (e.fz = e.z));
+      if (!e.mv && n > e.nx && e.i < BGZ.length) ((e.mv = 1), (e.s = n), (e.e = n + BGZ[e.i][2]), (e.fr = e.r), (e.fx = e.x), (e.fz = e.z), e.i < 4 && this.bgAir(e));
       if (e.mv) {
         let s = St((n - e.s) / (e.e - e.s), 0, 1);
         ((e.r = Ft(e.fr, e.to, s)), (e.x = Ft(e.fx, e.tx, s)), (e.z = Ft(e.fz, e.tz, s)));
@@ -4397,6 +4398,21 @@ Object.assign(Gc.prototype, {
       }
       let s = BGZ[Math.min(e.i, BGZ.length - 1)][3] * t;
       for (let r of [...this.P.values()]) r.al && !r.inp && Math.hypot(r.x - e.x, r.z - e.z) > e.r && this.hurt(r, s, null, -2);
+    },
+    // Hava yardımı: her daralmada sıradaki çembere değerli bir sandık iner
+    bgAir(e) {
+      for (let t = 0; t < 60; t++) {
+        let n = ve() * 6.283,
+          s = Math.sqrt(ve()) * e.to * 0.8,
+          r = Math.floor(e.tx + Math.sin(n) * s) + 0.5,
+          a = Math.floor(e.tz + Math.cos(n) * s) + 0.5,
+          o = this.v.hy(r, a);
+        if (o < 7 || this.v.floor(r, 60, a) > o + 0.1 || this.v.hit(r - 0.6, o + 0.05, a - 0.6, r + 0.6, o + 2, a + 0.6)) continue;
+        this.addChest(r, o, a, null, 1);
+        let l = this.ch[this.ch.length - 1];
+        ((l.air = 1), this.all({ t: "air", i: l.i, x: r, y: o, z: a }));
+        return;
+      }
     },
     bgGo() {
       let t = ve() * 6.283,
@@ -4458,7 +4474,7 @@ Object.assign(Gc.prototype, {
     },
     // Botun gökte ve uzaktayken davranışı; 1 dönerse normal davranış çalışmaz
     bgBot(t, e) {
-      if (t.inp) return 1;
+      if (t.inp || t.car != null) return 1;
       if (!t.sky) {
         // Ulaşamadığı sandığı bırakır
         let a = t.ai;
@@ -4478,8 +4494,9 @@ Object.assign(Gc.prototype, {
         s = (e.mv || this.T > e.nx - 28) && Math.hypot(t.x - e.tx, t.z - e.tz) > Math.max(3, e.to * 0.85);
       if (!n && !s) return null;
       let r = e.tx + (ve() - 0.5) * e.to,
-        a = e.tz + (ve() - 0.5) * e.to;
-      return [r, this.v.hy(r, a), a];
+        a = e.tz + (ve() - 0.5) * e.to,
+        o = [r, this.v.hy(r, a), a];
+      return t.sp || n ? this.carPick(t, o) || o : o;
     },
     bgR(t) {
       if (!this.M.bb) return Jo(this.v.spawns);
@@ -4540,6 +4557,12 @@ Object.assign(Gc.prototype, {
         let r = this.bgGet(t, e.give.w, e.give.a, 1);
         return this.bgInv(t, e.give.w, r == 2 ? ["am"] : []);
       }
+      if (e.air) {
+        let r = Jo(Lt.filter((a) => a.chest && a.r == "E")).id;
+        ((t.sh = 100), (t.shT = 1e9), (t.hp = 100), (t.eq = Jo(Qn).id), t.bot || this.send(t.id, { t: "give", eq: t.eq, c: 15 }));
+        this.bgGet(t, r, Lt[r].chest * 2);
+        return this.bgInv(t, r, ["am", "sh", "hp"]);
+      }
       let s = null;
       if (e.k == 2 && (t.sp || ve() < 0.4)) {
         ((t.eq = Jo(Qn).id), t.bot || this.send(t.id, { t: "give", eq: t.eq, c: 4 }), n.push("sh"));
@@ -4596,6 +4619,62 @@ var carL = (c, x, z) => {
         s = z - c.z;
       return [-e * n + t * s, t * n + e * s];
     };
+function carSim(c, t, dt, v) {
+    let K = carK[c.k],
+      n = Math.max(1, Math.ceil(dt / 0.017)),
+      e = dt / n;
+    c.bp = 0;
+    let hitAt = (x, y, z, w, p) => {
+      let s = Math.sin(w),
+        o = Math.cos(w);
+      for (let q of [1.4, 0, -1.4]) {
+        let X = x + s * q,
+          Z = z + o * q,
+          Y = y + p * (q + Math.sign(q) * 0.8) + 1.02;
+        if (v.hit(X - 0.8, Y, Z - 0.8, X + 0.8, Y + 0.42, Z + 0.8)) return 1;
+      }
+      return 0;
+    };
+    for (let i = 0; i < n; i++) {
+      let m = v.M[St(c.x | 0, 0, 511) + (St(c.z | 0, 0, 511) << 9)],
+        w = c.y < v.wl - 0.3,
+        top = K.v * (m == 2 || m == 1 || m == 18 || c.y > v.hy(c.x, c.z) + 0.4 ? 1 : c.k == 2 ? 0.9 : 0.74) * (w ? 0.3 : 1),
+        go2 = c.f > 0,
+        f = t.f;
+      if (f > 0.05 && (go2 || c.v < 0)) c.v += K.a * f * e * (c.v < 0 ? 2.4 : Math.max(0, 1.15 - c.v / top));
+      else if (f < -0.05) c.v += (c.v > 0 ? 26 : go2 && c.v > -7.5 ? 9 : 0) * f * e;
+      else c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 3.4 * e);
+      c.v > top && (c.v -= (c.v - top) * 2.4 * e);
+      t.br && (c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 30 * e));
+      c.s += (t.r - c.s) * Math.min(1, 8 * e);
+      let a = Math.abs(c.v),
+        y = c.yaw - c.s * 2.15 * Math.min(1, a / 6) * (1 - 0.42 * Math.min(1, a / 28)) * Math.sign(c.v) * (t.br && a > 5 ? 1.5 : 1) * e;
+      hitAt(c.x, c.y, c.z, y, c.p) || (c.yaw = y);
+      let s = Math.sin(c.yaw),
+        o = Math.cos(c.yaw),
+        X = c.x + s * c.v * e,
+        Z = c.z + o * c.v * e;
+      if (!hitAt(X, c.y, Z, c.yaw, c.p)) ((c.x = X), (c.z = Z));
+      else {
+        let sx = Math.abs(s) > 0.35 && !hitAt(X, c.y, c.z, c.yaw, c.p),
+          sz = Math.abs(o) > 0.35 && !hitAt(c.x, c.y, Z, c.yaw, c.p);
+        if (sx || sz) (sx ? (c.x = X) : (c.z = Z), (c.v *= 1 - 2.2 * e));
+        else ((c.bp = Math.max(c.bp, a)), (c.v *= -0.28), Math.abs(c.v) < 0.6 && (c.v = 0));
+      }
+      ((c.x = St(c.x, 3, 509)), (c.z = St(c.z, 3, 509)));
+      let h = (a, b) => v.floor(c.x + s * b - o * a, c.y + 1.4, c.z + o * b + s * a),
+        fl = h(-0.8, 1.35),
+        fr = h(0.8, 1.35),
+        bl = h(-0.8, -1.35),
+        br = h(0.8, -1.35),
+        F = Math.max(fl, fr),
+        B = Math.max(bl, br),
+        G = (F + B) / 2;
+      if (c.y > G + 0.12) ((c.vy -= 22 * e), (c.y = Math.max(G, c.y + c.vy * e)), c.y <= G + 0.001 && (c.vy = 0));
+      else ((c.y += (G - c.y) * Math.min(1, 15 * e)), (c.vy = 0));
+      ((c.p += (St((F - B) / 2.7, -0.7, 0.7) - c.p) * Math.min(1, 9 * e)), (c.r += (St((fr + br - fl - bl) / 3.2, -0.5, 0.5) - c.r) * Math.min(1, 9 * e)));
+    }
+  }
 Object.assign(Gc.prototype, {
     carInit() {
       ((this.cars = this.v.cars.map((c, i) => ({ i, x: c[0], y: c[1], z: c[2], yaw: c[3], k: c[4], v: 0, hp: carK[c[4]].hp, f: 50, st: Array(carK[c[4]].s).fill(null), dead: 0, d: 0 }))),
@@ -4614,7 +4693,7 @@ Object.assign(Gc.prototype, {
       if (!c || c.dead || !t.al || t.inp || t.sky || t.car != null || Math.hypot(c.x - t.x, c.z - t.z) > 4.6 || Math.abs(c.y - t.y) > 2.5) return;
       let s = c.st.indexOf(null);
       if (s < 0) return void this.send(t.id, { t: "say", s: 1 });
-      ((c.st[s] = t.id), (t.car = i), (t.seat = s), s || ((c.mt = this.T), (c.v = 0)));
+      ((c.st[s] = t.id), (t.car = i), (t.seat = s), s || ((c.mt = this.T), (c.v = 0), Object.assign(c, { s: 0, p: 0, r: 0, vy: 0 })));
       this.carS(c);
     },
     carOut(t, e) {
@@ -4649,7 +4728,7 @@ Object.assign(Gc.prototype, {
       c.bd = Math.min(r * 1.2, (c.bd ?? 6) + s * (r + 5));
       let a = Math.hypot(n[0] - c.x, n[2] - c.z);
       // Işınlanan ya da duvara giren araba eski yerine çekilir
-      if (a > c.bd + 1.5 || n[1] - c.y > 3 + 14 * s || this.v.g(Math.floor(n[0] * 2), Math.floor((n[1] + 0.9) * 2), Math.floor(n[2] * 2))) return void this.send(t.id, { t: "cbk", a: this.carR(c) });
+      if (a > c.bd + 1.5 || n[1] - c.y > 3 + 14 * s || this.v.g(Math.floor(n[0] * 2), Math.floor((n[1] + 1.4) * 2), Math.floor(n[2] * 2))) return void this.send(t.id, { t: "cbk", a: this.carR(c) });
       c.bd -= a;
       ((c.x = St(n[0], 2, 510)), (c.y = St(n[1], 0, 90)), (c.z = St(n[2], 2, 510)), (c.yaw = n[3] % 6.2832), (c.v = St(n[4], -9, r * 1.1)), (c.d = 1), carQ(c));
       n[5] > 9 && this.carHit(c, (n[5] - 8) * 7, null);
@@ -4699,12 +4778,59 @@ Object.assign(Gc.prototype, {
       }
       for (let p of this.pmp) Math.hypot(p.x - t, p.y - e, p.z - n) < a.spl && this.pmpHit(p, a.dmg, s);
     },
+    // Bot uzaktaki bölgeye arabayla gider: hedefe döner, önü kapalıysa boş tarafa kırar, sıkışırsa geri çıkar
+    carBot(c, b, t) {
+      let e = b.ai.dr || (b.ai.dr = { x: this.zone.tx, z: this.zone.tz, rv: 0, st: 0, n: 0, ck: 0 }),
+        n = this.T,
+        s = Ji(c.yaw, Math.atan2(e.x - c.x, e.z - c.z)),
+        r = (o, l) => {
+          let u = this.v.ray(c.x, c.y + 1.35, c.z, Math.sin(c.yaw + o), 0.02, Math.cos(c.yaw + o), l);
+          return u ? u.t : l;
+        },
+        a = 5 + Math.abs(c.v) * 0.8,
+        f = Math.abs(s) > 0.8 && c.v > 7 ? -0.6 : c.v > 15 ? 0.2 : 1,
+        o = St(-s * 2, -1, 1);
+      if (n > e.ck) {
+        e.ck = n + 0.12;
+        e.o = null;
+        if (r(0, a) < a || r(0.22, a * 0.8) < a * 0.8 || r(-0.22, a * 0.8) < a * 0.8) ((e.o = r(0.6, a) > r(-0.6, a) ? -1 : 1), (e.b = c.v > 9));
+        // Yakında düşman gören bot iner
+        for (let l of this.P.values()) if (l !== b && l.al && l.car == null && !l.sky && !l.inp && Math.hypot(l.x - c.x, l.z - c.z) < 24 && ve() < 0.25 && this.v.los([c.x, c.y + 1.6, c.z], [l.x, l.y + 1.4, l.z])) e.end = 1;
+      }
+      e.o != null && ((o = e.o), e.b && (f = -0.7));
+      e.rv > n && ((f = -1), (o = e.n % 2 ? 1 : -1));
+      (carSim(c, { f, r: o, br: 0 }, t, this.v), carQ(c), (c.mt = n), (c.d = 1), c.bp > 9 && this.carHit(c, (c.bp - 8) * 5, null));
+      if (c.dead) return;
+      Math.abs(c.v) < 1 && e.rv < n ? (e.st += t) : (e.st = Math.max(0, e.st - t));
+      e.st > 1 && ((e.st = 0), (e.rv = n + 1.2), e.n++);
+      if (e.end || e.n > 4 || c.f <= 0 || Math.hypot(e.x - c.x, e.z - c.z) < 20) ((b.ai.dr = null), (b.ai.nc = n + (e.n > 4 ? 70 : 25)), (b.ai.path = null), (b.ai.np = 0), this.carOut(b));
+    },
+    // Uzun yolu olan bot yakındaki boş arabaya yürür ya da biner
+    carPick(t, e) {
+      let n = t.ai;
+      if (!this.cars || this.T < (n.nc || 0) || n.see || Math.hypot(e[0] - t.x, e[2] - t.z) < 85) return null;
+      let s = 0,
+        r = null,
+        a = 34;
+      for (let c of this.cars) {
+        c.st[0] && String(c.st[0])[0] == "b" && s++;
+        let o = Math.hypot(c.x - t.x, c.z - t.z);
+        !c.dead && !c.st[0] && c.f > 15 && Math.abs(c.y - t.y) < 6 && o < a && ((a = o), (r = c));
+      }
+      if (!r || s > 5) return null;
+      if (a < 4.4) {
+        n.dr = { x: e[0], z: e[2], rv: 0, st: 0, n: 0, ck: 0 };
+        return (this.carIn(t, r.i), t.car == null && ((n.nc = this.T + 20), (n.dr = null)), null);
+      }
+      return [r.x, r.y, r.z];
+    },
     carTick(t) {
       if (!this.cars) return;
       for (let c of this.cars) {
         if (c.dead) continue;
         let e = c.st[0] && this.P.get(c.st[0]),
           n = Math.abs(c.v);
+        if (e && e.bot) (this.carBot(c, e, t), (n = Math.abs(c.v)));
         if (e) {
           this.T - (c.mt || 0) > 1.2 && c.v && ((c.v = 0), (c.d = 1));
           c.f > 0 && ((c.f = Math.max(0, c.f - 1.11 * t * (0.06 + (0.94 * n) / carK[c.k].v))), (c.d = 1));

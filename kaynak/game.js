@@ -24168,6 +24168,7 @@ void main() {
       hurt(t, e, n, s, r) {
         // Ritüel sırasında hareketsiz: gelen hasar azalır
         t.rT > this.T && (e *= 0.4);
+        this.M.bb && n && n !== t && n.bot && t.bot && (e *= St((this.T - this.t0) / 1300, 0.1, 0.5));
         if (t.gd > this.T && e < 1e3) return;
         if (this.map == 5 && this.o.um && n && n !== t) {
           let a = this.o.um.r;
@@ -25042,7 +25043,7 @@ void main() {
             if ((G.push(...ce.map(oe), Z && !rt ? 1 : 0), rt)) {
               this.hurt(
                 rt.f,
-                (this.dmgOf(h, p, a.head && rt.head) * (rt.f.bot ? Math.max(a.dmg, 0.9) * (this.M.bb ? St((s - this.t0) / 520, 0.22, 0.8) : 1) : a.dmg)) / l(rt.f),
+                (this.dmgOf(h, p, a.head && rt.head) * (rt.f.bot ? Math.max(a.dmg, 0.9) : a.dmg)) / l(rt.f),
                 t,
                 t.w,
                 a.head && rt.head,
@@ -25377,7 +25378,7 @@ void main() {
     bgZone(t) {
       let e = this.zone,
         n = this.T;
-      if (!e.mv && n > e.nx && e.i < BGZ.length) ((e.mv = 1), (e.s = n), (e.e = n + BGZ[e.i][2]), (e.fr = e.r), (e.fx = e.x), (e.fz = e.z));
+      if (!e.mv && n > e.nx && e.i < BGZ.length) ((e.mv = 1), (e.s = n), (e.e = n + BGZ[e.i][2]), (e.fr = e.r), (e.fx = e.x), (e.fz = e.z), e.i < 4 && this.bgAir(e));
       if (e.mv) {
         let s = St((n - e.s) / (e.e - e.s), 0, 1);
         ((e.r = Ft(e.fr, e.to, s)), (e.x = Ft(e.fx, e.tx, s)), (e.z = Ft(e.fz, e.tz, s)));
@@ -25388,6 +25389,21 @@ void main() {
       }
       let s = BGZ[Math.min(e.i, BGZ.length - 1)][3] * t;
       for (let r of [...this.P.values()]) r.al && !r.inp && Math.hypot(r.x - e.x, r.z - e.z) > e.r && this.hurt(r, s, null, -2);
+    },
+    // Hava yardımı: her daralmada sıradaki çembere değerli bir sandık iner
+    bgAir(e) {
+      for (let t = 0; t < 60; t++) {
+        let n = ve() * 6.283,
+          s = Math.sqrt(ve()) * e.to * 0.8,
+          r = Math.floor(e.tx + Math.sin(n) * s) + 0.5,
+          a = Math.floor(e.tz + Math.cos(n) * s) + 0.5,
+          o = this.v.hy(r, a);
+        if (o < 7 || this.v.floor(r, 60, a) > o + 0.1 || this.v.hit(r - 0.6, o + 0.05, a - 0.6, r + 0.6, o + 2, a + 0.6)) continue;
+        this.addChest(r, o, a, null, 1);
+        let l = this.ch[this.ch.length - 1];
+        ((l.air = 1), this.all({ t: "air", i: l.i, x: r, y: o, z: a }));
+        return;
+      }
     },
     bgGo() {
       let t = ve() * 6.283,
@@ -25449,7 +25465,7 @@ void main() {
     },
     // Botun gökte ve uzaktayken davranışı; 1 dönerse normal davranış çalışmaz
     bgBot(t, e) {
-      if (t.inp) return 1;
+      if (t.inp || t.car != null) return 1;
       if (!t.sky) {
         // Ulaşamadığı sandığı bırakır
         let a = t.ai;
@@ -25469,8 +25485,9 @@ void main() {
         s = (e.mv || this.T > e.nx - 28) && Math.hypot(t.x - e.tx, t.z - e.tz) > Math.max(3, e.to * 0.85);
       if (!n && !s) return null;
       let r = e.tx + (ve() - 0.5) * e.to,
-        a = e.tz + (ve() - 0.5) * e.to;
-      return [r, this.v.hy(r, a), a];
+        a = e.tz + (ve() - 0.5) * e.to,
+        o = [r, this.v.hy(r, a), a];
+      return t.sp || n ? this.carPick(t, o) || o : o;
     },
     bgR(t) {
       if (!this.M.bb) return Jo(this.v.spawns);
@@ -25531,6 +25548,12 @@ void main() {
         let r = this.bgGet(t, e.give.w, e.give.a, 1);
         return this.bgInv(t, e.give.w, r == 2 ? ["am"] : []);
       }
+      if (e.air) {
+        let r = Jo(Lt.filter((a) => a.chest && a.r == "E")).id;
+        ((t.sh = 100), (t.shT = 1e9), (t.hp = 100), (t.eq = Jo(Qn).id), t.bot || this.send(t.id, { t: "give", eq: t.eq, c: 15 }));
+        this.bgGet(t, r, Lt[r].chest * 2);
+        return this.bgInv(t, r, ["am", "sh", "hp"]);
+      }
       let s = null;
       if (e.k == 2 && (t.sp || ve() < 0.4)) {
         ((t.eq = Jo(Qn).id), t.bot || this.send(t.id, { t: "give", eq: t.eq, c: 4 }), n.push("sh"));
@@ -25590,6 +25613,62 @@ void main() {
         s = z - c.z;
       return [-e * n + t * s, t * n + e * s];
     };
+  function carSim(c, t, dt, v) {
+    let K = carK[c.k],
+      n = Math.max(1, Math.ceil(dt / 0.017)),
+      e = dt / n;
+    c.bp = 0;
+    let hitAt = (x, y, z, w, p) => {
+      let s = Math.sin(w),
+        o = Math.cos(w);
+      for (let q of [1.4, 0, -1.4]) {
+        let X = x + s * q,
+          Z = z + o * q,
+          Y = y + p * (q + Math.sign(q) * 0.8) + 1.02;
+        if (v.hit(X - 0.8, Y, Z - 0.8, X + 0.8, Y + 0.42, Z + 0.8)) return 1;
+      }
+      return 0;
+    };
+    for (let i = 0; i < n; i++) {
+      let m = v.M[St(c.x | 0, 0, 511) + (St(c.z | 0, 0, 511) << 9)],
+        w = c.y < v.wl - 0.3,
+        top = K.v * (m == 2 || m == 1 || m == 18 || c.y > v.hy(c.x, c.z) + 0.4 ? 1 : c.k == 2 ? 0.9 : 0.74) * (w ? 0.3 : 1),
+        go2 = c.f > 0,
+        f = t.f;
+      if (f > 0.05 && (go2 || c.v < 0)) c.v += K.a * f * e * (c.v < 0 ? 2.4 : Math.max(0, 1.15 - c.v / top));
+      else if (f < -0.05) c.v += (c.v > 0 ? 26 : go2 && c.v > -7.5 ? 9 : 0) * f * e;
+      else c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 3.4 * e);
+      c.v > top && (c.v -= (c.v - top) * 2.4 * e);
+      t.br && (c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 30 * e));
+      c.s += (t.r - c.s) * Math.min(1, 8 * e);
+      let a = Math.abs(c.v),
+        y = c.yaw - c.s * 2.15 * Math.min(1, a / 6) * (1 - 0.42 * Math.min(1, a / 28)) * Math.sign(c.v) * (t.br && a > 5 ? 1.5 : 1) * e;
+      hitAt(c.x, c.y, c.z, y, c.p) || (c.yaw = y);
+      let s = Math.sin(c.yaw),
+        o = Math.cos(c.yaw),
+        X = c.x + s * c.v * e,
+        Z = c.z + o * c.v * e;
+      if (!hitAt(X, c.y, Z, c.yaw, c.p)) ((c.x = X), (c.z = Z));
+      else {
+        let sx = Math.abs(s) > 0.35 && !hitAt(X, c.y, c.z, c.yaw, c.p),
+          sz = Math.abs(o) > 0.35 && !hitAt(c.x, c.y, Z, c.yaw, c.p);
+        if (sx || sz) (sx ? (c.x = X) : (c.z = Z), (c.v *= 1 - 2.2 * e));
+        else ((c.bp = Math.max(c.bp, a)), (c.v *= -0.28), Math.abs(c.v) < 0.6 && (c.v = 0));
+      }
+      ((c.x = St(c.x, 3, 509)), (c.z = St(c.z, 3, 509)));
+      let h = (a, b) => v.floor(c.x + s * b - o * a, c.y + 1.4, c.z + o * b + s * a),
+        fl = h(-0.8, 1.35),
+        fr = h(0.8, 1.35),
+        bl = h(-0.8, -1.35),
+        br = h(0.8, -1.35),
+        F = Math.max(fl, fr),
+        B = Math.max(bl, br),
+        G = (F + B) / 2;
+      if (c.y > G + 0.12) ((c.vy -= 22 * e), (c.y = Math.max(G, c.y + c.vy * e)), c.y <= G + 0.001 && (c.vy = 0));
+      else ((c.y += (G - c.y) * Math.min(1, 15 * e)), (c.vy = 0));
+      ((c.p += (St((F - B) / 2.7, -0.7, 0.7) - c.p) * Math.min(1, 9 * e)), (c.r += (St((fr + br - fl - bl) / 3.2, -0.5, 0.5) - c.r) * Math.min(1, 9 * e)));
+    }
+  }
   Object.assign(Gc.prototype, {
     carInit() {
       ((this.cars = this.v.cars.map((c, i) => ({ i, x: c[0], y: c[1], z: c[2], yaw: c[3], k: c[4], v: 0, hp: carK[c[4]].hp, f: 50, st: Array(carK[c[4]].s).fill(null), dead: 0, d: 0 }))),
@@ -25608,7 +25687,7 @@ void main() {
       if (!c || c.dead || !t.al || t.inp || t.sky || t.car != null || Math.hypot(c.x - t.x, c.z - t.z) > 4.6 || Math.abs(c.y - t.y) > 2.5) return;
       let s = c.st.indexOf(null);
       if (s < 0) return void this.send(t.id, { t: "say", s: 1 });
-      ((c.st[s] = t.id), (t.car = i), (t.seat = s), s || ((c.mt = this.T), (c.v = 0)));
+      ((c.st[s] = t.id), (t.car = i), (t.seat = s), s || ((c.mt = this.T), (c.v = 0), Object.assign(c, { s: 0, p: 0, r: 0, vy: 0 })));
       this.carS(c);
     },
     carOut(t, e) {
@@ -25643,7 +25722,7 @@ void main() {
       c.bd = Math.min(r * 1.2, (c.bd ?? 6) + s * (r + 5));
       let a = Math.hypot(n[0] - c.x, n[2] - c.z);
       // Işınlanan ya da duvara giren araba eski yerine çekilir
-      if (a > c.bd + 1.5 || n[1] - c.y > 3 + 14 * s || this.v.g(Math.floor(n[0] * 2), Math.floor((n[1] + 0.9) * 2), Math.floor(n[2] * 2))) return void this.send(t.id, { t: "cbk", a: this.carR(c) });
+      if (a > c.bd + 1.5 || n[1] - c.y > 3 + 14 * s || this.v.g(Math.floor(n[0] * 2), Math.floor((n[1] + 1.4) * 2), Math.floor(n[2] * 2))) return void this.send(t.id, { t: "cbk", a: this.carR(c) });
       c.bd -= a;
       ((c.x = St(n[0], 2, 510)), (c.y = St(n[1], 0, 90)), (c.z = St(n[2], 2, 510)), (c.yaw = n[3] % 6.2832), (c.v = St(n[4], -9, r * 1.1)), (c.d = 1), carQ(c));
       n[5] > 9 && this.carHit(c, (n[5] - 8) * 7, null);
@@ -25693,12 +25772,59 @@ void main() {
       }
       for (let p of this.pmp) Math.hypot(p.x - t, p.y - e, p.z - n) < a.spl && this.pmpHit(p, a.dmg, s);
     },
+    // Bot uzaktaki bölgeye arabayla gider: hedefe döner, önü kapalıysa boş tarafa kırar, sıkışırsa geri çıkar
+    carBot(c, b, t) {
+      let e = b.ai.dr || (b.ai.dr = { x: this.zone.tx, z: this.zone.tz, rv: 0, st: 0, n: 0, ck: 0 }),
+        n = this.T,
+        s = Ji(c.yaw, Math.atan2(e.x - c.x, e.z - c.z)),
+        r = (o, l) => {
+          let u = this.v.ray(c.x, c.y + 1.35, c.z, Math.sin(c.yaw + o), 0.02, Math.cos(c.yaw + o), l);
+          return u ? u.t : l;
+        },
+        a = 5 + Math.abs(c.v) * 0.8,
+        f = Math.abs(s) > 0.8 && c.v > 7 ? -0.6 : c.v > 15 ? 0.2 : 1,
+        o = St(-s * 2, -1, 1);
+      if (n > e.ck) {
+        e.ck = n + 0.12;
+        e.o = null;
+        if (r(0, a) < a || r(0.22, a * 0.8) < a * 0.8 || r(-0.22, a * 0.8) < a * 0.8) ((e.o = r(0.6, a) > r(-0.6, a) ? -1 : 1), (e.b = c.v > 9));
+        // Yakında düşman gören bot iner
+        for (let l of this.P.values()) if (l !== b && l.al && l.car == null && !l.sky && !l.inp && Math.hypot(l.x - c.x, l.z - c.z) < 24 && ve() < 0.25 && this.v.los([c.x, c.y + 1.6, c.z], [l.x, l.y + 1.4, l.z])) e.end = 1;
+      }
+      e.o != null && ((o = e.o), e.b && (f = -0.7));
+      e.rv > n && ((f = -1), (o = e.n % 2 ? 1 : -1));
+      (carSim(c, { f, r: o, br: 0 }, t, this.v), carQ(c), (c.mt = n), (c.d = 1), c.bp > 9 && this.carHit(c, (c.bp - 8) * 5, null));
+      if (c.dead) return;
+      Math.abs(c.v) < 1 && e.rv < n ? (e.st += t) : (e.st = Math.max(0, e.st - t));
+      e.st > 1 && ((e.st = 0), (e.rv = n + 1.2), e.n++);
+      if (e.end || e.n > 4 || c.f <= 0 || Math.hypot(e.x - c.x, e.z - c.z) < 20) ((b.ai.dr = null), (b.ai.nc = n + (e.n > 4 ? 70 : 25)), (b.ai.path = null), (b.ai.np = 0), this.carOut(b));
+    },
+    // Uzun yolu olan bot yakındaki boş arabaya yürür ya da biner
+    carPick(t, e) {
+      let n = t.ai;
+      if (!this.cars || this.T < (n.nc || 0) || n.see || Math.hypot(e[0] - t.x, e[2] - t.z) < 85) return null;
+      let s = 0,
+        r = null,
+        a = 34;
+      for (let c of this.cars) {
+        c.st[0] && String(c.st[0])[0] == "b" && s++;
+        let o = Math.hypot(c.x - t.x, c.z - t.z);
+        !c.dead && !c.st[0] && c.f > 15 && Math.abs(c.y - t.y) < 6 && o < a && ((a = o), (r = c));
+      }
+      if (!r || s > 5) return null;
+      if (a < 4.4) {
+        n.dr = { x: e[0], z: e[2], rv: 0, st: 0, n: 0, ck: 0 };
+        return (this.carIn(t, r.i), t.car == null && ((n.nc = this.T + 20), (n.dr = null)), null);
+      }
+      return [r.x, r.y, r.z];
+    },
     carTick(t) {
       if (!this.cars) return;
       for (let c of this.cars) {
         if (c.dead) continue;
         let e = c.st[0] && this.P.get(c.st[0]),
           n = Math.abs(c.v);
+        if (e && e.bot) (this.carBot(c, e, t), (n = Math.abs(c.v)));
         if (e) {
           this.T - (c.mt || 0) > 1.2 && c.v && ((c.v = 0), (c.d = 1));
           c.f > 0 && ((c.f = Math.max(0, c.f - 1.11 * t * (0.06 + (0.94 * n) / carK[c.k].v))), (c.d = 1));
@@ -29300,13 +29426,21 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     if (!_t || !_t.big) return;
     bgBuild(BG.rg.length < 40 ? 30 : 7);
     BG.dome && BG.dome.position.copy(Ct.position);
-    carFx(i);
+    (carFx(i), carSnd());
     if ((BG.vt -= i) < 0) {
       BG.vt = 0.15;
       let t = bgFar() + 24,
         e = [42, 75, 130][N.set.q];
       for (let n of BG.rg) n.m.visible = Math.hypot(n.x - Ct.position.x, n.z - Ct.position.z) < t;
       for (let n of bi) n && ((n.g.visible = Math.hypot(n.x - Ct.position.x, n.z - Ct.position.z) < e && Math.abs(n.y - Ct.position.y) < 40), (n.gl.scale.y = 5));
+    }
+    if (BG.air) {
+      let n = bi[BG.air.i];
+      if (!n || n.open) BG.air = null;
+      else {
+        ((n.fy = Math.max(0, (n.fy ?? 0) - i * 5)), (n.g.position.y = n.y + n.fy), (n.g.visible = !0), n.gl.scale.set(0.55, 34, 0.55), (n.gl.position.y = 17), n.gl.material.color.set(16769658));
+        n.fy > 0 ? (n.pc || ((n.pc = bgChute(2)), n.g.add(n.pc), n.pc.position.set(0, -1.6, 0))) : n.pc && (n.g.remove(n.pc), (n.pc = null));
+      }
     }
     let t = BG.pl && Mr();
     if (BG.pl && t < BG.pl[6] + 14) {
@@ -29416,6 +29550,15 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     ((x.font = "bold 13px sans-serif"), (x.textAlign = "center"), (x.lineWidth = 3), (x.strokeStyle = "rgba(0,0,0,.75)"), (x.fillStyle = "#fff"));
     if (_t.big) for (let e of _t.zones) ((x.fillStyle = "#ffcf3d"), x.fillRect(e[0], e[2], 6, 8));
     for (let e of BG.cars || []) e.dead || ((x.fillStyle = D.car === e.i ? "#4dff88" : "#ff6ad5"), x.fillRect(e.x - 2, e.z - 2, 4, 4));
+    if (BG.air) {
+      ((x.fillStyle = "#ffe27a"), (x.strokeStyle = "#5a3b00"), (x.lineWidth = 1.5), x.beginPath());
+      for (let e = 0; e < 10; e++) {
+        let n = (e / 10) * 6.283 - 1.571,
+          s = e % 2 ? 4 : 9;
+        x.lineTo(BG.air.x + Math.cos(n) * s, BG.air.z + Math.sin(n) * s);
+      }
+      (x.closePath(), x.fill(), x.stroke());
+    }
     x.fillStyle = "#fff";
     for (let e of BWn) (x.strokeText(L(e[0], e[1]), e[2], e[3]), x.fillText(L(e[0], e[1]), e[2], e[3]));
     let t = D.al ? D : { x: Ct.position.x, z: Ct.position.z };
@@ -29524,69 +29667,12 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     else if (i.t == "psh") ((D.vx += i.x), (D.vz += i.z), (D.vy = 5), (D.gr = 0));
     else if (i.t == "say") bn(L("Araba dolu", "The car is full"), "#ffcf6b");
   }
-  function carSim(c, t, dt) {
-    let K = carK[c.k],
-      v = _t,
-      n = Math.max(1, Math.ceil(dt / 0.017)),
-      e = dt / n;
-    c.bp = 0;
-    let hitAt = (x, y, z, w, p) => {
-      let s = Math.sin(w),
-        o = Math.cos(w);
-      for (let q of [1.4, 0, -1.4]) {
-        let X = x + s * q,
-          Z = z + o * q,
-          Y = y + p * (q + Math.sign(q) * 0.8) + 0.68;
-        if (v.hit(X - 0.8, Y, Z - 0.8, X + 0.8, Y + 0.7, Z + 0.8)) return 1;
-      }
-      return 0;
-    };
-    for (let i = 0; i < n; i++) {
-      let m = v.M[St(c.x | 0, 0, 511) + (St(c.z | 0, 0, 511) << 9)],
-        w = c.y < v.wl - 0.3,
-        top = K.v * (m == 2 || m == 1 || m == 18 || c.y > v.hy(c.x, c.z) + 0.4 ? 1 : c.k == 2 ? 0.9 : 0.74) * (w ? 0.3 : 1),
-        go2 = c.f > 0,
-        f = t.f;
-      if (f > 0.05 && (go2 || c.v < 0)) c.v += K.a * f * e * (c.v < 0 ? 2.4 : Math.max(0, 1.15 - c.v / top));
-      else if (f < -0.05) c.v += (c.v > 0 ? 26 : go2 && c.v > -7.5 ? 9 : 0) * f * e;
-      else c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 3.4 * e);
-      c.v > top && (c.v -= (c.v - top) * 2.4 * e);
-      t.br && (c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 30 * e));
-      c.s += (t.r - c.s) * Math.min(1, 8 * e);
-      let a = Math.abs(c.v),
-        y = c.yaw - c.s * 2.15 * Math.min(1, a / 6) * (1 - 0.42 * Math.min(1, a / 28)) * Math.sign(c.v) * (t.br && a > 5 ? 1.5 : 1) * e;
-      hitAt(c.x, c.y, c.z, y, c.p) || (c.yaw = y);
-      let s = Math.sin(c.yaw),
-        o = Math.cos(c.yaw),
-        X = c.x + s * c.v * e,
-        Z = c.z + o * c.v * e;
-      if (!hitAt(X, c.y, Z, c.yaw, c.p)) ((c.x = X), (c.z = Z));
-      else {
-        let sx = Math.abs(s) > 0.35 && !hitAt(X, c.y, c.z, c.yaw, c.p),
-          sz = Math.abs(o) > 0.35 && !hitAt(c.x, c.y, Z, c.yaw, c.p);
-        if (sx || sz) (sx ? (c.x = X) : (c.z = Z), (c.v *= 1 - 2.2 * e));
-        else ((c.bp = Math.max(c.bp, a)), (c.v *= -0.28), Math.abs(c.v) < 0.6 && (c.v = 0));
-      }
-      ((c.x = St(c.x, 3, 509)), (c.z = St(c.z, 3, 509)));
-      let h = (a, b) => v.floor(c.x + s * b - o * a, c.y + 1.05, c.z + o * b + s * a),
-        fl = h(-0.8, 1.35),
-        fr = h(0.8, 1.35),
-        bl = h(-0.8, -1.35),
-        br = h(0.8, -1.35),
-        F = Math.max(fl, fr),
-        B = Math.max(bl, br),
-        G = (F + B) / 2;
-      if (c.y > G + 0.12) ((c.vy -= 22 * e), (c.y = Math.max(G, c.y + c.vy * e)), c.y <= G + 0.001 && (c.vy = 0));
-      else ((c.y += (G - c.y) * Math.min(1, 15 * e)), (c.vy = 0));
-      ((c.p += (St((F - B) / 2.7, -0.7, 0.7) - c.p) * Math.min(1, 9 * e)), (c.r += (St((fr + br - fl - bl) / 3.2, -0.5, 0.5) - c.r) * Math.min(1, 9 * e)));
-    }
-  }
   // Arabadayken: sürücü arabayı kendi cihazında sürer, yolcu oturur
   function carMv(t, e) {
     let c = D.car != null && BG.cars && BG.cars[D.car];
     if (!c) return 0;
     if (BG.drv) {
-      carSim(c, { f: t.f, r: t.r, br: Cn.Space || wd }, e);
+      carSim(c, { f: t.f, r: t.r, br: Cn.Space || wd }, e, _t);
       c.bp > 6 && ((ss = Math.max(ss, 0.4)), ct("land"));
       ((BG.cbp = Math.max(BG.cbp || 0, c.bp)));
       if (Zt() - (BG.cs || 0) > 0.062) {
@@ -29688,6 +29774,80 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       ((n.children[0].textContent = Math.round(Math.abs(s.v) * 3.6) + L(" km/s", " km/h")), (n.children[1].firstChild.style.width = s.f + "%"), (n.children[1].firstChild.style.background = s.f < 20 ? "#ff4d5e" : "#ffcf6b"));
       n.children[2].textContent = BG.fl ? L("Benzin doluyor", "Refuelling") + " %" + Math.round(s.f) : s.f <= 0 ? L("Benzin bitti! Benzinliğe git", "Out of fuel!") : L("Benzin", "Fuel") + " %" + Math.round(s.f);
     }
+  }
+  // Motor sesi: iki osilatör, hıza göre tizleşir
+  var enG = null;
+  function carSnd() {
+    let c = D.al && D.car != null && BG.on && Yt == "game" && BG.cars ? BG.cars[D.car] : null;
+    if (!c || c.dead || !Ke || !$r) {
+      if (enG) {
+        let i = enG;
+        ((enG = null), i.g.gain.setTargetAtTime(0, Ke.currentTime, 0.12), setTimeout(() => (i.a.stop(), i.b.stop(), i.g.disconnect()), 700));
+      }
+      return;
+    }
+    if (!enG) {
+      let g = Ke.createGain(),
+        f = Ke.createBiquadFilter(),
+        a = Ke.createOscillator(),
+        b = Ke.createOscillator();
+      ((g.gain.value = 0), (f.type = "lowpass"), (a.type = "sawtooth"), (b.type = "square"), a.connect(f), b.connect(f), f.connect(g), g.connect($r), a.start(), b.start(), (enG = { g, f, a, b }));
+    }
+    let v = Math.abs(c.v),
+      q = carK[c.k],
+      // Vites atlar gibi: her üçte birde devir düşer
+      r = (v / q.v) * 3,
+      p = v < 0.5 ? 0 : 0.35 + 0.65 * (r % 1),
+      h = 38 + p * 62 + Math.min(3, r | 0) * 9 + (c.k == 1 ? 16 : c.k == 2 ? -6 : 0),
+      t = Ke.currentTime,
+      on2 = c.f > 0;
+    (enG.a.frequency.setTargetAtTime(h, t, 0.06), enG.b.frequency.setTargetAtTime(h * 0.5, t, 0.06), enG.f.frequency.setTargetAtTime(260 + v * 32, t, 0.08), enG.g.gain.setTargetAtTime(on2 ? 0.05 + Math.min(0.05, v * 0.003) : 0, t, 0.1));
+  }
+  // Yüksek ayarda sahne ara hedefe çizilir; derleme de aynı hedefle yapılmazsa programlar yanlış çıkar ve ilk görünüşte ekran donar
+  var wrmO = null;
+  function wrmGo() {
+    try {
+      if (!wrmO) {
+        let g = (wrmO = new Ve()),
+          b = new Tn(0.1, 0.1, 0.1),
+          k = [
+            ws(new An({ color: 16777215 }), { key: 7 }),
+            new An({ color: 16777215 }),
+            new An({ color: 16777215, transparent: !0, opacity: 0.5 }),
+            Bs,
+            qr,
+            ...[0, 1].flatMap((t) => [!0, !1].map((e) => new cn({ color: 16777215, transparent: !0, opacity: 0.5, depthWrite: !1, ...(t ? { blending: Ri } : {}), ...(e ? {} : { fog: !1 }) }))),
+            new cn({ color: 16777215 }),
+            new cn({ color: 16777215, transparent: !0, opacity: 0.5, side: Kn, depthWrite: !1 }),
+            new cn({ color: 16777215, transparent: !0, opacity: 0.5, side: Kn, depthWrite: !1, blending: Ri }),
+          ];
+        for (let t of k) for (let e of [0, 1]) {
+          let n = new kt(t === Bs || t === qr ? carGeo(0, 0) : b, t);
+          ((n.receiveShadow = !!e), (n.castShadow = !!e), g.add(n));
+        }
+      }
+      let t = mn.getRenderTarget();
+      si && mn.setRenderTarget(si.renderTarget1);
+      try {
+        (mn.compile(ie, Ct), mn.compile(wrmO, Ct, ie), mn.compile(Mo, oo), si && mn.compile(wrmO, oo, Mo));
+      } finally {
+        mn.setRenderTarget(t);
+      }
+    } catch (t) {
+      console.warn("derleme", t && t.message);
+    }
+  }
+  // Grafik ayarı maç içinde değişince ada baştan kurulmaz, yalnız malzemesi değişir
+  function bgQ() {
+    let n = N.set.q == 0,
+      e = Pe.sd;
+    ((xr = bwLight(_t, [e.x, e.y, e.z], n)), We.uL.value && We.uL.value.dispose(), We.uSunV.value && We.uSunV.value !== We.uL.value && We.uSunV.value.dispose());
+    ((We.uL.value = xr.L), (We.uSunV.value = xr.S || xr.L));
+    BG.m = mM[n ? 0 : be && N.set.q < 2 ? 2 : 1];
+    for (let t of BG.rg) ((t.m.material = BG.m), (t.m.castShadow = t.m.receiveShadow = !n));
+    for (let t of gl) t.material && t.material.uniforms && t.material.uniforms.fd && (t.material.uniforms.fd.value = fdB());
+    ((ie.fog.density = fdB()), (Ct.far = N.set.q < 2 ? bgFar() + 330 : 900), Ct.updateProjectionMatrix(), (BG.vt = 0));
+    setTimeout(wrmGo, 50);
   }
   function wh(i, t) {
     for (let c of gl)
@@ -30625,15 +30785,13 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           );
         for (let t of Jt.values()) t.ch && ie.remove(t.ch.g);
         for (let t of Jt.values()) t.pc && ie.remove(t.pc);
-        (Object.assign(BG, { on: ue[le].bb ? 1 : 0, pl: i.pl || null, bag: null, bs: 0, sh: 0, vt: 0, ht: null }), (D.inp = D.sky = 0), bgMapT(!1));
+        (Object.assign(BG, { on: ue[le].bb ? 1 : 0, pl: i.pl || null, bag: null, bs: 0, sh: 0, vt: 0, ht: null, air: null }), (D.inp = D.sky = 0), bgMapT(!1));
         (Jt.clear(), i.map == 5 && uySet(i.o && i.o.um), wh(i.map, i.seed), carLoad(i.car, i.pof), uoInit(i.map), uvD([]), (D.ks = D.kj = 1), upStart(i), rpReset(), npQ({}), _t.chests.forEach((t, e) => cl(e, t[0], t[1], t[2], i.ch[e][0], i.ch[e][1])));
         for (let t of i.cx || []) cl(bi.length, ...t);
         for (let t of i.bar) vd(t);
         for (let t of [900, 3500])
           setTimeout(() => {
-            try {
-              (mn.compile(ie, Ct), mn.compile(Mo, oo));
-            } catch {}
+            wrmGo();
           }, t);
         (SM(i.ob),
           (D.al = 0),
@@ -30700,6 +30858,9 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         break;
       case "shd":
         BG.sh = i.v;
+        break;
+      case "air":
+        ((BG.air = { i: i.i, x: i.x, z: i.z, y: i.y, t: Zt() }), bi[i.i] && ((bi[i.i].air = 1), (bi[i.i].fy = 46)), bn(L("Hava yardımı düşüyor! Haritada yıldızlı yer", "Supply drop incoming! See the star on the map"), "#ffe27a"), ct("eq"));
         break;
       case "bgr":
         bn(L("Bir hakkın daha var: 5 saniyede paraşütle dönüyorsun", "One more chance: you parachute back in 5 seconds"), "#8fffb6");
@@ -31905,10 +32066,11 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
             : (Jt.get(i.w)?.name || "Kimse") + " KAZANDI";
     ((H("end").innerHTML =
       `<h2 style="color:${s ? "#8fffb6" : i.w == null && !ue[le].br ? "#ffcf6b" : "#ff6a89"}">${as(r)}</h2>${n && !ue[le].zm ? `<p class="sc"><b class="bl">${i.sc[0] | 0}</b> – <b class="or">${i.sc[1] | 0}</b></p>` : ""}<table>${t
-        .slice(0, 10)
+        .map((o, l) => ((o.l_ = l), o))
+        .filter((o, l) => l < (ue[le].bb ? 8 : 10) || (ue[le].bb && o.id === Ht))
         .map(
           (o, l) =>
-            `<tr class="${o.id === Ht ? "me" : ""}"><td>${l + 1}</td><td class="${ue[le].zm ? (o.team ? "zg" : "bl") : n ? (o.team ? "or" : "bl") : ""}">${bh(o)}</td><td>${PK.on ? (o.pb ? pkT(o.pb) : "-") : o.k | 0}</td><td>${PK.on ? "" : o.d | 0}</td></tr>`,
+            `<tr class="${o.id === Ht ? "me" : ""}"><td>${(o.l_ ?? l) + 1}</td><td class="${ue[le].zm ? (o.team ? "zg" : "bl") : n ? (o.team ? "or" : "bl") : ""}">${bh(o)}</td><td>${PK.on ? (o.pb ? pkT(o.pb) : "-") : o.k | 0}</td><td>${PK.on ? "" : o.d | 0}</td></tr>`,
         )
         .join(
           "",
@@ -32406,7 +32568,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
   function WM(i) {
     Us > 0 && (Us = Math.max(0, Us - i / 1.15));
     let t = Yt == "game" && D.al && Us > 0;
-    if (((xo.visible = t), !t)) return 0;
+    if (((xo.visible = !!t), !t)) return 0;
     let e = (o) => ((o = St(o, 0, 1)), o * o * (3 - 2 * o)),
       n = 1 - Us,
       s = e(n / 0.22) * (1 - e((n - 0.76) / 0.24)),
@@ -32442,7 +32604,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
   function XM(i) {
     let t = WM(i),
       e = Yt == "game" && D.al && !Rn && !RT && !Tp && !noG() && !(Lt[Vn()].scope && sn > 0.75);
-    if (((pt.visible = e), !e)) {
+    if (((pt.visible = !!e), !e)) {
       ((zn = Math.max(0, zn - i / kDur(N.kn))), (Xn = Math.max(0, Xn - i / 2)), (drT = Math.max(0, drT - i / 0.5)), trF && ((trF.visible = !1), (trF.pts.length = 0)));
       es && M0(i);
       return;
@@ -32969,7 +33131,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       let a = t.filter((o) => o.team == 0).length;
       s = `<b class="bl">${a}<small>insan</small></b><span>${n}</span><b class="zg">${t.length - a}<small>zombi</small></b>`;
     } else if (i.team) s = `<b class="bl">${yl[0] | 0}</b><span>${n}</span><b class="or">${yl[1] | 0}</b>`;
-    else if (i.br) s = `<b>${t.filter((a) => a.al).length}</b><span>kaldı</span>`;
+    else if (i.br) s = `<b>${t.filter((a) => a.al).length}</b><span>kaldı</span>${i.bb ? `<b>${Jt.get(Ht)?.k | 0}<small>${L("öldürme", "kills")}</small></b>` : ""}`;
     else if (le == "duel" && t.length == 2 && Jt.get(Ht)) {
       let a = Jt.get(Ht),
         o = t.find((l) => l !== a);
@@ -32987,6 +33149,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       ((r.style.display = ""),
         (r.className = rn[4] ? "a" : a < 10 ? "s" : ""),
         (r.textContent = rn[4] ? "BÖLGE DARALIYOR" : `Bölge ${Math.max(0, Math.ceil(a))} sn sonra daralıyor`),
+        i.bb && D.al && !D.inp && ((q) => (q > 1 ? ((r.className = "s"), (r.textContent = L(`Güvenli bölge ${Math.ceil(q)} m uzakta`, `Safe zone ${Math.ceil(q)} m away`) + (rn[4] ? "" : ` · ${Math.max(0, Math.ceil(a))}${L(" sn", " s")}`))) : 0))(Math.hypot(D.x - rn[6], D.z - rn[7]) - rn[3]),
         (H("zw").style.display = D.al && Math.hypot(D.x - rn[0], D.z - rn[1]) > rn[2] ? "block" : "none"));
     } else {
       ((r.style.display = "none"), (H("zw").style.display = "none"));
@@ -33020,7 +33183,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
                   .join("")}</table>`,
             )
             .join("")
-        : `<table><tr><th>Oyuncu</th><th>Öldürme</th><th>Ölüm</th></tr>${n.map(s).join("")}</table>`);
+        : `<table><tr><th>Oyuncu</th><th>Öldürme</th><th>Ölüm</th></tr>${(e.bb ? n.filter((r, a) => a < 11 || r.id === Ht || !r.bot) : n).map(s).join("")}</table>`);
   }
   H("mm").style.pointerEvents = "auto";
   H("mm").addEventListener("pointerdown", (i) => _t && _t.big && (i.preventDefault(), i.stopPropagation(), bgMapT(!0)));
@@ -33177,7 +33340,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           : 0),
       _t)
     )
-      for (let n of gl) n.cl && (n.position.x = ((We.uT.value * 1.2) % 200) - 100);
+      for (let n of gl) n.cl && (n.position.x = ((We.uT.value * 1.2) % 200) - 100 + (_t.big ? 256 : 0));
     (trRun(i), tuTick(i), yyRun(i), awRun(i));
     if ((Yt == "menu" ? nb(i) : Yt == "ued" ? uyT(i) : (eb(i), Ns && UM(hh)), Yt == "game" && wM(), Yt == "game" && ue[le]?.zm))
       for (let n of Jt.values())
@@ -33223,10 +33386,10 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         : (r.sp.value.z = 0);
     }
     (npTick(i), rpTick(i));
-    Yt == "game" && bgFx(i);
+    Yt == "game" ? bgFx(i) : enG && carSnd();
     (mn.info.reset(),
       si
-        ? (si.vmp && (si.vmp.enabled = !Tp), si.render(i))
+        ? (si.vmp && (si.vmp.enabled = !Tp && !!pt.visible), si.render(i))
         : ((mn.autoClear = !0),
           mn.render(ie, Ct),
           pt.visible &&
@@ -33237,6 +33400,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
   }
   var q0 = () => {
     if (Yt != "game" || !yr) return;
+    if (_t && _t.big) return bgQ();
     let i = _t.dyn.filter((e) => !e.uo && e.car == null),
       t = bi.map((e) => e && [e.x, e.y, e.z, e.k, e.open]);
     wh(yr.map, yr.seed);
@@ -33534,7 +33698,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         ((!p || !p.al || Ls) &&
           (p =
             [...Jt.values()].find((g) => g.al && g.id === Ct.sp) ||
-            [...Jt.values()].filter((g) => g.al && g.id !== Ht)[0]),
+            [...Jt.values()].filter((g) => g.al && g.id !== Ht).sort((g, q) => ((g.fl & 12288) == 12288) - ((q.fl & 12288) == 12288) || g.bot - q.bot)[0]),
         p && ((Ct.sp = p.id), Ls || Zt() - (D.dw || 0) > 0))
       ) {
         let d = p.y + 1.9,
@@ -33543,7 +33707,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           y = _t.ray(p.x, d, p.z, v, 0, M, 3.2),
           A = y ? Math.max(0.3, y.t - 0.25) : 3.2;
         (Qe.set(p.x + v * A, d + 0.25, p.z + M * A),
-          Ct.position.lerp(Qe, Math.min(1, 7 * i)),
+          Ct.position.distanceTo(Qe) > 45 ? Ct.position.copy(Qe) : Ct.position.lerp(Qe, Math.min(1, 7 * i)),
           Ct.lookAt(p.x - v * 4, p.y + 1.4, p.z - M * 4));
       }
       ((Ct.fv = 78), (Ct.rl = 0));
@@ -33795,7 +33959,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${14}.2`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${14}.3`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
